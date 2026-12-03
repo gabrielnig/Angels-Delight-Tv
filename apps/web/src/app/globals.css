@@ -257,7 +257,7 @@ a {
 .web-hero-skeleton {
   box-sizing: content-box;
   aspect-ratio: var(--ratio-hero);
-  padding-bottom: 11rem;
+  padding-bottom: 12rem;
   background: var(--color-surface-sunken);
 }
 

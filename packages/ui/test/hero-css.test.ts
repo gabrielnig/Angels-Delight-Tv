@@ -81,10 +81,41 @@ describe('hero phone layout: picture on top, text below (D-402)', () => {
     expect(rule('.ad-hero__scrim', true)).toContain('display: block');
   });
 
-  it('phones show a two line description and the two buttons side by side', () => {
-    expect(rule('.ad-hero__text', false)).toContain('-webkit-line-clamp: 2');
+  it('phones show the two buttons side by side and desktop keeps a three line description', () => {
     expect(rule('.ad-hero__text', true)).toContain('-webkit-line-clamp: 3');
     expect(rule('.ad-hero__actions', false)).toContain('flex-direction: row');
     expect(rule('.ad-hero__actions .ad-btn', false)).toContain('flex: 1');
+  });
+});
+
+describe('hero phone text bar is slim (D-403)', () => {
+  const rule = (selector: string, desktop: boolean) =>
+    flat(
+      rules.find(
+        (r) =>
+          r.selector === selector && r.at.some((a) => /min-width: 960px/.test(a)) === desktop,
+      )?.body,
+    );
+
+  it('phones use a one line title at the h3 size, and the hero size comes back from 960 px', () => {
+    const phone = rule('.ad-hero__title', false);
+    expect(phone).toContain('-webkit-line-clamp: 1');
+    expect(phone).toContain('font-size: var(--text-h3)');
+    expect(phone).not.toContain('--text-hero');
+    const wide = rule('.ad-hero__title', true);
+    expect(wide).toContain('-webkit-line-clamp: 2');
+    expect(wide).toContain('font-size: var(--text-hero)');
+  });
+
+  it('phones use caption size for the meta line and hide the description', () => {
+    expect(rule('.ad-hero__meta', false)).toContain('font-size: var(--text-caption)');
+    expect(rule('.ad-hero__text', false)).toContain('display: none');
+    expect(rule('.ad-hero__text', true)).toContain('display: -webkit-box');
+    expect(rule('.ad-hero__text', true)).toContain('font-size: var(--text-lead)');
+  });
+
+  it('phone buttons are 44 px tall and the large size returns from 960 px', () => {
+    expect(rule('.ad-hero__actions .ad-btn', false)).toContain('min-height: var(--touch-target)');
+    expect(rule('.ad-hero__actions .ad-btn', true)).toContain('min-height: var(--button-height-lg)');
   });
 });
