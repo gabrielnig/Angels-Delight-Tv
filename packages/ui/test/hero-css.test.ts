@@ -14,14 +14,8 @@ const scrim = (desktop: boolean) =>
   );
 
 describe('hero scrim and chip (R12, R36)', () => {
-  it('mobile scrim reads the stop tokens, bottom up, with the nav shade on top', () => {
-    const body = flat(scrim(false)?.body);
-    expect(body).toContain('var(--scrim-hero-hold-mobile)');
-    expect(body).toContain('var(--scrim-hero-mid-mobile)');
-    expect(body).toContain('var(--scrim-hero-end-mobile)');
-    expect(body).toContain('var(--scrim-hero-mid-m)');
-    expect(body).toContain('rgba(var(--scrim-rgb), var(--scrim-hero-start))');
-    expect(body).not.toMatch(/--color-scrim-/);
+  it('mobile has no scrim, because the text sits below the picture and nothing covers it', () => {
+    expect(flat(scrim(false)?.body)).toContain('display: none');
   });
 
   it('desktop scrim holds, then fades left to right using the tokens', () => {
@@ -55,5 +49,42 @@ describe('hero scrim and chip (R12, R36)', () => {
       /animation:\s*ad-hero-in var\(--hero-fade\) linear/,
     );
     expect(css).toMatch(/@keyframes ad-hero-in \{\s*from \{ opacity: 0; \}/);
+  });
+});
+
+describe('hero phone layout: picture on top, text below (D-402)', () => {
+  const rule = (selector: string, desktop: boolean) =>
+    flat(
+      rules.find(
+        (r) =>
+          r.selector === selector && r.at.some((a) => /min-width: 960px/.test(a)) === desktop,
+      )?.body,
+    );
+
+  it('the slide no longer forces a tall portrait box on phones', () => {
+    const body = rule('.ad-hero__slide', false);
+    expect(body).not.toContain('--ratio-hero-mobile');
+    expect(body).not.toContain('max-height');
+  });
+
+  it('the picture is its own 16 by 9 box in the page flow on phones and fills the slide from 960 px', () => {
+    const phone = rule('.ad-hero__media', false);
+    expect(phone).toContain('position: relative');
+    expect(phone).toContain('aspect-ratio: var(--ratio-hero)');
+    const wide = rule('.ad-hero__media', true);
+    expect(wide).toContain('position: absolute');
+    expect(wide).toContain('inset: 0');
+    expect(wide).toContain('aspect-ratio: auto');
+  });
+
+  it('the scrim only draws from 960 px', () => {
+    expect(rule('.ad-hero__scrim', true)).toContain('display: block');
+  });
+
+  it('phones show a two line description and the two buttons side by side', () => {
+    expect(rule('.ad-hero__text', false)).toContain('-webkit-line-clamp: 2');
+    expect(rule('.ad-hero__text', true)).toContain('-webkit-line-clamp: 3');
+    expect(rule('.ad-hero__actions', false)).toContain('flex-direction: row');
+    expect(rule('.ad-hero__actions .ad-btn', false)).toContain('flex: 1');
   });
 });

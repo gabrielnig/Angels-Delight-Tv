@@ -255,14 +255,17 @@ a {
 }
 
 .web-hero-skeleton {
-  aspect-ratio: var(--ratio-hero-mobile);
-  max-height: 85vh;
+  box-sizing: content-box;
+  aspect-ratio: var(--ratio-hero);
+  padding-bottom: 11rem;
   background: var(--color-surface-sunken);
 }
 
 @media (min-width: 960px) {
   .web-hero-skeleton {
+    box-sizing: border-box;
     aspect-ratio: var(--ratio-hero);
+    padding-bottom: 0;
     max-height: 70vh;
   }
 }
