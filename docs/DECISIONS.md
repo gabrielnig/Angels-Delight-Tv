@@ -2229,3 +2229,9 @@ Reversible: yes. The id is optional and old events stay valid; no migration.
 - Options: Loosen the server regex to allow any name (weakens validation and still hits the 128 limit); hash with crypto.subtle (async, unavailable on non secure origins); wildcard the R2 domain in CSP (allows any account's bucket); force path style (changes signed URL shape for every environment).
 - Why: Every real upload failed with a 422 before it began because the raw name contains dots, spaces or colons. The bucket subdomain would have been the next failure, blocked by CSP.
 - Reversible: Yes. No schema change.
+
+## D-402 Phone hero shows the picture on top and the words below it
+- Decision: Under 960 px the hero picture is its own 16 by 9 box and the title, short description (two lines), Play and More info (side by side) sit on a solid bar below it, with the dots and controls under that. The scrim is not drawn on phones. From 960 px nothing changes: words over the picture, scrim, three line description. The loading skeleton reserves the picture box plus a text bar on phones.
+- Options: shrink and shade the overlay text (A); picture on top, text below (B); a shorter picture with a small caption (C).
+- Why: on a phone the old 4 by 5 overlay let the words cover most of the picture. The owner looked at three mockups and chose B.
+- Reversible: Yes. CSS only, no data or setting changes.

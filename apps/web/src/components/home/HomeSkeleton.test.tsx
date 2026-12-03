@@ -31,15 +31,16 @@ describe('HomeSkeleton hero box (F09)', () => {
     expect(container.querySelectorAll('.web-rowskel').length).toBe(2);
   });
 
-  it('uses the same ratio tokens as the hero slide on phones and from 960 px', () => {
-    const slideMobile = rule(ui, '.ad-hero__slide', false);
+  it('phones reserve the picture box plus a text bar, and from 960 px match the hero slide ratio', () => {
+    const media = rule(ui, '.ad-hero__media', false);
     const skelMobile = rule(web, '.web-hero-skeleton', false);
-    expect(prop(skelMobile, 'aspect-ratio')).toBe(prop(slideMobile, 'aspect-ratio'));
-    expect(prop(skelMobile, 'aspect-ratio')).toBe('var(--ratio-hero-mobile)');
+    expect(prop(skelMobile, 'aspect-ratio')).toBe(prop(media, 'aspect-ratio'));
+    expect(prop(skelMobile, 'aspect-ratio')).toBe('var(--ratio-hero)');
+    expect(prop(skelMobile, 'padding-bottom')).toBeTruthy();
     const slideDesktop = rule(ui, '.ad-hero__slide', true);
     const skelDesktop = rule(web, '.web-hero-skeleton', true);
     expect(prop(skelDesktop, 'aspect-ratio')).toBe(prop(slideDesktop, 'aspect-ratio'));
-    expect(prop(skelDesktop, 'aspect-ratio')).toBe('var(--ratio-hero)');
+    expect(prop(skelDesktop, 'padding-bottom')).toBe('0');
   });
 
   it('caps its height like the slide, so the page does not jump when the hero arrives', () => {

@@ -1862,14 +1862,13 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  aspect-ratio: var(--ratio-hero-mobile);
-  max-height: 85vh;
+  justify-content: flex-start;
 }
 
+/* Phones: the picture is its own 16 by 9 box and the words sit below it (D-393). */
 .ad-hero__media {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  aspect-ratio: var(--ratio-hero);
 }
 
 .ad-hero__media img {
@@ -1902,17 +1901,7 @@
 }
 
 .ad-hero__scrim {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to bottom, rgba(var(--scrim-rgb), 0.6), rgba(var(--scrim-rgb), 0) 25%),
-    linear-gradient(
-      to top,
-      rgba(var(--scrim-rgb), var(--scrim-hero-start)) 0,
-      rgba(var(--scrim-rgb), var(--scrim-hero-start)) var(--scrim-hero-hold-mobile),
-      rgba(var(--scrim-rgb), var(--scrim-hero-mid-m)) var(--scrim-hero-mid-mobile),
-      rgba(var(--scrim-rgb), var(--scrim-hero-end)) var(--scrim-hero-end-mobile)
-    );
+  display: none;
 }
 
 /* Crossfade (350ms, opacity only). The leaving slide is removed after the fade. */
@@ -1943,7 +1932,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-6) var(--page-gutter) var(--space-12);
+  padding: var(--space-4) var(--page-gutter) calc(var(--space-12) + var(--space-3));
 }
 
 .ad-hero__title {
@@ -1966,7 +1955,7 @@
 
 .ad-hero__text {
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin: 0;
@@ -1976,13 +1965,13 @@
 
 .ad-hero__actions {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: var(--space-3);
   margin-top: var(--space-3);
 }
 
 .ad-hero__actions .ad-btn {
-  width: 100%;
+  flex: 1;
 }
 
 .ad-hero__actions .ad-btn[data-variant='on-dark'] {
@@ -2160,7 +2149,7 @@
 }
 
 .ad-hero__skeleton-box {
-  aspect-ratio: var(--ratio-hero-mobile);
+  aspect-ratio: var(--ratio-hero);
   width: 100%;
   border-radius: 0;
 }
@@ -2170,8 +2159,17 @@
     width: 100%;
     aspect-ratio: var(--ratio-hero);
     max-height: 70vh;
+    justify-content: flex-end;
+  }
+  .ad-hero__media {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
   }
   .ad-hero__scrim {
+    display: block;
+    position: absolute;
+    inset: 0;
     background:
       linear-gradient(
         to right,
@@ -2190,17 +2188,15 @@
     max-width: 20ch;
   }
   .ad-hero__text {
+    -webkit-line-clamp: 3;
     max-width: min(32.5rem, calc(54% - var(--page-gutter)));
   }
   .ad-hero__content {
     max-width: 40rem;
     padding: var(--space-8) var(--page-gutter) var(--space-16);
   }
-  .ad-hero__actions {
-    flex-direction: row;
-  }
   .ad-hero__actions .ad-btn {
-    width: auto;
+    flex: none;
   }
   .ad-hero__controls {
     bottom: var(--space-4);
