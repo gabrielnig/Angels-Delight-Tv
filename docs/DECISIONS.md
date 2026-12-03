@@ -2235,3 +2235,9 @@ Reversible: yes. The id is optional and old events stay valid; no migration.
 - Options: shrink and shade the overlay text (A); picture on top, text below (B); a shorter picture with a small caption (C).
 - Why: on a phone the old 4 by 5 overlay let the words cover most of the picture. The owner looked at three mockups and chose B.
 - Reversible: Yes. CSS only, no data or setting changes.
+
+## D-403 Phone hero text bar is slim: title, category and length, two buttons, no description
+- Decision: Under 960 px the bar below the hero picture shows a one line title at the h3 size, the meta line (category and length) at caption size, and Play and More info at 44 px height. The description is hidden on phones and returns from 960 px. This refines D-402; desktop is unchanged.
+- Options: keep a two line description; move the title onto the picture; use a near black bar.
+- Why: the first version of D-402 was too tall and heavy on a real phone. The owner chose the slim blue bar and asked for no description.
+- Reversible: Yes. CSS only.
