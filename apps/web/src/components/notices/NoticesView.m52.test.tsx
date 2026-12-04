@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -88,9 +88,9 @@ describe('notifications page (M52-S14)', () => {
     expect(bell.container.querySelector('.ad-bell__badge')?.textContent).toBe('2');
     render(<NoticesView profileId="p1" />);
     await screen.findByText(/40 new videos a/);
-    expect(bell.container.querySelector('.ad-bell__badge')?.textContent).toBe('1');
+    await waitFor(() => expect(bell.container.querySelector('.ad-bell__badge')?.textContent).toBe('1'));
     await userEvent.click(screen.getByRole('button', { name: 'Mark all as read' }));
-    expect(bell.container.querySelector('.ad-bell__badge')).toBeNull();
+    await waitFor(() => expect(bell.container.querySelector('.ad-bell__badge')).toBeNull());
   });
 
   it('highlights no tab on Notifications', () => {
