@@ -8,24 +8,28 @@ export interface UpNextStripProps {
   seconds: number | null;
   /** The next video could not be loaded: say so and offer Watch again. */
   unavailable?: boolean;
+  /** bar: its own row under the picture (windowed). overlay: a card on the picture (fullscreen). */
+  variant?: 'bar' | 'overlay';
   onPlay(): void;
   onCancel(): void;
   onReplay(): void;
 }
 
-/** Slim Up next strip for the last 8 seconds (M52-S04). It never scrolls and stays under 25 percent of the player. */
+/** Up next strip for the last 8 seconds (M52-S04, D-440). It never scrolls. Under the picture when windowed, an overlay card in fullscreen. */
 export function UpNextStrip({
   item,
   seconds,
   unavailable,
+  variant = 'bar',
   onPlay,
   onCancel,
   onReplay,
 }: UpNextStripProps) {
   const msg = usePlayerT();
+  const cls = `adp-strip adp-strip--${variant}`;
   if (unavailable) {
     return (
-      <section className="adp-strip" aria-label={msg('player.end.upNext')}>
+      <section className={cls} aria-label={msg('player.end.upNext')}>
         <p className="adp-strip__title adp-strip__title--solo">
           {msg('player.upNext.notAvailable')}
         </p>
@@ -37,7 +41,7 @@ export function UpNextStrip({
     );
   }
   return (
-    <section className="adp-strip" aria-label={msg('player.end.upNext')}>
+    <section className={cls} aria-label={msg('player.end.upNext')}>
       {item.posterUrl ? (
         <img className="adp-strip__thumb" src={item.posterUrl} alt="" />
       ) : (

@@ -111,7 +111,7 @@ describe('control scrim and stacking order (plan 11.2 items 1 and 2)', () => {
     const scrim = z('.adp::after');
     expect(scrim).toBeLessThan(z('.adp-skip'));
     expect(z('.adp-skip')).toBeLessThan(z('.adp-controls'));
-    expect(z('.adp-controls')).toBeLessThan(z('.adp-strip'));
+    expect(z('.adp-controls')).toBeLessThan(z('.adp-strip--overlay'));
   });
 
   it('lifts the captions above the scrim while the controls show', () => {
@@ -220,7 +220,7 @@ describe('M52 player layout', () => {
 
   it('keeps the strip under 25 percent of the player height, with no scrolling and 44 px buttons', () => {
     const strip = rule('.adp-strip');
-    expect(strip).toMatch(/max-height:\s*25%/);
+    expect(rule('.adp-strip--overlay')).toMatch(/max-height:\s*25%/);
     expect(strip).toMatch(/overflow:\s*hidden/);
     expect(strip).not.toMatch(/overflow(-y)?:\s*(auto|scroll)/);
     expect(rule('.adp-strip__btn')).toMatch(/min-height:\s*var\(--touch-target\)/);
@@ -228,7 +228,7 @@ describe('M52 player layout', () => {
   });
 
   it('puts the strip bottom right in landscape', () => {
-    expect(css).toMatch(/@media \(orientation: landscape\)[^{]*\{\s*\.adp-strip\s*\{[^}]*inset:\s*auto var\(--space-4\) var\(--space-4\) auto/s);
+    expect(css).toMatch(/@media \(orientation: landscape\)[^{]*\{\s*\.adp-strip--overlay\s*\{[^}]*inset:\s*auto var\(--space-4\) var\(--space-4\) auto/s);
   });
 
   it('shows the number and no animated ring under reduced motion', () => {
@@ -248,9 +248,9 @@ describe('M52 player layout', () => {
     }
   });
 
-  it('tightens the strip at 320 px so the title keeps room and the height stays under 25 percent', () => {
-    const block = /@container \(max-width: 21rem\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
-    expect(block).toMatch(/\.adp-strip__thumb\s*\{[^}]*display:\s*none/);
-    expect(block).toMatch(/\.adp-strip\s*\{[^}]*padding-block:\s*0/);
+  it('tightens the bar at 320 px by shrinking the thumbnail first and keeping 44 px buttons', () => {
+    const block = /@media \(max-width: 21rem\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
+    expect(block).toMatch(/\.adp-strip--bar \.adp-strip__thumb\s*\{[^}]*flex-basis/);
+    expect(block).not.toMatch(/min-height/);
   });
 });

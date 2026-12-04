@@ -499,7 +499,7 @@ function PlayerViewInner(props: PlayerViewProps) {
         data-fullscreen={fullscreen || undefined}
         data-controls={controlsVisible ? 'visible' : 'hidden'}
         data-paused={!state.playing && state.phase === 'ready' ? 'true' : undefined}
-        data-strip={stripVisible ? 'true' : undefined}
+        data-strip={stripVisible && fullscreen ? 'true' : undefined}
         data-skip={state.marker ? 'true' : undefined}
         data-phase={state.phase}
         onKeyDown={onKeyDown}
@@ -607,8 +607,8 @@ function PlayerViewInner(props: PlayerViewProps) {
           />
         ) : null}
 
-        {stripVisible && next ? (
-          <UpNextStrip
+        {stripVisible && next && fullscreen ? (
+          <UpNextStrip variant="overlay"
             item={next}
             seconds={stripSeconds}
             unavailable={props.nextUnavailable === true && state.phase === 'ready'}
@@ -963,6 +963,17 @@ function PlayerViewInner(props: PlayerViewProps) {
           {state.announce}
         </div>
       </div>
+      {stripVisible && next && !fullscreen ? (
+        <UpNextStrip
+          variant="bar"
+          item={next}
+          seconds={stripSeconds}
+          unavailable={props.nextUnavailable === true && state.phase === 'ready'}
+          onPlay={() => controller?.playNext()}
+          onCancel={() => controller?.cancelCountdown()}
+          onReplay={() => controller?.replay()}
+        />
+      ) : null}
       {showHint || showSlow || showToast || nextTile ? (
         <div className="adp-notices">
           {showHint && state.hint ? (
