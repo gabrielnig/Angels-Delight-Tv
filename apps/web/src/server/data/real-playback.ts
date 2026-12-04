@@ -334,6 +334,7 @@ export class RealPlaybackData implements PlaybackData {
         durationLabel: durationLabel(secondsOf(e.video.durationMs)),
         href: `/watch/${e.video.id}`,
         tint: TINTS[i % TINTS.length] as Tint,
+        ...thumbOf(e.video.poster),
       }));
     const tiles = later.length > 0 ? later : tilesFrom(found.related, category);
     return {
@@ -361,6 +362,11 @@ function flatEpisodes(detail: SeriesDetailDto) {
   );
 }
 
+function thumbOf(poster: Parameters<typeof toThumb>[0]): { thumbnail?: string } {
+  const src = toThumb(poster)?.src;
+  return src ? { thumbnail: src } : {};
+}
+
 function tilesFrom(cards: readonly TitleCardDto[], tag: string): UpNextTileData[] {
   return cards
     .filter((card) => card.kind === 'video')
@@ -372,6 +378,7 @@ function tilesFrom(cards: readonly TitleCardDto[], tag: string): UpNextTileData[
       durationLabel: durationLabel(secondsOf(card.durationMs ?? 0)),
       href: `/watch/${card.id}`,
       tint: TINTS[i % TINTS.length] as Tint,
+      ...thumbOf(card.poster),
     }));
 }
 

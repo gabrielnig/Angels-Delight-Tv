@@ -1,6 +1,7 @@
+import { Icon } from '@ad/ui';
 import type { UpNextTileData } from '@/lib/data/playback';
 
-/** Pastel Up next tiles, right column on desktop and below the details on narrow widths. */
+/** Up next rows: 16 by 9 picture, a two line title and the length, on the card colour (M52-S06). */
 export function UpNextList({ tiles }: { tiles: UpNextTileData[] }) {
   if (tiles.length === 0) return null;
   return (
@@ -11,9 +12,28 @@ export function UpNextList({ tiles }: { tiles: UpNextTileData[] }) {
       <ul className="watch__tiles">
         {tiles.map((t) => (
           <li key={t.id}>
-            <a className="watch__tile" data-tint={t.tint} href={t.href}>
-              <span className="watch__tile-title">{t.title}</span>
-              <span className="watch__tile-meta">{`${t.tag} · ${t.durationLabel}`}</span>
+            <a
+              className="watch__tile"
+              href={t.href}
+              aria-label={t.durationLabel ? `${t.title}, ${t.durationLabel}` : t.title}
+            >
+              <span
+                className={`watch__tile-thumb${t.thumbnail ? '' : ' watch__tile-thumb--empty'}`}
+                aria-hidden="true"
+              >
+                {t.thumbnail ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={t.thumbnail} alt="" loading="lazy" />
+                ) : (
+                  <Icon name="play" size={24} filled />
+                )}
+              </span>
+              <span className="watch__tile-text" aria-hidden="true">
+                <span className="watch__tile-title">{t.title}</span>
+                {t.durationLabel ? (
+                  <span className="watch__tile-length">{t.durationLabel}</span>
+                ) : null}
+              </span>
             </a>
           </li>
         ))}
