@@ -293,7 +293,7 @@ describe('PublicSeries', () => {
     );
   });
 
-  it('shows the rating group for a signed in adult and for a guest, never for kids or an episode', () => {
+  it('shows the Rate button for a signed in adult and for a guest, never for kids or an episode', () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(() => new Promise(() => undefined)),
@@ -302,18 +302,18 @@ describe('PublicSeries', () => {
     const guestView = withUi(
       <TitleView detail={detail({})} inList={false} guest={{ signUpOpen: true }} />,
     );
-    expect(screen.getByRole('group', { name: 'Rate this title' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rate' })).toBeInTheDocument();
     guestView.unmount();
     const kidsView = withUi(
       <TitleView detail={detail({})} inList={false} guest={{ signUpOpen: true }} kids />,
     );
-    expect(screen.queryByRole('group', { name: 'Rate this title' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Rate' })).toBeNull();
     kidsView.unmount();
     const episode = detail({
       video: { ...video, series: { slug: 's', title: 'S', season: 1, episode: 1 } },
     });
     withUi(<TitleView detail={episode} inList={false} guest={{ signUpOpen: true }} />);
-    expect(screen.queryByRole('group', { name: 'Rate this title' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Rate' })).toBeNull();
     vi.unstubAllGlobals();
   });
 });

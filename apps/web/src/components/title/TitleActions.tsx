@@ -1,8 +1,8 @@
 'use client';
 
 import { useT } from '../../lib/i18n/provider';
-import { useState } from 'react';
-import { Button, ButtonLink, useToast } from '@ad/ui';
+import { useState, type ReactNode } from 'react';
+import { ActionButton, Button, ButtonLink, useToast } from '@ad/ui';
 import { ShareButton } from '../share/ShareButton';
 import type { ShareTargetId } from '../share/share-targets';
 import { useListToggle } from '../../lib/pwa/useListToggle';
@@ -34,6 +34,8 @@ export interface TitleActionsProps {
    * With `videoId` the main button follows the place saved on this device.
    */
   guest?: GuestPlace & { signUpOpen: boolean; next: string };
+  /** The Rate control of the title layout, placed between My List and Share (M52-S12). */
+  rate?: ReactNode;
 }
 
 /** Play, Resume or Watch again, Start over, an optimistic My List toggle and Share (M07, M10-S01). */
@@ -48,6 +50,7 @@ export function TitleActions({
   toggle: toggleProp,
   layout = 'default',
   guest,
+  rate,
 }: TitleActionsProps) {
   const msg = useT();
   const primary = useGuestPrimary(serverPrimary, guest);
@@ -95,7 +98,7 @@ export function TitleActions({
     />
   ) : null;
 
-  const shareMenu =
+  const shareMenu = (variant: 'button' | 'action') =>
     shareTitle && !kids && share !== null ? (
       <ShareButton
         title={shareTitle}
@@ -104,6 +107,7 @@ export function TitleActions({
         url={share?.url}
         thumbnail={share?.thumbnail}
         kind={kind}
+        variant={variant}
       />
     ) : null;
 
@@ -120,17 +124,16 @@ export function TitleActions({
             </ButtonLink>
           ) : null}
         </div>
-        <div className="tv-actions__row">
-          <Button
-            variant="secondary"
+        <div className="tv-actions__row tv-actions__row--icons">
+          <ActionButton
             icon={inList && !guest ? 'check' : 'plus'}
+            label={inList && !guest ? msg('title.inMyList') : msg('title.myList')}
             {...listA11y}
             className="tv-actions__list"
             onClick={() => void onToggle()}
-          >
-            {inList && !guest ? msg('title.inMyList') : msg('title.myList')}
-          </Button>
-          {shareMenu}
+          />
+          {rate}
+          {shareMenu('action')}
         </div>
         {dialog}
       </div>
@@ -155,7 +158,7 @@ export function TitleActions({
       >
         {msg('title.myList')}
       </Button>
-      {shareMenu}
+      {shareMenu('button')}
       {dialog}
     </div>
   );

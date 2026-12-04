@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { Button, IconButton } from '@ad/ui';
+import { ActionButton, Button, IconButton } from '@ad/ui';
 import { useT } from '../../lib/i18n/provider';
 import { ShareSheet } from './ShareSheet';
 import { resolveShareUrl } from './resolve-url';
@@ -15,8 +15,8 @@ export interface ShareButtonProps {
   /** The clean canonical address, or its path. Without it the current page without query or hash is used. */
   url?: string;
   thumbnail?: string;
-  /** `button` is the labelled secondary button of pages. `icon` is the 44 px round control of the hero and cards. */
-  variant?: 'button' | 'icon';
+  /** `button` is the labelled secondary button of pages. `action` is the borderless icon over a word of the video page row (M52-S12). `icon` is the 44 px round control of the hero and cards. */
+  variant?: 'button' | 'icon' | 'action';
   onShare?: (target: ShareTargetId) => void;
 }
 
@@ -50,6 +50,14 @@ export function ShareButton({
           label={`${t('share.button')} ${title}`}
           icon="share"
           variant="surface"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          onClick={openSheet}
+        />
+      ) : variant === 'action' ? (
+        <ActionButton
+          icon="share"
+          label={t('share.button')}
           aria-haspopup="dialog"
           aria-expanded={open}
           onClick={openSheet}

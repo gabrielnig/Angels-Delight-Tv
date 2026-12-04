@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { Button, useToast, type IconName } from '@ad/ui';
+import { useEffect, useRef, useState } from 'react';
+import { ActionButton, Button, Icon, useToast, type IconName } from '@ad/ui';
 import { msg } from '@ad/shared/messages';
 
 export type RatingValue = -1 | 1 | 2;
@@ -16,6 +16,8 @@ export interface RatingControlProps {
   onGuestAsk?: (value: RatingValue) => void;
   /** The title was unpublished meanwhile (M44-S01 error). */
   unavailable?: boolean;
+  /** `menu` is one Rate button with a small menu of words (M52-S12). The default is the group of three buttons. */
+  variant?: 'group' | 'menu';
 }
 
 const LEVELS: ReadonlyArray<{ value: RatingValue; icon: IconName; label: () => string }> = [
@@ -25,8 +27,39 @@ const LEVELS: ReadonlyArray<{ value: RatingValue; icon: IconName; label: () => s
 ];
 
 /** Not for me, Like, Love as a group of toggle buttons. Optimistic, rolls back on failure, Undo when cleared. */
-export function RatingControl({ initial, save, guest, onGuestAsk, unavailable }: RatingControlProps) {
+export function RatingControl({
+  initial,
+  save,
+  guest,
+  onGuestAsk,
+  unavailable,
+  variant = 'group',
+}: RatingControlProps) {
   const [value, setValue] = useState<RatingValue | null>(initial);
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    menuRef.current?.querySelector<HTMLElement>('[role="menuitemradio"]')?.focus();
+    function onKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    }
+    function onDown(event: MouseEvent) {
+      const t = event.target as Node;
+      if (!menuRef.current?.contains(t) && !triggerRef.current?.contains(t)) setOpen(false);
+    }
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onDown);
+    };
+  }, [open]);
   const toast = useToast();
 
   async function change(next: RatingValue | null, previous: RatingValue | null, undo = false) {
@@ -56,6 +89,54 @@ export function RatingControl({ initial, save, guest, onGuestAsk, unavailable }:
       return;
     }
     void change(value === level ? null : level, value);
+  }
+
+  if (variant === 'menu') {
+    const current = guest ? undefined : LEVELS.find((l) => l.value === value);
+    return (
+      <div className="ad-rating ad-rating--menu">
+        <ActionButton
+          ref={triggerRef}
+          icon={current ? current.icon : 'thumbUp'}
+          label={current ? current.label() : msg('engage.rating.cardGroup')}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          disabled={unavailable}
+          onClick={() => setOpen((o) => !o)}
+        />
+        {open ? (
+          <div
+            ref={menuRef}
+            role="menu"
+            aria-label={msg('engage.rating.group')}
+            className="ad-rating__menu"
+          >
+            {LEVELS.map((level) => (
+              <button
+                key={level.value}
+                type="button"
+                role="menuitemradio"
+                aria-checked={!guest && value === level.value}
+                className="ad-rating__item"
+                onClick={() => {
+                  setOpen(false);
+                  triggerRef.current?.focus();
+                  onPick(level.value);
+                }}
+              >
+                <Icon name={level.icon} size={20} />
+                <span>{level.label()}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {unavailable ? (
+          <p role="status" className="ad-rating__note">
+            {msg('engage.rating.unavailable')}
+          </p>
+        ) : null}
+      </div>
+    );
   }
 
   return (
