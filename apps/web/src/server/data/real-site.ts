@@ -4,7 +4,10 @@ import { FOOTER_LINKS, HELP_ARTICLES, VALUE_LINES } from '../../lib/site/default
 import { legalFromHtml } from '../../lib/site/legal-html';
 import type { LegalPage, SiteContent, SiteRepository } from '../../lib/data/types';
 
-type SettingsReader = Pick<SettingsService, 'getAll' | 'getPublishedPage'>;
+type SettingsReader = Pick<SettingsService, 'getAll' | 'getPublishedPage'> & {
+  /** The address of the published logo, or undefined when none is set. */
+  logoUrl?: () => Promise<string | undefined>;
+};
 
 /**
  * Site content from the settings table (M29-S01). Name, tagline, support email, the sign up mode and the
@@ -26,7 +29,10 @@ export class RealSite implements SiteRepository {
     const started = !banner.startsAt || Date.parse(banner.startsAt) <= time;
     const notEnded = !banner.endsAt || Date.parse(banner.endsAt) > time;
     const showBanner = banner.enabled && banner.message !== '' && started && notEnded;
+    // A logo that cannot be read must never take the page down: the header falls back to its built in mark.
+    const logoUrl = await this.settings.logoUrl?.().catch(() => undefined);
     return {
+      ...(logoUrl ? { logoUrl } : {}),
       valueLines: [...VALUE_LINES],
       footerLinks: FOOTER_LINKS.map((link) => ({ ...link })),
       platformName: all['platform.name'],

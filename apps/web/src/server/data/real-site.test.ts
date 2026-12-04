@@ -132,4 +132,25 @@ describe('RealSite content', () => {
     ]);
     expect(content.valueLines.length).toBeGreaterThan(0);
   });
+
+  it('passes the published logo address through to the header', async () => {
+    const site = new RealSite({
+      ...settings(),
+      logoUrl: async () => 'https://media.example.test/logo/320.png',
+    });
+    expect((await site.content()).logoUrl).toBe('https://media.example.test/logo/320.png');
+  });
+
+  it('has no logo address when none is published or the lookup fails, and the page still loads', async () => {
+    expect((await new RealSite(settings()).content()).logoUrl).toBeUndefined();
+    const failing = new RealSite({
+      ...settings(),
+      logoUrl: async () => {
+        throw new Error('theme store down');
+      },
+    });
+    const content = await failing.content();
+    expect(content.logoUrl).toBeUndefined();
+    expect(content.platformName).toBe('Angels Delight TV');
+  });
 });

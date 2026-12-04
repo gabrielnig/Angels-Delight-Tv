@@ -129,3 +129,12 @@ describe('account sheet rules (L12, S183 frames 7 to 9)', () => {
     expect(find('.ad-sheet__list')?.body).toMatch(/list-style:\s*none/);
   });
 });
+
+describe('nav logo image', () => {
+  it('is sized from the nav height so the artwork stays readable and never overflows the bar', () => {
+    const body = flat(find('.ad-nav__brand img')?.body);
+    expect(body).toContain('height: calc(var(--nav-height) - var(--space-2))');
+    expect(body).toContain('width: auto');
+    expect(body).toContain('object-fit: contain');
+  });
+});

@@ -273,13 +273,13 @@ export function TopNav({
             aria-label={kids ? brand.name : `${brand.name}, home`}
           >
             {brand.logoUrl ? (
-              <img src={brand.logoUrl} alt="" height={32} />
+              <img src={brand.logoUrl} alt="" />
             ) : (
               <span className="ad-nav__logo" aria-hidden="true">
                 <Icon name="play" size={16} filled />
               </span>
             )}
-            {kids ? null : <span className="ad-nav__name">{brand.name}</span>}
+            {kids || brand.logoUrl ? null : <span className="ad-nav__name">{brand.name}</span>}
           </Link>
           {kids ? <span className="ad-nav__kids">{kidsLabel}</span> : null}
 

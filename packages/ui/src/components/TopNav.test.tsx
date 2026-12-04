@@ -602,3 +602,21 @@ describe('TopNav translated labels (R37)', () => {
     ]);
   });
 });
+
+describe('TopNav brand with an uploaded logo', () => {
+  it('shows the logo image alone, because the artwork already holds the name, and keeps the link label', () => {
+    const { container } = render(
+      <TopNav
+        brand={{ name: 'Angels Delight TV', href: '/', logoUrl: 'https://media.example.test/l.png' }}
+        currentPath="/"
+        links={links}
+        profileName="Ada"
+        menu={menu}
+      />,
+    );
+    const brand = container.querySelector('.ad-nav__brand');
+    expect(brand?.querySelector('img')?.getAttribute('src')).toBe('https://media.example.test/l.png');
+    expect(brand?.querySelector('.ad-nav__name')).toBeNull();
+    expect(brand?.getAttribute('aria-label')).toBe('Angels Delight TV, home');
+  });
+});
