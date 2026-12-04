@@ -21,6 +21,8 @@ export const L5_MESSAGES = {
   'engage.notices.error': 'We could not load notifications. Try again.',
   'engage.notices.retry': 'Try again',
   'engage.notices.dataSaver': 'Data saver is on. The count updates when you open the bell.',
+  'engage.notices.viewAll': 'View all',
+  'engage.notices.browse': 'Browse videos',
   'engage.notices.more': 'Show more',
   'engage.notices.kidsTitle': 'This is not available on this profile',
   'engage.notices.kidsBody': 'Switch to an adult profile to see notifications.',

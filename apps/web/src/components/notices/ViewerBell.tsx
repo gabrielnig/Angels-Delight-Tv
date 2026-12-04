@@ -6,7 +6,7 @@ import { Icon } from '@ad/ui';
 import { msg } from '@ad/shared/messages';
 import { useDataSaver } from '../../lib/lowdata/useDataSaver';
 import { NoticePanel } from './NoticePanel';
-import { spokenUnread } from './notice-format';
+import { UNREAD_EVENT, spokenUnread } from './notice-format';
 import { useNoticeFeed } from './useNoticeFeed';
 
 const POLL_MS = 5 * 60 * 1000;
@@ -40,6 +40,16 @@ export function ViewerBell({ profileId }: ViewerBellProps) {
     const onChange = (event: MediaQueryListEvent) => setWide(event.matches);
     query.addEventListener?.('change', onChange);
     return () => query.removeEventListener?.('change', onChange);
+  }, []);
+
+  // The notifications page reports how many unread rows it lists, so the badge always matches (M52-S14 AC2).
+  useEffect(() => {
+    const on = (event: Event) => {
+      const value = (event as CustomEvent<number>).detail;
+      if (typeof value === 'number') setCount(value);
+    };
+    window.addEventListener(UNREAD_EVENT, on);
+    return () => window.removeEventListener(UNREAD_EVENT, on);
   }, []);
 
   const refresh = useCallback(async () => {

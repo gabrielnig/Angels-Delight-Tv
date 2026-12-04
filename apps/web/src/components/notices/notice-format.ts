@@ -32,3 +32,6 @@ export function spokenUnread(count: number | null): string {
   if (count <= 0) return msg('engage.notices.noneUnread');
   return msg('engage.notices.unreadSpoken', { count });
 }
+
+/** The notifications page tells the bell how many unread notices it lists (M52-S14). */
+export const UNREAD_EVENT = 'ad:notices-unread';

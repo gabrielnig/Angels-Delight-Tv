@@ -2,8 +2,9 @@
 
 import { useEffect } from 'react';
 import { msg } from '@ad/shared/messages';
-import { ButtonLink } from '@ad/ui';
+import { Button, ButtonLink } from '@ad/ui';
 import { useDataSaver } from '../../lib/lowdata/useDataSaver';
+import { UNREAD_EVENT } from './notice-format';
 import { NoticePanel } from './NoticePanel';
 import { useNoticeFeed } from './useNoticeFeed';
 
@@ -17,9 +18,23 @@ export function NoticesView({ profileId }: { profileId: string }) {
   useEffect(() => {
     void load(PAGE_SIZE);
   }, [load]);
+  // The bell shows what this page lists. With every page loaded the count is the unread rows on screen.
+  const listed = feed.items.filter((item) => !item.read).length;
+  const bellCount = feed.nextCursor ? feed.unread : listed;
+  useEffect(() => {
+    if (feed.status !== 'ready') return;
+    window.dispatchEvent(new CustomEvent(UNREAD_EVENT, { detail: bellCount }));
+  }, [feed.status, bellCount]);
   return (
     <div className="ad-noticespage">
-      <h1 className="web-page__title">{msg('engage.notices.title')}</h1>
+      <div className="ad-noticespage__head">
+        <h1 className="web-page__title">{msg('engage.notices.title')}</h1>
+        {feed.status === 'ready' && feed.items.length > 0 ? (
+          <Button variant="secondary" size="sm" onClick={() => void feed.markAll()} disabled={bellCount === 0}>
+            {msg('engage.notices.markAll')}
+          </Button>
+        ) : null}
+      </div>
       <NoticePanel
         status={feed.status}
         items={feed.items}
@@ -29,7 +44,7 @@ export function NoticesView({ profileId }: { profileId: string }) {
         onMarkAll={() => void feed.markAll()}
         onOpen={(item) => feed.markOne(item.id)}
         onLoadMore={feed.nextCursor ? () => void feed.load(PAGE_SIZE, feed.nextCursor ?? undefined) : undefined}
-        hideTitle
+        hideHead
       />
     </div>
   );
