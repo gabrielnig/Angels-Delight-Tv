@@ -216,6 +216,7 @@ export function Hero({
             <ButtonLink
               href={item.playHref}
               size="lg"
+              variant="accent"
               icon="play"
               aria-label={resume ? `Continue, ${resume}` : undefined}
             >

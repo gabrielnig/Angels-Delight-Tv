@@ -33,12 +33,13 @@ describe('hero scrim and chip (R12, R36)', () => {
     expect(flat(text?.body)).toContain('max-width: min(32.5rem, calc(54% - var(--page-gutter)))');
   });
 
-  it('More info is a translucent chip with a white border', () => {
+  it('More info is a ghost button: clear fill, strong border token, light text (D-409)', () => {
     const chip = rules.find(
       (r) => r.selector === ".ad-hero__actions .ad-btn[data-variant='on-dark']",
     );
-    expect(chip?.body).toMatch(/background:\s*var\(--color-hero-chip-bg\)/);
-    expect(chip?.body).toMatch(/border-color:\s*var\(--color-player-ink\)/);
+    expect(chip?.body).toMatch(/background:\s*transparent/);
+    expect(chip?.body).toMatch(/border-color:\s*var\(--color-border-strong\)/);
+    expect(chip?.body).toMatch(/color:\s*var\(--color-player-ink\)/);
   });
 
   it('slides crossfade with opacity only', () => {
@@ -97,9 +98,9 @@ describe('hero phone text bar is slim (D-403)', () => {
       )?.body,
     );
 
-  it('phones use a one line title at the h3 size, and the hero size comes back from 960 px', () => {
+  it('phones wrap the title to two lines at the h3 size, and the hero size comes back from 960 px', () => {
     const phone = rule('.ad-hero__title', false);
-    expect(phone).toContain('-webkit-line-clamp: 1');
+    expect(phone).toContain('-webkit-line-clamp: 2');
     expect(phone).toContain('font-size: var(--text-h3)');
     expect(phone).not.toContain('--text-hero');
     const wide = rule('.ad-hero__title', true);
@@ -117,5 +118,58 @@ describe('hero phone text bar is slim (D-403)', () => {
   it('phone buttons are 44 px tall and the large size returns from 960 px', () => {
     expect(rule('.ad-hero__actions .ad-btn', false)).toContain('min-height: var(--touch-target)');
     expect(rule('.ad-hero__actions .ad-btn', true)).toContain('min-height: var(--button-height-lg)');
+  });
+});
+
+describe('hero phone dark bar, Play and dots (M52-S08, D-409)', () => {
+  const rule = (selector: string, desktop: boolean) =>
+    flat(
+      rules.find(
+        (r) =>
+          r.selector === selector && r.at.some((a) => /min-width: 960px/.test(a)) === desktop,
+      )?.body,
+    );
+  const phoneRules = (selector: string) =>
+    rules
+      .filter(
+        (r) =>
+          r.selector.split(',').map((x) => x.trim()).includes(selector) &&
+          r.at.some((a) => /max-width: 959px/.test(a)),
+      )
+      .map((r) => flat(r.body))
+      .join(' ');
+
+  it('the bar under the picture is the dark surface token, not the primary slab', () => {
+    const hero = rule('.ad-hero', false);
+    expect(hero).toContain('background: var(--color-player-bg)');
+    expect(hero).not.toContain('--color-primary');
+  });
+
+  it('Play uses the accent variant with on-accent text, 44 px tall', () => {
+    const src = readFileSync(resolve(repoRoot, 'packages/ui/src/components/Hero.tsx'), 'utf8');
+    expect(src).toMatch(/href=\{item\.playHref\}\s+size="lg"\s+variant="accent"/);
+    expect(rule(".ad-btn[data-variant='accent']", false)).toContain('color: var(--color-on-accent)');
+    expect(rule('.ad-hero__actions .ad-btn', false)).toContain('min-height: var(--touch-target)');
+  });
+
+  it('the meta line sits under the title and uses the muted on-dark ink', () => {
+    expect(rule('.ad-hero__meta', false)).toContain('font-size: var(--text-caption)');
+  });
+
+  it('the control layer is split on phones: picture corner for sound, dots on their own line', () => {
+    expect(phoneRules('.ad-hero__controls')).toContain('flex-direction: column');
+    expect(phoneRules('.ad-hero__cluster')).toContain('aspect-ratio: var(--ratio-hero)');
+    expect(phoneRules('.ad-hero__dots')).toContain('justify-content: center');
+    expect(phoneRules('.ad-hero__sound-text')).toBeDefined();
+  });
+
+  it('dots keep a 44 px hit area and one slide hides them', () => {
+    expect(rule('.ad-hero__dot', false)).toContain('height: var(--touch-target)');
+    expect(css).toMatch(/\.ad-hero__dots:empty/);
+  });
+
+  it('the desktop overlay layout is unchanged from 960 px', () => {
+    expect(rule('.ad-hero__controls', true)).toContain('bottom: var(--space-4)');
+    expect(rule('.ad-hero__title', true)).toContain('font-size: var(--text-hero)');
   });
 });

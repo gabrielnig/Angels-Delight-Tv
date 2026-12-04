@@ -2277,3 +2277,9 @@ Reversible: yes. The id is optional and old events stay valid; no migration.
 - Options: keep the primary colour bar; transparent overlay on the picture; dark surface bar (chosen).
 - Why: the flat blue bar looked heavy and the Play button was hard to see.
 - Reversible: Yes. CSS and the logo size choice only.
+
+## D-420 Hero bar uses the player dark token, header logo asks for the 640 px size
+- Decision: the phone carousel bar uses `--color-player-bg`, the ghost More info border uses `--color-border-strong`, sound on phones is a 44 px circle in the picture corner (pause rides with it), dots are centred on their own line, and the header logo requests the 640 px stored variant (`HEADER_LOGO_WIDTH`), still falling back to the largest stored size.
+- Options: a new dedicated bar token; reuse the player dark token (chosen); keep the 320 px logo with a srcset.
+- Why: the player token already meets contrast with white text in every theme setting, and one stored 640 px file stays sharp on a 3x screen without extra markup.
+- Reversible: Yes. One constant and a few CSS rules.

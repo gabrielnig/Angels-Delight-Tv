@@ -52,3 +52,10 @@ describe('HomeSkeleton hero box (F09)', () => {
     );
   });
 });
+
+describe('HomeSkeleton text bar reserve (M52-S08)', () => {
+  it('phones reserve room for a two line title, the meta line, 44 px buttons and the dots line', () => {
+    const pad = prop(rule(web, '.web-hero-skeleton', false), 'padding-bottom');
+    expect(pad).toBe('13.5rem');
+  });
+});

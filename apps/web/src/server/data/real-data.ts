@@ -10,7 +10,7 @@ import { AccountViewerData } from './real-account-data';
 import { RealCatalog } from './real-catalog';
 import { RealLibrary } from './real-library';
 import { RealProfiles } from './real-profiles';
-import { RealSite } from './real-site';
+import { HEADER_LOGO_WIDTH, RealSite } from './real-site';
 import { themeRuntime } from '../../lib/data/admin/theme-runtime';
 
 export const createRealCatalog = () => new RealCatalog(viewerRuntime().ctx);
@@ -29,7 +29,7 @@ export const createRealSite = () =>
       const asset = await rt.logos.get(published.logoAssetId);
       if (!asset || asset.variants.length === 0) return undefined;
       const origin = loadWebEnv().MEDIA_ORIGIN.replace(/\/$/, '');
-      return `${origin}/${LogoUploader.variantKey(asset, 320)}`;
+      return `${origin}/${LogoUploader.variantKey(asset, HEADER_LOGO_WIDTH)}`;
     },
   });
 
