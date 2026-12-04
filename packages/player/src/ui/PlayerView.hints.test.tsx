@@ -54,13 +54,15 @@ describe('PlayerView hints and errors (L4-11)', () => {
     expect(screen.getByRole('menu', { name: 'Quality' })).toBeTruthy();
   });
 
-  it('shows the Data saver hint after two stalls and Turn on saves the preference', async () => {
+  it('shows the Data saver hint after three stalls and Turn on saves the preference', async () => {
     const { media, onPreferencesChange } = setup();
-    await stall(media, 1_000);
-    act(() => media.emit('playing'));
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(5_000);
-    });
+    for (let i = 0; i < 2; i += 1) {
+      await stall(media, 1_000);
+      act(() => media.emit('playing'));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(5_000);
+      });
+    }
     await stall(media, 1_000);
     fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
     expect(onPreferencesChange).toHaveBeenLastCalledWith(
@@ -86,7 +88,7 @@ describe('PlayerView hints and errors (L4-11)', () => {
       expect(screen.getByRole('alert')).toBeTruthy();
       if (i < 3) {
         expect(screen.queryByText('Reference: AD-7K4Q')).toBeNull();
-        expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Retry' }));
+        expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Try again' }));
         act(() => controller.retry());
       }
     }

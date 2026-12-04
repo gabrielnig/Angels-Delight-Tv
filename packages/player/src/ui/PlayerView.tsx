@@ -15,12 +15,14 @@ import {
 } from 'react';
 import { normalizeChapters, type PlayerChapter } from '../chapters';
 import { DEFAULT_CAPTION_STYLE, captionStyleVars, type CaptionStyle } from '../captionStyle';
-import { clampCountdown, type PlayerController } from '../controller';
+import type { PlayerController } from '../controller';
 import { formatClock } from '../format';
 import { TapTracker } from '../gestures';
 import { resolveShortcut } from '../keyboard';
 import type { UpNextItem } from '../types';
-import { EndScreen, type EndScreenData } from './EndScreen';
+import type { EndScreenData } from './EndScreen';
+import { StillWatching } from './StillWatching';
+import { NextTile, UpNextStrip } from './UpNextStrip';
 import {
   AirplayIcon,
   Back10Icon,
@@ -33,6 +35,7 @@ import {
   PauseIcon,
   PipIcon,
   PlayIcon,
+  ReplayIcon,
   SettingsIcon,
   TheatreIcon,
   VolumeIcon,
@@ -42,7 +45,7 @@ import { CaptionRows, ChapterRows, MenuShell, type MenuId } from './Menus';
 import { SettingsMenu } from './SettingsMenu';
 import { watchAirplayAvailability, watchWireless } from '../airplay';
 import { inPip, pipSupported as pipSupportedBy, togglePip as pipToggle, watchPip } from '../pip';
-import { ErrorOverlay, HintBar, Spinner, Toast, UpNextTile, type OverlayLinks } from './Overlays';
+import { ErrorOverlay, HintBar, Spinner, Toast, type OverlayLinks } from './Overlays';
 import { SeekBar } from './SeekBar';
 import { SkipButton } from './SkipButton';
 import { ShortcutsDialog } from './ShortcutsDialog';
@@ -65,13 +68,15 @@ export interface PlayerViewProps {
   onCaptionStyleChange?: ((style: CaptionStyle) => void) | undefined;
   videoRef?: Ref<HTMLVideoElement>;
   next?: UpNextItem | null;
+  /** The next video could not be loaded: the strip says so and offers Watch again (M52-S04). */
+  nextUnavailable?: boolean;
   end?: EndScreenData;
   links?: OverlayLinks & { playbackSettings?: string };
   onSignIn?: () => void;
   /** Reference code shown on the "cannot play" screen. */
   reference?: string;
   autoplayNext?: boolean;
-  countdownSeconds?: number;
+  countdownSeconds?: number | undefined;
   /** Seek preview map from the playback session. Ignored with Data saver on. */
   spriteUrl?: string | null;
   /** Chapters of this video (M43), also given to the controller. Empty or missing hides every chapter surface. */
@@ -84,6 +89,16 @@ export interface PlayerViewProps {
 const HIDE_AFTER_MS = 3_000;
 
 type FsVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void };
+
+/** Fullscreen is hidden, not disabled, where the device cannot do it. The iPhone video API counts as support. */
+function fullscreenSupportedOn(video: FsVideo | null): boolean {
+  if (typeof document === 'undefined') return true;
+  if (typeof video?.webkitEnterFullscreen === 'function') return true;
+  return document.fullscreenEnabled !== false;
+}
+
+const PHONE_QUERY =
+  '(pointer: coarse) and (max-width: 640px), (pointer: coarse) and (max-height: 500px)';
 
 /** The player screen. Strings come from the `t` prop (the viewer's language), English when it is not given. */
 export function PlayerView(props: PlayerViewProps) {
@@ -142,6 +157,8 @@ function PlayerViewInner(props: PlayerViewProps) {
   const compact = useMediaQuery('(max-width: 640px)');
   const keyed = useMediaQuery('(hover: hover) and (pointer: fine)');
   const wide = useMediaQuery('(min-width: 960px) and (pointer: fine)');
+  const phone = useMediaQuery(PHONE_QUERY);
+  const leftFullscreen = useRef(false);
 
   const setVideo = useCallback(
     (el: HTMLVideoElement | null) => {
@@ -163,10 +180,15 @@ function PlayerViewInner(props: PlayerViewProps) {
       setActivity((a) => a + 1);
     }
     setShown(true);
-    if (hideTimer.current) clearTimeout(hideTimer.current);
-    hideTimer.current = setTimeout(() => {
-      if (playingRef.current) setShown(false);
-    }, HIDE_AFTER_MS);
+    try {
+      if (hideTimer.current) clearTimeout(hideTimer.current);
+      hideTimer.current = setTimeout(() => {
+        if (playingRef.current) setShown(false);
+      }, HIDE_AFTER_MS);
+    } catch {
+      // If the timer fails the controls stay visible rather than hide (M52-S02).
+      setShown(true);
+    }
   }, []);
 
   useEffect(() => {
@@ -183,10 +205,30 @@ function PlayerViewInner(props: PlayerViewProps) {
 
   // ---- fullscreen, orientation, pip ----
   useEffect(() => {
-    const onChange = () => setFullscreen(document.fullscreenElement === containerRef.current);
+    const onChange = () => {
+      const now = document.fullscreenElement === containerRef.current;
+      setFullscreen((was) => {
+        if (was && !now) leftFullscreen.current = true;
+        return now;
+      });
+    };
     document.addEventListener('fullscreenchange', onChange);
     return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
+
+  const [fullscreenOk, setFullscreenOk] = useState(true);
+  useEffect(() => {
+    setFullscreenOk(fullscreenSupportedOn(videoNode));
+  }, [videoNode]);
+
+  const lockLandscape = () => {
+    try {
+      const orientation = screen.orientation as { lock?: (o: string) => Promise<void> } | undefined;
+      void orientation?.lock?.('landscape')?.catch(() => undefined);
+    } catch {
+      // A refused or missing lock is ignored on purpose (M52-S07).
+    }
+  };
 
   const toggleFullscreen = useCallback(async () => {
     const el = containerRef.current;
@@ -197,18 +239,29 @@ function PlayerViewInner(props: PlayerViewProps) {
         (screen.orientation as { unlock?: () => void } | undefined)?.unlock?.();
       } else if (el?.requestFullscreen) {
         await el.requestFullscreen();
-        const orientation = screen.orientation as
-          { lock?: (o: string) => Promise<void> } | undefined;
-        if (compact) void orientation?.lock?.('landscape').catch(() => undefined);
+        if (phone) lockLandscape();
       } else if (v?.webkitEnterFullscreen) {
         v.webkitEnterFullscreen();
-      } else {
-        controller?.notify(msg('player.fullscreenUnavailable'), 'error');
       }
     } catch {
-      controller?.notify(msg('player.fullscreenUnavailable'), 'error');
+      // Refused: the player stays where it is and says nothing (M52-S07).
     }
-  }, [compact, controller]);
+  }, [phone]);
+
+  /** Play from the Play button. On a phone it also goes fullscreen and landscape, once per video. */
+  const playFromButton = useCallback(() => {
+    const starting = !playingRef.current;
+    controller?.toggle();
+    if (
+      starting &&
+      phone &&
+      fullscreenOk &&
+      !leftFullscreen.current &&
+      !document.fullscreenElement
+    ) {
+      void toggleFullscreen();
+    }
+  }, [controller, phone, fullscreenOk, toggleFullscreen]);
 
   // Picture in picture: the standard API and the iOS webkit one, with state from the events (L4-10).
   useEffect(() => {
@@ -411,469 +464,538 @@ function PlayerViewInner(props: PlayerViewProps) {
   const qualityMenu = state.quality.menu;
   const showQuality = qualityMenu.visible;
 
+  // ---- Up next strip, end states and notices (M52-S04, M52-S05) ----
+  const autoplayOn = controller ? state.autoplayNext : (props.autoplayNext ?? false);
+  const stillWatching = Boolean(next) && state.upNext.stillWatching && state.phase === 'ended';
+  const stripVisible =
+    Boolean(next) &&
+    !state.error &&
+    !state.upNext.stillWatching &&
+    ((state.phase === 'ready' && state.upNext.tile) ||
+      (state.phase === 'ended' && state.upNext.countdown !== null));
+  const remaining = state.duration - state.currentTime;
+  const stripSeconds =
+    state.phase === 'ended'
+      ? state.upNext.countdown
+      : autoplayOn && Number.isFinite(remaining)
+        ? Math.max(1, Math.ceil(remaining))
+        : null;
+  const endedIdle = state.phase === 'ended' && !state.error && !stripVisible && !stillWatching;
+  const nextTile = endedIdle && next && !props.nextUnavailable ? next : null;
+  const showHint = !stripVisible && !state.error && state.hint !== null;
+  const showSlow = !stripVisible && state.slowNotice && !state.hint && !state.error;
+  const showToast = !stripVisible && state.toast !== null;
+
   return (
-    <div
-      ref={containerRef}
-      className="adp"
-      role="region"
-      aria-label={msg('player.label', { title })}
-      tabIndex={-1}
-      style={captionStyleVars(capStyle) as CSSProperties}
-      data-compact={compact || undefined}
-      data-fullscreen={fullscreen || undefined}
-      data-controls={controlsVisible ? 'visible' : 'hidden'}
-      data-skip={state.marker ? 'true' : undefined}
-      data-phase={state.phase}
-      onKeyDown={onKeyDown}
-      onPointerMove={(e) => {
-        if (e.pointerType !== 'mouse') return;
-        controller?.noteInput();
-        bump();
-      }}
-      onFocus={onFocus}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusInside(false);
-        else if (!(e.relatedTarget as HTMLElement | null)?.closest?.('.adp-controls'))
-          setFocusInside(false);
-      }}
-    >
-      <video ref={setVideo} className="adp-video" preload="metadata" playsInline aria-hidden="true">
-        {tracks.map((t) => (
-          <track
-            key={t.id}
-            ref={trackRef(t.id)}
-            id={t.id}
-            kind="captions"
-            srcLang={t.language}
-            label={t.label}
-            src={t.src}
-          />
-        ))}
-      </video>
-
-      {posterUrl && !posterFailed ? (
-        <img
-          className="adp-poster"
-          src={posterUrl}
-          alt=""
-          aria-hidden="true"
-          data-state={state.phase === 'loading' ? 'visible' : 'hidden'}
-          onError={() => setPosterFailed(true)}
-        />
-      ) : null}
-
+    <div className="adp-wrap">
       <div
-        className="adp-surface"
-        aria-hidden="true"
-        onPointerDown={onSurfacePointerDown}
-        onPointerUp={onSurfacePointerUp}
-        onClick={onSurfaceClick}
-        onDoubleClick={() => pointerType.current === 'mouse' && void toggleFullscreen()}
-      />
-
-      <SkipButton
-        marker={state.marker}
-        showKeyHint={keyed}
-        activity={activity}
-        onSkip={() => {
-          controller?.skip();
-          playRef.current?.focus();
+        ref={containerRef}
+        className="adp"
+        role="region"
+        aria-label={msg('player.label', { title })}
+        tabIndex={-1}
+        style={captionStyleVars(capStyle) as CSSProperties}
+        data-compact={compact || undefined}
+        data-fullscreen={fullscreen || undefined}
+        data-controls={controlsVisible ? 'visible' : 'hidden'}
+        data-paused={!state.playing && state.phase === 'ready' ? 'true' : undefined}
+        data-strip={stripVisible ? 'true' : undefined}
+        data-skip={state.marker ? 'true' : undefined}
+        data-phase={state.phase}
+        onKeyDown={onKeyDown}
+        onPointerMove={(e) => {
+          if (e.pointerType !== 'mouse') return;
+          controller?.noteInput();
+          bump();
         }}
-      />
-
-      {ripple ? (
-        <div className="adp-ripple" data-side={ripple.side} key={ripple.key} aria-hidden="true">
-          {`${ripple.total > 0 ? '+' : '-'}${Math.abs(ripple.total)}`}
-        </div>
-      ) : null}
-
-      {state.buffering && !state.error ? (
-        <Spinner label={state.slowNotice ? msg('player.slowConnection') : undefined} />
-      ) : null}
-
-      {!state.playing && state.phase === 'ready' && !state.buffering ? (
-        <button
-          type="button"
-          className="adp-bigplay"
+        onFocus={onFocus}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocusInside(false);
+          else if (!(e.relatedTarget as HTMLElement | null)?.closest?.('.adp-controls'))
+            setFocusInside(false);
+        }}
+      >
+        <video
+          ref={setVideo}
+          className="adp-video"
+          preload="metadata"
+          playsInline
           aria-hidden="true"
-          tabIndex={-1}
-          onClick={() => controller?.play()}
         >
-          <PlayIcon size={32} />
-        </button>
-      ) : null}
+          {tracks.map((t) => (
+            <track
+              key={t.id}
+              ref={trackRef(t.id)}
+              id={t.id}
+              kind="captions"
+              srcLang={t.language}
+              label={t.label}
+              src={t.src}
+            />
+          ))}
+        </video>
 
-      {state.error ? (
-        <ErrorOverlay
-          kind={state.error}
-          position={state.currentTime}
-          reference={reference}
-          retries={state.retries}
-          links={links}
-          onRetry={() => controller?.retry()}
-          onSignIn={props.onSignIn}
+        {posterUrl && !posterFailed ? (
+          <img
+            className="adp-poster"
+            src={posterUrl}
+            alt=""
+            aria-hidden="true"
+            data-state={state.phase === 'loading' ? 'visible' : 'hidden'}
+            onError={() => setPosterFailed(true)}
+          />
+        ) : null}
+
+        <div
+          className="adp-surface"
+          aria-hidden="true"
+          onPointerDown={onSurfacePointerDown}
+          onPointerUp={onSurfacePointerUp}
+          onClick={onSurfaceClick}
+          onDoubleClick={() => pointerType.current === 'mouse' && void toggleFullscreen()}
         />
-      ) : null}
 
-      {state.backOnline && !state.error ? (
-        <div className="adp-banner" role="status">
-          <span>{msg('player.backOnline')}</span>
-          <button
-            type="button"
-            className="adp-btn adp-btn--primary"
-            onClick={() => controller?.play()}
-          >
-            {msg('player.action.resume')}
-          </button>
-        </div>
-      ) : null}
-
-      {state.phase === 'ended' && !state.error ? (
-        <EndScreen
-          data={props.end ?? {}}
-          next={next}
-          countdown={state.upNext.countdown}
-          countdownTotal={clampCountdown(props.countdownSeconds)}
-          cancelled={state.upNext.cancelled}
-          stillWatching={state.upNext.stillWatching}
-          onKeepWatching={() => controller?.keepWatching()}
-          onStopAutoplay={() => controller?.stopAutoplay()}
-          autoplayNext={controller ? state.autoplayNext : (props.autoplayNext ?? false)}
-          onPlayNext={() => controller?.playNext()}
-          onCancel={() => controller?.cancelCountdown()}
-          onReplay={() => controller?.replay()}
+        <SkipButton
+          marker={state.marker}
+          showKeyHint={keyed}
+          activity={activity}
+          onSkip={() => {
+            controller?.skip();
+            playRef.current?.focus();
+          }}
         />
-      ) : null}
 
-      {state.upNext.tile && next && state.phase === 'ready' ? (
-        <UpNextTile
-          item={next}
-          onPlay={() => controller?.playNext()}
-          onDismiss={() => controller?.dismissUpNextTile()}
-        />
-      ) : null}
+        {ripple ? (
+          <div className="adp-ripple" data-side={ripple.side} key={ripple.key} aria-hidden="true">
+            {`${ripple.total > 0 ? '+' : '-'}${Math.abs(ripple.total)}`}
+          </div>
+        ) : null}
 
-      {pipActive || state.wireless ? (
-        <div className="adp-away" role="status">
-          <p className="adp-away__text">
-            {state.wireless ? msg('player.airplay.active') : msg('player.pip.active')}
-          </p>
-          {pipActive ? (
+        {state.buffering && !state.error ? <Spinner /> : null}
+
+        {state.error ? (
+          <ErrorOverlay
+            kind={state.error}
+            position={state.currentTime}
+            reference={reference}
+            retries={state.retries}
+            links={links}
+            onRetry={() => controller?.retry()}
+            onSignIn={props.onSignIn}
+          />
+        ) : null}
+
+        {state.backOnline && !state.error ? (
+          <div className="adp-banner" role="status">
+            <span>{msg('player.backOnline')}</span>
             <button
               type="button"
               className="adp-btn adp-btn--primary"
-              onClick={() => void togglePip()}
+              onClick={() => controller?.play()}
             >
-              {msg('player.pip.bringBack')}
+              {msg('player.action.resume')}
             </button>
-          ) : null}
-        </div>
-      ) : null}
-
-      {state.hint && !state.error ? (
-        <HintBar
-          kind={state.hint.kind}
-          onAction={() => {
-            if (state.hint?.kind === 'data-saver') {
-              controller?.enableDataSaver();
-              return;
-            }
-            controller?.dismissHint();
-            openerRef.current = containerRef.current;
-            setSettingsStart('quality');
-            setMenu('settings');
-          }}
-          onDismiss={() => controller?.dismissHint()}
-        />
-      ) : null}
-
-      {state.toast ? (
-        <Toast
-          toast={state.toast}
-          onDismiss={() => controller?.dismissToast()}
-          onAction={() => controller?.startOver()}
-        />
-      ) : null}
-
-      {fullscreen || compact ? (
-        <div className="adp-top" data-visible={controlsVisible || undefined}>
-          <span className="adp-top__title">{title}</span>
-        </div>
-      ) : null}
-
-      <div
-        className="adp-controls"
-        data-visible={controlsVisible || undefined}
-        hidden={state.phase === 'ended' && !state.error ? true : undefined}
-      >
-        <button
-          type="button"
-          ref={playRef}
-          className="adp-ctl adp-ctl--primary"
-          aria-label={state.playing ? msg('player.pause') : msg('player.play')}
-          onClick={() => controller?.toggle()}
-        >
-          {state.playing ? <PauseIcon size={32} /> : <PlayIcon size={32} />}
-        </button>
-        <SeekBar
-          currentTime={state.currentTime}
-          duration={state.duration}
-          bufferedEnd={state.bufferedEnd}
-          onSeek={(t) => controller?.seekTo(t)}
-          spriteUrl={state.quality.dataSaver ? null : props.spriteUrl}
-          chapters={chapterList}
-        />
-        <button
-          type="button"
-          className="adp-ctl"
-          aria-label={msg('player.seek.back10')}
-          onClick={() => controller?.seekBy(-10)}
-        >
-          <Back10Icon />
-        </button>
-        <button
-          type="button"
-          className="adp-ctl"
-          aria-label={msg('player.seek.forward10')}
-          onClick={() => controller?.seekBy(10)}
-        >
-          <Forward10Icon />
-        </button>
-        {state.hasAudio ? (
-          <div className="adp-volume">
-            <button
-              type="button"
-              className="adp-ctl"
-              aria-label={state.muted ? msg('player.unmute') : msg('player.mute')}
-              aria-pressed={state.muted}
-              onClick={() => controller?.toggleMute()}
-            >
-              {state.muted || state.volume === 0 ? <MutedIcon /> : <VolumeIcon />}
-            </button>
-            {!compact ? (
-              <input
-                className="adp-volume__slider"
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
-                value={state.muted ? 0 : state.volume}
-                aria-label={msg('player.volume')}
-                aria-valuetext={`${Math.round((state.muted ? 0 : state.volume) * 100)} percent`}
-                onChange={(e) => controller?.setVolume(Number(e.target.value))}
-              />
-            ) : null}
-          </div>
-        ) : null}
-        <button
-          type="button"
-          className="adp-time"
-          aria-label={
-            showRemaining ? msg('player.time.showElapsed') : msg('player.time.showRemaining')
-          }
-          onClick={() => setShowRemaining((v) => !v)}
-        >
-          {time}
-        </button>
-        {!compact && state.chapter ? (
-          <span className="adp-chapter">{state.chapter.title}</span>
-        ) : null}
-        <span className="adp-spacer" />
-
-        {!compact && chapterList.length > 0 ? (
-          <div className="adp-anchor">
-            <button
-              type="button"
-              className="adp-ctl"
-              aria-haspopup="menu"
-              aria-expanded={menu === 'chapters'}
-              aria-label={msg('player.chapters')}
-              onClick={toggleMenu('chapters')}
-            >
-              <ChaptersIcon />
-            </button>
-            {menu === 'chapters' ? (
-              <MenuShell id="adp-menu-chapters" label={msg('player.chapters')} onClose={closeMenu}>
-                <ChapterRows
-                  chapters={chapterList}
-                  current={state.chapter?.index ?? null}
-                  onSelect={(start) => {
-                    controller?.seekTo(start);
-                    closeMenu();
-                  }}
-                />
-              </MenuShell>
-            ) : null}
           </div>
         ) : null}
 
-        {state.captions.available ? (
-          <div className="adp-anchor">
-            {multiLanguage ? (
+        {stillWatching && next ? (
+          <StillWatching
+            title={next.title}
+            stopHref={props.end?.backHref}
+            onKeep={() => controller?.keepWatching()}
+            onStop={() => controller?.stopAutoplay()}
+          />
+        ) : null}
+
+        {stripVisible && next ? (
+          <UpNextStrip
+            item={next}
+            seconds={stripSeconds}
+            unavailable={props.nextUnavailable === true && state.phase === 'ready'}
+            onPlay={() => controller?.playNext()}
+            onCancel={() => controller?.cancelCountdown()}
+            onReplay={() => controller?.replay()}
+          />
+        ) : null}
+
+        {endedIdle ? (
+          <button
+            type="button"
+            className="adp-retry adp-retry--again"
+            onClick={() => controller?.replay()}
+          >
+            <span className="adp-retry__icon">
+              <ReplayIcon size={28} />
+            </span>
+            <span className="adp-retry__label">{msg('player.end.watchAgain')}</span>
+          </button>
+        ) : null}
+
+        {pipActive || state.wireless ? (
+          <div className="adp-away" role="status">
+            <p className="adp-away__text">
+              {state.wireless ? msg('player.airplay.active') : msg('player.pip.active')}
+            </p>
+            {pipActive ? (
               <button
                 type="button"
-                className="adp-ctl"
-                aria-haspopup="menu"
-                aria-expanded={menu === 'captions'}
+                className="adp-btn adp-btn--primary"
+                onClick={() => void togglePip()}
+              >
+                {msg('player.pip.bringBack')}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {fullscreen || compact ? (
+          <div className="adp-top" data-visible={controlsVisible || undefined}>
+            <span className="adp-top__title">{title}</span>
+          </div>
+        ) : null}
+
+        <div
+          className="adp-controls"
+          data-visible={controlsVisible || undefined}
+          hidden={state.phase === 'ended' && !state.error ? true : undefined}
+          onPointerDown={() => bump()}
+        >
+          <div className="adp-controls__mid">
+            <button
+              type="button"
+              className="adp-ctl adp-ctl--mid"
+              aria-label={msg('player.seek.back10')}
+              onClick={() => controller?.seekBy(-10)}
+            >
+              <Back10Icon size={28} />
+            </button>
+            <button
+              type="button"
+              ref={playRef}
+              className="adp-ctl adp-ctl--mid adp-ctl--primary"
+              aria-label={state.playing ? msg('player.pause') : msg('player.play')}
+              onClick={playFromButton}
+            >
+              {state.playing ? <PauseIcon size={40} /> : <PlayIcon size={40} />}
+            </button>
+            <button
+              type="button"
+              className="adp-ctl adp-ctl--mid"
+              aria-label={msg('player.seek.forward10')}
+              onClick={() => controller?.seekBy(10)}
+            >
+              <Forward10Icon size={28} />
+            </button>
+          </div>
+          <div className="adp-controls__bottom">
+            <SeekBar
+              currentTime={state.currentTime}
+              duration={state.duration}
+              bufferedEnd={state.bufferedEnd}
+              onSeek={(t) => controller?.seekTo(t)}
+              spriteUrl={state.quality.dataSaver ? null : props.spriteUrl}
+              chapters={chapterList}
+            />
+            <div className="adp-controls__row">
+              {state.hasAudio ? (
+                <div className="adp-volume">
+                  <button
+                    type="button"
+                    className="adp-ctl"
+                    aria-label={state.muted ? msg('player.unmute') : msg('player.mute')}
+                    aria-pressed={state.muted}
+                    onClick={() => controller?.toggleMute()}
+                  >
+                    {state.muted || state.volume === 0 ? <MutedIcon /> : <VolumeIcon />}
+                  </button>
+                  {!compact ? (
+                    <input
+                      className="adp-volume__slider"
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      value={state.muted ? 0 : state.volume}
+                      aria-label={msg('player.volume')}
+                      aria-valuetext={`${Math.round((state.muted ? 0 : state.volume) * 100)} percent`}
+                      onChange={(e) => controller?.setVolume(Number(e.target.value))}
+                    />
+                  ) : null}
+                </div>
+              ) : null}
+              <button
+                type="button"
+                className="adp-time"
                 aria-label={
-                  active ? msg('player.captionsButtonOn') : msg('player.captionsButtonOff')
+                  showRemaining ? msg('player.time.showElapsed') : msg('player.time.showRemaining')
                 }
-                data-on={active ? true : undefined}
-                onClick={toggleMenu('captions')}
+                onClick={() => setShowRemaining((v) => !v)}
               >
-                <CaptionsIcon />
+                {time}
               </button>
-            ) : (
-              <button
-                type="button"
-                className="adp-ctl"
-                aria-label={msg('player.captions')}
-                aria-pressed={active !== null}
-                data-on={active ? true : undefined}
-                onClick={() => controller?.toggleCaptions()}
-              >
-                <CaptionsIcon />
-              </button>
-            )}
-            {menu === 'captions' ? (
-              <MenuShell
-                id="adp-menu-captions"
-                label={msg('player.captions')}
-                onClose={closeMenu}
-                footer={
-                  props.onCaptionStyleChange ? (
+              {!compact && state.chapter ? (
+                <span className="adp-chapter">{state.chapter.title}</span>
+              ) : null}
+              <span className="adp-spacer" />
+
+              {!compact && chapterList.length > 0 ? (
+                <div className="adp-anchor">
+                  <button
+                    type="button"
+                    className="adp-ctl"
+                    aria-haspopup="menu"
+                    aria-expanded={menu === 'chapters'}
+                    aria-label={msg('player.chapters')}
+                    onClick={toggleMenu('chapters')}
+                  >
+                    <ChaptersIcon />
+                  </button>
+                  {menu === 'chapters' ? (
+                    <MenuShell
+                      id="adp-menu-chapters"
+                      label={msg('player.chapters')}
+                      onClose={closeMenu}
+                    >
+                      <ChapterRows
+                        chapters={chapterList}
+                        current={state.chapter?.index ?? null}
+                        onSelect={(start) => {
+                          controller?.seekTo(start);
+                          closeMenu();
+                        }}
+                      />
+                    </MenuShell>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {state.captions.available ? (
+                <div className="adp-anchor">
+                  {multiLanguage ? (
                     <button
                       type="button"
-                      role="menuitem"
-                      className="adp-menu__row"
-                      onClick={openCaptionStyle}
+                      className="adp-ctl"
+                      aria-haspopup="menu"
+                      aria-expanded={menu === 'captions'}
+                      aria-label={
+                        active ? msg('player.captionsButtonOn') : msg('player.captionsButtonOff')
+                      }
+                      data-on={active ? true : undefined}
+                      onClick={toggleMenu('captions')}
                     >
-                      {msg('player.captionStyle.link')}
+                      <CaptionsIcon />
+                      <span className="adp-ctl__label" aria-hidden="true">
+                        {msg('player.captions')}
+                      </span>
                     </button>
-                  ) : null
-                }
-              >
-                <CaptionRows
-                  tracks={tracks}
-                  active={active}
-                  onSelect={(id) => {
-                    controller?.selectCaption(id);
-                    closeMenu();
-                  }}
-                />
-              </MenuShell>
-            ) : null}
-          </div>
-        ) : null}
+                  ) : (
+                    <button
+                      type="button"
+                      className="adp-ctl"
+                      aria-label={msg('player.captions')}
+                      aria-pressed={active !== null}
+                      data-on={active ? true : undefined}
+                      onClick={() => controller?.toggleCaptions()}
+                    >
+                      <CaptionsIcon />
+                      <span className="adp-ctl__label" aria-hidden="true">
+                        {msg('player.captions')}
+                      </span>
+                    </button>
+                  )}
+                  {menu === 'captions' ? (
+                    <MenuShell
+                      id="adp-menu-captions"
+                      label={msg('player.captions')}
+                      onClose={closeMenu}
+                      footer={
+                        props.onCaptionStyleChange ? (
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className="adp-menu__row"
+                            onClick={openCaptionStyle}
+                          >
+                            {msg('player.captionStyle.link')}
+                          </button>
+                        ) : null
+                      }
+                    >
+                      <CaptionRows
+                        tracks={tracks}
+                        active={active}
+                        onSelect={(id) => {
+                          controller?.selectCaption(id);
+                          closeMenu();
+                        }}
+                      />
+                    </MenuShell>
+                  ) : null}
+                </div>
+              ) : null}
 
-        <div className="adp-anchor">
-          <button
-            type="button"
-            className="adp-ctl"
-            aria-haspopup="menu"
-            aria-expanded={menu === 'settings'}
-            aria-label={msg('player.settings')}
-            onClick={toggleMenu('settings')}
-          >
-            <SettingsIcon />
-          </button>
-          {menu === 'settings' ? (
-            <SettingsMenu
-              initialView={settingsStart}
-              rate={state.rate}
-              onRate={(r) => controller?.setRate(r)}
-              quality={showQuality ? qualityMenu : null}
-              onQuality={(sel) => controller?.selectQuality(sel)}
-              dataSaverNote={dataSaverNote}
-              autoplayNext={state.autoplayNext}
-              autoplayLocked={props.lockAutoplay}
-              onAutoplay={(on) => controller?.setAutoplayNext(on)}
-              onCaptionStyle={
-                props.onCaptionStyleChange && state.captions.available
-                  ? openCaptionStyle
-                  : undefined
-              }
-              onShortcuts={
-                compact
-                  ? undefined
-                  : () => {
-                      setMenu(null);
-                      setHelpOpen(true);
+              <div className="adp-anchor">
+                <button
+                  type="button"
+                  className="adp-ctl"
+                  aria-haspopup="menu"
+                  aria-expanded={menu === 'settings'}
+                  aria-label={msg('player.settings')}
+                  onClick={toggleMenu('settings')}
+                >
+                  <SettingsIcon />
+                  <span className="adp-ctl__label" aria-hidden="true">
+                    {msg('player.settings')}
+                  </span>
+                </button>
+                {menu === 'settings' ? (
+                  <SettingsMenu
+                    initialView={settingsStart}
+                    rate={state.rate}
+                    onRate={(r) => controller?.setRate(r)}
+                    quality={showQuality ? qualityMenu : null}
+                    onQuality={(sel) => controller?.selectQuality(sel)}
+                    dataSaverNote={dataSaverNote}
+                    autoplayNext={state.autoplayNext}
+                    autoplayLocked={props.lockAutoplay}
+                    onAutoplay={(on) => controller?.setAutoplayNext(on)}
+                    onCaptionStyle={
+                      props.onCaptionStyleChange && state.captions.available
+                        ? openCaptionStyle
+                        : undefined
                     }
-              }
-              chapters={
-                compact && chapterList.length > 0 ? (
-                  <>
-                    <p className="adp-menu__section">{msg('player.chapters')}</p>
-                    <ChapterRows
-                      chapters={chapterList}
-                      current={state.chapter?.index ?? null}
-                      onSelect={(start) => {
-                        controller?.seekTo(start);
-                        closeMenu();
-                      }}
-                    />
-                  </>
-                ) : null
-              }
-              onClose={closeMenu}
-            />
-          ) : null}
-          {menu === 'captionStyle' ? (
-            <CaptionAppearance style={capStyle} onChange={changeCaptionStyle} onClose={closeMenu} />
-          ) : null}
+                    onShortcuts={
+                      compact
+                        ? undefined
+                        : () => {
+                            setMenu(null);
+                            setHelpOpen(true);
+                          }
+                    }
+                    chapters={
+                      compact && chapterList.length > 0 ? (
+                        <>
+                          <p className="adp-menu__section">{msg('player.chapters')}</p>
+                          <ChapterRows
+                            chapters={chapterList}
+                            current={state.chapter?.index ?? null}
+                            onSelect={(start) => {
+                              controller?.seekTo(start);
+                              closeMenu();
+                            }}
+                          />
+                        </>
+                      ) : null
+                    }
+                    onClose={closeMenu}
+                  />
+                ) : null}
+                {menu === 'captionStyle' ? (
+                  <CaptionAppearance
+                    style={capStyle}
+                    onChange={changeCaptionStyle}
+                    onClose={closeMenu}
+                  />
+                ) : null}
+              </div>
+
+              {props.airplay && airplayTarget ? (
+                <button
+                  type="button"
+                  className="adp-ctl"
+                  aria-label={msg('player.airplay.button')}
+                  onClick={() => controller?.openAirplay()}
+                >
+                  <AirplayIcon />
+                </button>
+              ) : null}
+
+              {pipSupported ? (
+                <button
+                  type="button"
+                  className="adp-ctl"
+                  aria-label={msg('player.pip')}
+                  aria-pressed={pipActive}
+                  onClick={() => void togglePip()}
+                >
+                  <PipIcon />
+                </button>
+              ) : null}
+
+              {theatreAvailable ? (
+                <button
+                  type="button"
+                  className="adp-ctl"
+                  aria-label={
+                    props.theatre ? msg('player.theatre.exit') : msg('player.theatre.enter')
+                  }
+                  aria-pressed={props.theatre ?? false}
+                  onClick={() => props.onTheatreToggle?.()}
+                >
+                  <TheatreIcon />
+                </button>
+              ) : null}
+
+              {fullscreenOk ? (
+                <button
+                  type="button"
+                  className="adp-ctl"
+                  aria-label={
+                    fullscreen ? msg('player.fullscreen.exit') : msg('player.fullscreen.enter')
+                  }
+                  onClick={() => void toggleFullscreen()}
+                >
+                  {fullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
+                  <span className="adp-ctl__label" aria-hidden="true">
+                    {fullscreen
+                      ? msg('player.fullscreen.exitShort')
+                      : msg('player.fullscreen.enter')}
+                  </span>
+                </button>
+              ) : null}
+            </div>
+          </div>
         </div>
 
-        {props.airplay && airplayTarget ? (
-          <button
-            type="button"
-            className="adp-ctl"
-            aria-label={msg('player.airplay.button')}
-            onClick={() => controller?.openAirplay()}
-          >
-            <AirplayIcon />
-          </button>
-        ) : null}
+        {helpOpen ? <ShortcutsDialog onClose={() => setHelpOpen(false)} /> : null}
 
-        {pipSupported ? (
-          <button
-            type="button"
-            className="adp-ctl"
-            aria-label={msg('player.pip')}
-            aria-pressed={pipActive}
-            onClick={() => void togglePip()}
-          >
-            <PipIcon />
-          </button>
-        ) : null}
-
-        {theatreAvailable ? (
-          <button
-            type="button"
-            className="adp-ctl"
-            aria-label={props.theatre ? msg('player.theatre.exit') : msg('player.theatre.enter')}
-            aria-pressed={props.theatre ?? false}
-            onClick={() => props.onTheatreToggle?.()}
-          >
-            <TheatreIcon />
-          </button>
-        ) : null}
-
-        <button
-          type="button"
-          className="adp-ctl"
-          aria-label={fullscreen ? msg('player.fullscreen.exit') : msg('player.fullscreen.enter')}
-          onClick={() => void toggleFullscreen()}
-        >
-          {fullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
-        </button>
+        <div className="adp-sr" role="status" aria-live="polite">
+          {state.announce}
+        </div>
       </div>
-
-      {helpOpen ? <ShortcutsDialog onClose={() => setHelpOpen(false)} /> : null}
-
-      <div className="adp-sr" role="status" aria-live="polite">
-        {state.announce}
-      </div>
+      {showHint || showSlow || showToast || nextTile ? (
+        <div className="adp-notices">
+          {showHint && state.hint ? (
+            <HintBar
+              kind={state.hint.kind}
+              onAction={() => {
+                if (state.hint?.kind === 'data-saver') {
+                  controller?.enableDataSaver();
+                  return;
+                }
+                controller?.dismissHint();
+                openerRef.current = containerRef.current;
+                setSettingsStart('quality');
+                setMenu('settings');
+              }}
+              onDismiss={() => controller?.dismissHint()}
+            />
+          ) : null}
+          {showSlow ? (
+            <p className="adp-hint" role="status">
+              {msg('player.slowConnection')}
+            </p>
+          ) : null}
+          {showToast && state.toast ? (
+            <Toast
+              toast={state.toast}
+              onDismiss={() => controller?.dismissToast()}
+              onAction={() => controller?.startOver()}
+            />
+          ) : null}
+          {nextTile ? <NextTile item={nextTile} onPlay={() => controller?.playNext()} /> : null}
+        </div>
+      ) : null}
     </div>
   );
 }

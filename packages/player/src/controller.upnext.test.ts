@@ -63,25 +63,23 @@ describe('up next and autoplay (L4-08)', () => {
   });
 
   describe('when the Next tile shows', () => {
-    it('shows at credits start when a credits marker and a next title exist', () => {
+    it('ignores a credits marker, the strip is for the last 8 seconds (M52-S04)', () => {
       const { c, media } = setup({ markers: { credits: { start: 200, end: null } } });
-      at(media, 150);
-      expect(c.getState().upNext.tile).toBe(false);
       at(media, 201);
-      expect(c.getState().upNext.tile).toBe(true);
+      expect(c.getState().upNext.tile).toBe(false);
     });
 
-    it('does not use the last 15 seconds rule when credits start earlier', () => {
+    it('does not show early when credits start earlier', () => {
       const { c, media } = setup({ markers: { credits: { start: 200, end: null } } });
       at(media, 150);
       expect(c.getState().upNext.tile).toBe(false);
     });
 
-    it('falls back to the last 15 seconds without a marker', () => {
+    it('shows in the last 8 seconds', () => {
       const { c, media } = setup();
       at(media, 280);
       expect(c.getState().upNext.tile).toBe(false);
-      at(media, 290);
+      at(media, 293);
       expect(c.getState().upNext.tile).toBe(true);
     });
 

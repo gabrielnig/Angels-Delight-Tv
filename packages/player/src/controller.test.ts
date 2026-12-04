@@ -571,7 +571,7 @@ describe('PlayerController', () => {
         preferences: { autoplayNext: true },
         countdownSeconds: 5,
       });
-      media.advance(299);
+      media.advance(200);
       media.finish();
       await vi.advanceTimersByTimeAsync(0);
       expect(c.getState().phase).toBe('ended');
@@ -646,14 +646,14 @@ describe('PlayerController', () => {
       expect(c.getState().phase).toBe('ready');
     });
 
-    it('shows the next tile in the last 15 seconds and lets it be dismissed', async () => {
+    it('shows the next strip in the last 8 seconds and lets it be dismissed', async () => {
       const { c, media } = await started({ upNext: next });
-      media.advance(284);
+      media.advance(291);
       expect(c.getState().upNext.tile).toBe(false);
-      media.advance(286);
+      media.advance(293);
       expect(c.getState().upNext.tile).toBe(true);
       c.dismissUpNextTile();
-      media.advance(290);
+      media.advance(296);
       expect(c.getState().upNext.tile).toBe(false);
     });
 

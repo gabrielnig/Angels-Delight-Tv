@@ -381,6 +381,10 @@ describe('WatchClient', () => {
         fire('playing');
         await act(async () => void (await vi.advanceTimersByTimeAsync(5_000)));
         fire('waiting');
+        await act(async () => void (await vi.advanceTimersByTimeAsync(1_000)));
+        fire('playing');
+        await act(async () => void (await vi.advanceTimersByTimeAsync(5_000)));
+        fire('waiting');
         fireEvent.click(screen.getByRole('button', { name: 'Turn on' }));
         await act(async () => void (await vi.advanceTimersByTimeAsync(0)));
         expect(save).toHaveBeenCalledWith('p1', { dataSaver: true });
@@ -401,7 +405,7 @@ describe('WatchClient', () => {
     function nearEnd(video: HTMLVideoElement) {
       Object.defineProperty(video, 'duration', { value: 100, configurable: true });
       Object.defineProperty(video, 'currentTime', {
-        value: 90,
+        value: 95,
         configurable: true,
         writable: true,
       });
@@ -454,7 +458,7 @@ describe('WatchClient', () => {
       act(() => {
         document.querySelector('video')!.dispatchEvent(new Event('ended'));
       });
-      expect(await screen.findByText('Up next in 8 seconds')).toBeTruthy();
+      await waitFor(() => expect(document.querySelector('.adp-strip__ring')?.textContent).toBe('8'));
     });
 
     it('warms the next watch page once when the Next tile shows', async () => {

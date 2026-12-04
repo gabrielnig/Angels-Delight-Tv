@@ -24,6 +24,8 @@ State (main, 2026-11-24, end of the v2 programme): phases 0 to 4 are done (docs,
 - M48 Sponsors and donations (L9, PRs 282 to 377): sponsor admin, placements, tracking and report (migration 0039, 0041), `@ad/payments` with the Paystack adapter, donations backbone, donate pages, receipts, admin donations, transparency page (0049, 0054, 0056). Everything ships off. Monthly giving was not built.
 - M49 Account security, activity and reach (L10, PRs 279 to 362): optional viewer two step verification and recovery codes, viewing activity page, sign in history, new device email and sign out everywhere (migration 0047), playback caption settings, optional Google sign in (migration 0052, off without keys), TV mode (`ad_tv`, `/tv`).
 
+- M52 Player lane (D-410, D-411): two row controls with labelled buttons, no play disc, Up next strip for the last 8 seconds (`ui/UpNextStrip.tsx`), notices under the picture (`.adp-notices`), Watch again and Try again ring states, phone Play goes fullscreen and landscape. Old `EndScreen` is no longer rendered. Scoped tests: `pnpm vitest run packages/player/src`.
+
 - M12 Email code second step (L16, D-397 to D-399): staff sign in with password then an emailed one time code by default (site setting `security.staff_second_step`, Security tab of Site settings), authenticator and recovery codes kept for anyone enrolled, Remember this device (`trusted_devices`, cookie `__Host-ad_td`), staff sessions 7 days idle and 30 absolute as settings, emailed code accepted for sensitive actions, shared `PasswordToggle` on every password field. Migration 0062. Lane note `docs/lanes/L16-email-2fa.md`, threat note `docs/SECURITY.md` section 4a.
 
 ## v2 conventions learned
