@@ -1,10 +1,11 @@
-import { EmptyState, ErrorState } from '@ad/ui';
+import { ErrorState } from '@ad/ui';
 import { RateLimited } from '@ad/shared';
 import { SlowDownRefresh } from '../../../components/browse/SlowDown';
 import { NoResults } from '../../../components/browse/NoResults';
 import { AppShell } from '../../../components/Shell';
 import { SearchGrid } from '../../../components/browse/BoundGrids';
 import { SearchNotes } from '../../../components/browse/SearchNotes';
+import { SearchStart } from '../../../components/browse/SearchStart';
 import { SearchScreen } from '../../../components/browse/SearchScreen';
 import { getCatalog, getLibrary } from '../../../lib/data';
 import { getViewerOrGuest } from '../../../lib/session';
@@ -25,21 +26,19 @@ export default async function SearchPage({
   const { ctx } = await getViewerOrGuest('/search');
   let body;
   if (!q) {
-    const popular = await getCatalog()
-      .popular(ctx)
-      .catch(() => []);
+    // A failure here leaves the search box alone (M52-S15 error).
+    const [popular, categories] = await Promise.all([
+      getCatalog()
+        .popular(ctx)
+        .catch(() => []),
+      getCatalog()
+        .categories(ctx)
+        .catch(() => []),
+    ]);
     body = (
-      <EmptyState
-        icon="search"
-        title="Search for something to watch"
-        description={
-          popular.length
-            ? `Try ${popular
-                .slice(0, 3)
-                .map((p) => p.title)
-                .join(', ')}.`
-            : 'Type a title or a topic.'
-        }
+      <SearchStart
+        categories={categories.map((c) => ({ slug: c.slug, name: c.name }))}
+        popular={popular}
       />
     );
   } else {
