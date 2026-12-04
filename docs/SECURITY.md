@@ -332,6 +332,7 @@ Content-Security-Policy:
   default-src 'self';
   script-src 'self' 'nonce-{nonce}' 'strict-dynamic';
   style-src 'self' 'nonce-{nonce}';
+  style-src-attr 'unsafe-inline';
   img-src 'self' data: blob: {MEDIA_ORIGIN};
   media-src 'self' blob: {MEDIA_ORIGIN};
   font-src 'self';
@@ -348,7 +349,7 @@ Cross-Origin-Opener-Policy: same-origin
 Cache-Control: private, no-store   (authenticated pages and API)
 ```
 
-Notes: the S3 upload origin is allowed only on `/admin` routes. Fonts are self-hosted from the curated list, with no runtime font CDN. The theme style block carries the nonce. HSTS preload is a later, deliberate step. Cloudflare is set to TLS 1.3 enabled with minimum TLS 1.2, a deliberate deviation from the baseline's "enforce TLS 1.3" so older Android devices keep working (logged in DECISIONS.md). No wildcard CORS anywhere. Media bucket CORS allows only the app origin for GET and HEAD. Originals bucket CORS allows only the admin origin for PUT with exposed `ETag`.
+Notes: style attributes (React `style={...}`) are allowed through `style-src-attr 'unsafe-inline'` because many components set inline style attributes and the nonce cannot cover attributes; style elements still need the nonce, and scripts stay nonce only with no `unsafe-inline` (D-405). The S3 upload origin is allowed only on `/admin` routes. Fonts are self-hosted from the curated list, with no runtime font CDN. The theme style block carries the nonce. HSTS preload is a later, deliberate step. Cloudflare is set to TLS 1.3 enabled with minimum TLS 1.2, a deliberate deviation from the baseline's "enforce TLS 1.3" so older Android devices keep working (logged in DECISIONS.md). No wildcard CORS anywhere. Media bucket CORS allows only the app origin for GET and HEAD. Originals bucket CORS allows only the admin origin for PUT with exposed `ETag`.
 
 ## 15. Logging, audit and monitoring
 

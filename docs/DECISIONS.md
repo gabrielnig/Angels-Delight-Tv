@@ -2247,3 +2247,9 @@ Reversible: yes. The id is optional and old events stay valid; no migration.
 - Options: no category for the intro; make a separate Welcome category; keep the white background logo on a light chip.
 - Why: a published video needs a category, and the first category is the closest fit for a welcome. A transparent logo reads on the dark header and on light pages. Both stay editable by the owner.
 - Reversible: Yes. Change the title, category or hero order in admin, or upload another logo.
+
+## D-405 Allow inline style attributes with style-src-attr, keep scripts nonce only
+- Decision: the CSP adds `style-src-attr 'unsafe-inline'`. `style-src 'self' 'nonce-X'` stays for style elements and `script-src` stays strict (nonce and strict-dynamic). Nothing else changes.
+- Options: allow `style-src-attr 'unsafe-inline'` (chosen); rewrite the roughly 58 components that use React `style={...}` to classes or script set custom properties.
+- Why: a nonce cannot cover style attributes, so the live site logged hundreds of CSP violations per page and those styles never applied. Inline style attributes carry far less risk than inline scripts. The same cause is behind the `/settings/playback` caption preview colour contrast failure noted in `docs/lanes/F2-final-verification.md`, so that known failure should clear once this is deployed (e2e left untouched).
+- Reversible: Yes. Remove the directive and move the components to classes first.

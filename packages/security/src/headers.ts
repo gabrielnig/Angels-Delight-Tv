@@ -24,6 +24,7 @@ export function buildCsp(options: CspOptions): string {
     "default-src 'self'",
     `script-src ${script.join(' ')}`,
     `style-src 'self' 'nonce-${nonce}'`,
+    "style-src-attr 'unsafe-inline'",
     `img-src 'self' data: blob: ${mediaOrigin}`,
     `media-src 'self' blob: ${mediaOrigin}`,
     "font-src 'self'",
