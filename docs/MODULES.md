@@ -58,6 +58,7 @@ Related documents: `docs/PRD.md` (why), `docs/USER-STORIES.md` (what, per module
 | M49 | Account security, activity and reach | Viewer and backend | [READY] |
 | M50 | Admin help centre (text, silent captioned video, screenshots) | Admin | [READY] |
 | M51 | Series with configurable names | Viewer and admin | [CLIENT] |
+| M52 | Mobile polish from the December audit | Viewer | [READY] |
 
 40 modules in total (M51 is added below the readiness summary). M41 owns the Home hero carousel, preview clips, row defaults, sections and View all links. M01 to M26 follow the planned set. M27 to M36 are modules found while breaking the brief down: they own behaviour that would otherwise be spread across several modules with nobody responsible.
 
@@ -934,3 +935,18 @@ Nothing in a [CLIENT] module blocks starting. The rule from `CLAUDE.md` applies:
 **Dependencies.** M04, M07, M16, M28, M34, M40, M42, M45, M46.
 
 **Client input.** The default words and whether the Bible series use Book, Part or Module (CLIENT-INPUTS). Built now with Season and Episode, one switch to change.
+
+### M52 Mobile polish from the December audit [READY]
+
+**Area.** Viewer. Stories: `docs/USER-STORIES.md` M52. Audit: project doc `claude/mobile-ui-audit-2026-12-04.md`.
+
+**Purpose.** The player, the carousel bar, Browse, the video page and the notices pages are tidy on a phone and follow how other video apps behave.
+
+**Responsibilities.**
+- Player: plain pause state, controls that hide while playing, two row controls, a slim Up next strip, notices outside the picture, landscape fullscreen where allowed (`packages/player`).
+- Carousel and header: dark text bar led by a filled Play, readable header over any picture, larger logo (`packages/ui`).
+- Browse, video page, Notifications, Search and My List small screen tidy up (`apps/web`, `packages/ui`).
+
+**Data owned.** None. No migration.
+
+**Dependencies.** M41, M45, M46.

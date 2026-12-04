@@ -2259,3 +2259,21 @@ Reversible: yes. The id is optional and old events stay valid; no migration.
 - Options: keep the name text next to the logo; add a separate logo setting in Site settings; resize the logo in the theme upload step.
 - Why: the logo was saved by Theme settings but only emails ever read it, so the header never showed it.
 - Reversible: Yes. Remove the logo in Theme settings and the built in mark returns.
+
+## D-407 Player on phones: plain pause state, auto hiding controls, two rows of labelled buttons
+- Decision: a paused video shows back 10, a plain play icon and forward 10 on a light shade (no solid disc). Controls fade after 3 seconds of play and return on tap. The bottom row holds the time, a thick progress bar with a 44 px touch area and icon plus label buttons for Captions, Speed and Fullscreen. Buttons that do not apply (no captions) are hidden.
+- Options: keep the white disc and smaller it; copy the desktop controls; two row layout (chosen).
+- Why: the audit found the disc and the wrapped control bar covered the picture and looked untidy on a 390 px screen.
+- Reversible: Yes. CSS and markup in `packages/player` only.
+
+## D-408 Up next is a slim strip in the last 8 seconds, notices stay outside the picture
+- Decision: the end card is replaced by a strip (portrait: bottom edge, landscape: bottom right) with thumbnail, one line title, countdown ring, Play now and Cancel. It never scrolls and covers at most 25 percent of the player. Player notices render below the picture and never while the strip shows.
+- Options: shrink the old end card; keep it on desktop only; slim strip everywhere (chosen).
+- Why: the old card covered a whole phone player and scrolled inside it.
+- Reversible: Yes. Player component only.
+
+## D-409 Carousel bar on phones is a dark theme surface led by a gold filled Play
+- Decision: the bar under the carousel picture uses the dark surface token, Play is filled with the accent, More info is a ghost button, sound moves to the picture corner, titles wrap to two lines, dots sit on their own line, and the header gets a soft top shade and the largest logo size.
+- Options: keep the primary colour bar; transparent overlay on the picture; dark surface bar (chosen).
+- Why: the flat blue bar looked heavy and the Play button was hard to see.
+- Reversible: Yes. CSS and the logo size choice only.
