@@ -31,3 +31,17 @@ describe('theatre mode styles (M43-S08)', () => {
     expect(theatre).toMatch(/prefers-reduced-motion:\s*reduce/);
   });
 });
+
+describe('Up next rows and Back (M52-S06)', () => {
+  it('has no pastel tile colours and clamps the title to two lines', () => {
+    expect(css).not.toMatch(/color-tile-/);
+    expect(css).toMatch(/-webkit-line-clamp:\s*2/);
+    expect(css).toMatch(/aspect-ratio:\s*16 \/ 9/);
+  });
+
+  it('gives Back a 44 px target', () => {
+    const rule = css.slice(css.indexOf('.watch__back {'), css.indexOf('}', css.indexOf('.watch__back {')));
+    expect(rule).toContain('width: var(--touch-target)');
+    expect(rule).toContain('min-height: var(--touch-target)');
+  });
+});

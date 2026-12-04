@@ -111,19 +111,10 @@ export function TitleView({
             shareTitle={video.title}
             share={share}
             kids={kids}
-            guest={
-              guest
-                ? {
-                    signUpOpen: guest.signUpOpen,
-                    next: `/title/${video.slug}`,
-                    videoId: video.id,
-                    durationSeconds: video.durationSeconds,
-                  }
-                : undefined
-            }
-          />
-          {!kids && !video.series && (guest || rating) ? (
+            rate={
+              !kids && !video.series && (guest || rating) ? (
             <TitleRating
+              variant="menu"
               target={guest ? undefined : rating}
               guest={
                 guest
@@ -135,7 +126,19 @@ export function TitleView({
                   : undefined
               }
             />
-          ) : null}
+              ) : undefined
+            }
+            guest={
+              guest
+                ? {
+                    signUpOpen: guest.signUpOpen,
+                    next: `/title/${video.slug}`,
+                    videoId: video.id,
+                    durationSeconds: video.durationSeconds,
+                  }
+                : undefined
+            }
+          />
           {sponsor && !kids ? (
             <div className="tv-sponsor">
               <SponsorCard sponsor={sponsor} />

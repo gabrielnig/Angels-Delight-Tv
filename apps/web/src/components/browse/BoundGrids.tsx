@@ -26,6 +26,7 @@ export function BrowseGrid({
     <CardGrid
       {...base}
       countLabel="videos"
+      showCategory={categorySlug === undefined}
       loadMore={(cursor): Promise<Page<CatalogItem>> =>
         loadMoreBrowseAction({ categorySlug, length, sort, cursor })
       }

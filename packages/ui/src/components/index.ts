@@ -1,4 +1,5 @@
 export * from './Badge';
+export * from './ActionButton';
 export * from './Button';
 export * from './Field';
 export * from './Icon';

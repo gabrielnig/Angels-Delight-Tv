@@ -50,3 +50,14 @@
 .web-grid-more .ad-btn {
   min-height: var(--button-height-lg);
 }
+
+/* Browse cards (M52-S11): two line title that holds its height, and one short meta line. */
+.web-grid .ad-card__title {
+  min-height: calc(2em * var(--leading-snug));
+}
+.web-grid .ad-card__meta {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

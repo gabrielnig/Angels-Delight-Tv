@@ -14,6 +14,7 @@ import {
 import { BROWSE_PATH, HOME_PATH } from '@/features/player/routes';
 import { parseStartAt } from '@/features/player/start-at';
 import { UpNextList } from '@/features/player/UpNextList';
+import { WatchBack } from '@/features/player/WatchBack';
 import { WatchClient } from '@/features/player/WatchClient';
 import { WatchDetails } from '@/features/player/WatchDetails';
 import '@/features/player/watch.css';
@@ -80,9 +81,7 @@ export default async function WatchPage({ params, searchParams }: PageProps) {
     <ShareConfigProvider value={shareSettings}>
       <main className="watch">
         <div className="watch__main">
-          <a className="watch__back" href={data.video.backHref}>
-            {'← Back'}
-          </a>
+          <WatchBack href={data.video.backHref} />
           <WatchClient
             data={data}
             viewer={viewer}

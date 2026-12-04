@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Link } from '@ad/ui';
 import type { BrowseLength, BrowseSort } from '../../lib/data';
 import { useT } from '../../lib/i18n/provider';
+import { BrowseFilter } from './BrowseFilter';
 import { CategoryRail, type RailItem } from './CategoryRail';
 import { MenuButton, type MenuOption } from './MenuButton';
 import { nextBarHidden } from './browse-bar-state';
@@ -83,6 +84,18 @@ export function BrowseControls({
   return (
     <div className="web-browse-stack" ref={stack} data-stuck={stuck ? 'true' : 'false'}>
       <CategoryRail label={railLabel} items={railItems} />
+      <div className="web-browse-touch">
+        <BrowseFilter
+          base={base}
+          categorySlug={base.startsWith('/browse/') ? base.slice('/browse/'.length) : undefined}
+          length={length}
+          sort={sort}
+          lengthOptions={lengthOptions}
+          sortOptions={sortOptions}
+          onApply={go}
+          onOpenChange={setMenuOpen}
+        />
+      </div>
       <div
         className="web-browse-bar"
         role="group"

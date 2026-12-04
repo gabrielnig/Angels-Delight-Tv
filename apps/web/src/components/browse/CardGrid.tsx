@@ -19,6 +19,8 @@ export interface CardGridProps {
   showType?: boolean;
   /** The page shows the count itself (Browse puts it beside the title). */
   hideCount?: boolean;
+  /** Each card says its subject before the length. Browse sets it only on the All view (M52-S11). */
+  showCategory?: boolean;
 }
 
 function countText(total: number, noun: string) {
@@ -35,6 +37,7 @@ export function CardGrid({
   countLabel,
   showType = false,
   hideCount = false,
+  showCategory = true,
 }: CardGridProps) {
   const msg = useT();
   const [items, setItems] = useState(initialItems);
@@ -70,7 +73,12 @@ export function CardGrid({
       <ul className="web-grid">
         {items.map((item) => (
           <li key={itemKey(item)}>
-            <CatalogCard item={item} inList={saved.has(itemKey(item))} showMeta />
+            <CatalogCard
+              item={item}
+              inList={saved.has(itemKey(item))}
+              showMeta
+              showCategory={showCategory}
+            />
             {showType ? (
               <Badge variant="neutral">
                 {item.kind === 'series' ? msg('browse.series') : msg('browse.video')}

@@ -56,7 +56,10 @@ export interface UpNextTileData {
   tag: string;
   durationLabel: string;
   href: string;
-  tint: Tint;
+  /** Retired pastel colour (M52-S06). Kept so older producers still type check, never drawn. */
+  tint?: Tint;
+  /** Picture for the Up next row. A missing picture shows the card placeholder. */
+  thumbnail?: string;
 }
 
 export interface NextVideo extends UpNextItem {

@@ -15,6 +15,7 @@ export interface TitleRatingProps {
   target?: RatingTarget;
   /** A visitor without an account: a tap opens the Sign in to save dialog (R01). */
   guest?: { signUpOpen: boolean; next: string; itemKey: string };
+  variant?: 'group' | 'menu';
 }
 
 async function readJson(response: Response) {
@@ -23,7 +24,7 @@ async function readJson(response: Response) {
 }
 
 /** The rating group of the title page. Loads this profile's rating, saves through the API (M44-S01, S04). */
-export function TitleRating({ target, guest }: TitleRatingProps) {
+export function TitleRating({ target, guest, variant }: TitleRatingProps) {
   const [initial, setInitial] = useState<RatingValue | null | undefined>(guest ? null : undefined);
   const [asking, setAsking] = useState<{ value: RatingValue } | null>(null);
 
@@ -45,6 +46,7 @@ export function TitleRating({ target, guest }: TitleRatingProps) {
     <>
       <RatingControl
         key={String(initial)}
+        variant={variant}
         initial={initial}
         guest={Boolean(guest)}
         onGuestAsk={(value) => setAsking({ value })}

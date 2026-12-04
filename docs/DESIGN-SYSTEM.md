@@ -674,7 +674,7 @@ Types: inline field error (11.2), banner (page level, danger tint, icon, message
 ### 11.23 Up next tile
 
 - Appears in two places: in a right column or below the player (list of up to 5 tiles), and as an end card during the last 10 seconds.
-- Tile: pastel fill from `--color-tile-*` (rotating by position), `--radius-md`, 16:9 thumbnail left (120 wide) or top (mobile full width), title (ink, 2 lines), length, and a small "Up next" micro label. Ink on pastel is at least 12:1.
+- Tile (M52-S06, D-431): a row on `--color-surface` with `--radius-md`, a 16:9 thumbnail on the left (card placeholder when missing or failed), a title clamped to two lines and the length. No pastel fill. Back above the player is an arrow icon button, 44 px, named Back.
 - End card: "Next: {title}" with a 5 second countdown ring (site setting 5 to 10) (number only under reduced motion), primary button "Play now" and secondary "Cancel". Autoplay next is off by default and a setting in the profile, and always off in Data saver. The countdown stops on Cancel or any key.
 - States: default, hover (lift 2px, shadow 1), focus (ring), active, loading (skeleton), empty (hidden), error (hidden, no retry noise), current (the playing item gets a "Now playing" badge and no link).
 - Accessibility: tile is a link named "Play next: {title}, {length}". Countdown announced once ("Next video starts in 5 seconds") with `aria-live="polite"`, not each second.

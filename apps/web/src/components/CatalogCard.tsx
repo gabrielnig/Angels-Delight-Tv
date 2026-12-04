@@ -22,6 +22,7 @@ export function CatalogCard({
   priority,
   toggle: toggleProp,
   showMeta = false,
+  showCategory = true,
   rank,
 }: {
   item: CatalogItem;
@@ -29,6 +30,8 @@ export function CatalogCard({
   priority?: boolean;
   toggle?: ToggleList;
   showMeta?: boolean;
+  /** With `showMeta`, put the subject before the length. Browse leaves it out except on the All view (M52-S11). */
+  showCategory?: boolean;
   /** Position in a Top 10 row (M44-S09). */
   rank?: number;
 }) {
@@ -148,7 +151,7 @@ export function CatalogCard({
         href={itemHref(item)}
         durationSeconds={item.durationSeconds}
         thumbnail={item.thumbnail}
-        meta={showMeta ? metaLine(item) : undefined}
+        meta={showMeta ? metaLine(item, { category: showCategory }) || undefined : undefined}
         description={item.description}
         subject={item.categoryName}
         playHref={`/watch/${item.id}`}
