@@ -154,3 +154,10 @@ describe('RealSite content', () => {
     expect(content.platformName).toBe('Angels Delight TV');
   });
 });
+
+describe('header logo size (M52-S09)', () => {
+  it('asks for the largest stored size, 640 px, so it stays sharp on a 3x phone', async () => {
+    const { HEADER_LOGO_WIDTH } = await import('./real-site');
+    expect(HEADER_LOGO_WIDTH).toBe(640);
+  });
+});

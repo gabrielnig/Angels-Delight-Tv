@@ -138,3 +138,11 @@ describe('nav logo image', () => {
     expect(body).toContain('object-fit: contain');
   });
 });
+
+describe('nav top shade and logo (M52-S09)', () => {
+  const navCss = readFileSync(resolve(repoRoot, 'packages/ui/src/components.css'), 'utf8');
+  it('keeps a soft top shade layer over a hero until the bar turns solid', () => {
+    expect(navCss).toMatch(/\.ad-nav::after \{[^}]*linear-gradient\([^)]*to bottom/s);
+    expect(navCss).toMatch(/\.ad-nav\[data-surface='solid'\]::after \{\s*opacity: 0;/);
+  });
+});

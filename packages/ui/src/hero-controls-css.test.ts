@@ -101,3 +101,23 @@ describe('hero sound button and indicator CSS (S187)', () => {
     for (const rule of chrome) expect(rule.body, rule.selector).not.toMatch(/rgba?\(\s*\d/);
   });
 });
+
+describe('hero sound button on the picture corner (M52-S08)', () => {
+  it('is a 44 px circle on phones, and the pill returns from 960 px', () => {
+    const phone = rules
+      .filter(
+        (r) =>
+          r.selector.split(',').map((x) => x.trim()).includes('.ad-hero__sound') &&
+          r.at.some((a) => a.includes('max-width: 959px')),
+      )
+      .map((r) => r.body)
+      .join('\n');
+    expect(phone).toContain('width: var(--touch-target)');
+    expect(phone).toContain('padding: 0');
+    expect(phone).toContain('border-radius: var(--radius-circle)');
+  });
+
+  it('respects reduced motion for the dot fill', () => {
+    expect(body('.ad-hero__fill', 'prefers-reduced-motion')).toContain('animation: none');
+  });
+});

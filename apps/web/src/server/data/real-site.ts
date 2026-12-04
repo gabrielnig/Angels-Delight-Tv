@@ -4,6 +4,9 @@ import { FOOTER_LINKS, HELP_ARTICLES, VALUE_LINES } from '../../lib/site/default
 import { legalFromHtml } from '../../lib/site/legal-html';
 import type { LegalPage, SiteContent, SiteRepository } from '../../lib/data/types';
 
+/** Header logo width: the largest stored size, so the mark stays sharp on a 3x phone (M52-S09, D-409). */
+export const HEADER_LOGO_WIDTH = 640;
+
 type SettingsReader = Pick<SettingsService, 'getAll' | 'getPublishedPage'> & {
   /** The address of the published logo, or undefined when none is set. */
   logoUrl?: () => Promise<string | undefined>;
