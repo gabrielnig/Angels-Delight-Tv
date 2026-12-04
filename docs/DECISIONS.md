@@ -2253,3 +2253,9 @@ Reversible: yes. The id is optional and old events stay valid; no migration.
 - Options: allow `style-src-attr 'unsafe-inline'` (chosen); rewrite the roughly 58 components that use React `style={...}` to classes or script set custom properties.
 - Why: a nonce cannot cover style attributes, so the live site logged hundreds of CSP violations per page and those styles never applied. Inline style attributes carry far less risk than inline scripts. The same cause is behind the `/settings/playback` caption preview colour contrast failure noted in `docs/lanes/F2-final-verification.md`, so that known failure should clear once this is deployed (e2e left untouched).
 - Reversible: Yes. Remove the directive and move the components to classes first.
+
+## D-406 The header shows the published theme logo alone, read from the theme on every page
+- Decision: Site content now carries the published logo address (the 320 px variant of the logo set in Theme settings), so the header shows the uploaded logo. When a logo is set the header shows the image alone at nav height minus 8 px, because the artwork already holds the name; the link keeps its accessible name. A logo that cannot be read leaves the built in mark. Kids mode is unchanged.
+- Options: keep the name text next to the logo; add a separate logo setting in Site settings; resize the logo in the theme upload step.
+- Why: the logo was saved by Theme settings but only emails ever read it, so the header never showed it.
+- Reversible: Yes. Remove the logo in Theme settings and the built in mark returns.

@@ -2360,6 +2360,14 @@
   text-decoration: none;
 }
 
+.ad-nav__brand img {
+  display: block;
+  height: calc(var(--nav-height) - var(--space-2));
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
 .ad-nav__logo {
   flex: none;
   display: inline-flex;
