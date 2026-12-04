@@ -77,7 +77,7 @@ describe('PlayerView', () => {
       expect(screen.getByRole('button', { name: 'Pause' })).toBeTruthy();
     });
 
-    it('keeps the tab order play, seek, time, volume, captions, settings, full screen', () => {
+    it('keeps the tab order back, play, forward, seek, volume, time, captions, settings, full screen', () => {
       const { engine } = setup({ captions: [en] });
       act(() => engine.emit({ type: 'levels', heights: [360, 480, 720] }));
       const names = [
@@ -87,7 +87,7 @@ describe('PlayerView', () => {
       ]
         .filter((el) => el.closest('.adp-controls'))
         .map((el) => el.getAttribute('aria-label') ?? el.textContent ?? '');
-      const order = ['Pause', 'Seek', 'Back 10 seconds', 'Forward 10 seconds', 'Mute', 'Volume'];
+      const order = ['Back 10 seconds', 'Pause', 'Forward 10 seconds', 'Seek', 'Mute', 'Volume'];
       expect(names.slice(0, order.length)).toEqual(order);
       const idx = (re: RegExp) => names.findIndex((n) => re.test(n));
       expect(idx(/^Time/)).toBeGreaterThan(idx(/^Volume/));
@@ -159,11 +159,11 @@ describe('PlayerView', () => {
       expect(t.textContent).toBe('-3:38 / 5:52');
     });
 
-    it('shows the big play button while paused', () => {
+    it('shows a plain Play control and no solid disc while paused (M52-S01)', () => {
       const { media } = setup();
       act(() => media.pause());
-      expect(document.querySelector('.adp-bigplay')).not.toBeNull();
-      act(() => (document.querySelector('.adp-bigplay') as HTMLElement).click());
+      expect(document.querySelector('.adp-bigplay')).toBeNull();
+      act(() => screen.getByRole('button', { name: 'Play' }).click());
       expect(media.paused).toBe(false);
     });
 
@@ -426,7 +426,7 @@ describe('PlayerView', () => {
       act(() =>
         engine.emit({ type: 'error', error: { kind: 'network', fatal: true, detail: 'x' } }),
       );
-      await ui.click(screen.getByRole('button', { name: 'Retry' }));
+      await ui.click(screen.getByRole('button', { name: 'Try again' }));
       expect(engine.recovers).toBe(1);
       expect(screen.queryByRole('alert')).toBeNull();
       expect(media.paused).toBe(false);
@@ -487,83 +487,33 @@ describe('PlayerView', () => {
     });
   });
 
-  describe('up next and end screen', () => {
-    it('slides in the next tile in the last 15 seconds and lets it be dismissed', async () => {
+  describe('up next strip and end states (M52-S04)', () => {
+    it('shows the strip in the last 8 seconds and Cancel removes it', async () => {
       const { ui, media } = setup({ upNext: next }, { next });
-      act(() => media.advance(340));
+      act(() => media.advance(346));
       expect(screen.getByText('Why the Sky Is Blue')).toBeTruthy();
-      await ui.click(screen.getByRole('button', { name: 'Dismiss next video' }));
+      await ui.click(screen.getByRole('button', { name: 'Cancel' }));
       expect(screen.queryByText('Why the Sky Is Blue')).toBeNull();
     });
 
-    it('shows the countdown card with Play now and Cancel', async () => {
-      vi.useFakeTimers({ shouldAdvanceTime: true });
+    it('starts the next video straight away when the strip ran to the end', () => {
       const onNext = vi.fn();
-      const { media, controller } = setup(
+      const { media } = setup(
         { upNext: next, preferences: { autoplayNext: true }, onNext },
         { next, autoplayNext: true },
       );
+      act(() => media.advance(348));
       act(() => media.finish());
-      expect(screen.getByText('Up next in 5 seconds')).toBeTruthy();
-      expect(screen.getByText('Everyday Science, S1 E4, 5 min')).toBeTruthy();
-      expect(document.querySelector('[aria-live="polite"]')?.textContent).toBe(
-        'Next video starts in 5 seconds',
-      );
-      act(() => screen.getByRole('button', { name: 'Cancel' }).click());
-      expect(controller.getState().upNext.cancelled).toBe(true);
-      expect(document.querySelector('.adp-end__kicker')?.textContent).toBe('Autoplay cancelled');
-      act(() => screen.getByRole('button', { name: /Play next/ }).click());
       expect(onNext).toHaveBeenCalledWith(next);
-      vi.useRealTimers();
     });
 
-    it('shows the autoplay off card without a countdown', () => {
-      const { media } = setup(
-        { upNext: next },
-        {
-          next,
-          autoplayNext: false,
-          end: { related: [{ ...next, id: 'r1', title: 'Rain', href: '/title/r1' }] },
-        },
-      );
+    it('with autoplay off the end shows Watch again and the next video as a tile', () => {
+      const onNext = vi.fn();
+      const { media } = setup({ upNext: next, onNext }, { next, autoplayNext: false });
       act(() => media.finish());
-      expect(screen.getByText('Autoplay is off')).toBeTruthy();
-      expect(screen.getByText('Next: Why the Sky Is Blue')).toBeTruthy();
-      expect(screen.getByRole('button', { name: 'Replay' })).toBeTruthy();
-      expect(screen.getByRole('link', { name: 'Rain' }).getAttribute('href')).toBe('/title/r1');
-    });
-
-    it('shows You finished for the last episode of a series', () => {
-      const { media } = setup(
-        {},
-        {
-          end: {
-            seriesTitle: 'Everyday Science',
-            lastInSeries: true,
-            backHref: '/series/es',
-            browseHref: '/browse',
-          },
-        },
-      );
-      act(() => media.finish());
-      expect(screen.getByText('You finished Everyday Science')).toBeTruthy();
-      expect(screen.getByRole('link', { name: 'Back to the series' }).getAttribute('href')).toBe(
-        '/series/es',
-      );
-      expect(screen.getByRole('link', { name: 'Browse more' })).toBeTruthy();
-    });
-
-    it('shows Thanks for watching with Replay, Add to My List and Back to Home', async () => {
-      const add = vi.fn();
-      const { media, ui } = setup({}, { end: { onAddToList: add, homeHref: '/' } });
-      act(() => media.finish());
-      expect(screen.getByText('Thanks for watching')).toBeTruthy();
-      await ui.click(screen.getByRole('button', { name: /Add to My List/ }));
-      expect(add).toHaveBeenCalled();
-      expect(screen.getByRole('link', { name: 'Back to Home' }).getAttribute('href')).toBe('/');
-      await ui.click(screen.getByRole('button', { name: 'Replay' }));
-      expect(media.currentTime).toBe(0);
-      expect(screen.queryByText('Thanks for watching')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Watch again' })).toBeTruthy();
+      act(() => (document.querySelector('.adp-nexttile') as HTMLElement).click());
+      expect(onNext).toHaveBeenCalledWith(next);
     });
   });
 
@@ -612,13 +562,11 @@ describe('PlayerView', () => {
   });
 
   describe('full screen', () => {
-    it('toggles with the button and tells the viewer when it is refused', async () => {
+    it('stays quiet when the device refuses it (M52-S07)', async () => {
       const { ui, region, controller } = setup();
       region.requestFullscreen = vi.fn().mockRejectedValue(new Error('denied'));
       await ui.click(screen.getByRole('button', { name: 'Full screen' }));
-      expect(controller.getState().toast?.message).toBe(
-        'Full screen is not available on this device',
-      );
+      expect(controller.getState().toast).toBeNull();
     });
   });
 

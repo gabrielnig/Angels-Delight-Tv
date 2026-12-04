@@ -3,6 +3,10 @@
   Prefix: adp- (Angels Delight player).
 */
 
+.adp-wrap {
+  width: 100%;
+}
+
 .adp {
   position: relative;
   width: 100%;
@@ -81,7 +85,7 @@
 /* ---- controls ---- */
 
 /*
-  Control scrim (plan 11.2 items 1 and 2). It holds 0.9 from the bottom to above the seek rail, then eases
+  Control scrim (plan 11.2 items 1 and 2, M52-S01 AC2: never more than 40 percent). It holds 0.4 from the bottom to above the seek rail, then eases
   out. It sits below the tile, the controls (menus live inside them) and toasts, so it never paints over them.
 */
 .adp::after {
@@ -91,9 +95,9 @@
   height: 11rem;
   background: linear-gradient(
     to top,
-    color-mix(in srgb, var(--color-player-bg) 90%, transparent) 0%,
-    color-mix(in srgb, var(--color-player-bg) 90%, transparent) 58%,
-    color-mix(in srgb, var(--color-player-bg) 55%, transparent) 82%,
+    color-mix(in srgb, var(--color-player-bg) 40%, transparent) 0%,
+    color-mix(in srgb, var(--color-player-bg) 40%, transparent) 58%,
+    color-mix(in srgb, var(--color-player-bg) 22%, transparent) 82%,
     transparent 100%
   );
   opacity: 0;
@@ -129,13 +133,12 @@
 
 .adp-controls {
   position: absolute;
-  inset: auto 0 0 0;
+  inset: 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--space-2);
-  padding: var(--space-8) max(var(--space-4), env(safe-area-inset-right))
-    max(var(--space-2), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 max(var(--space-4), env(safe-area-inset-right)) max(var(--space-2), env(safe-area-inset-bottom))
+    max(var(--space-4), env(safe-area-inset-left));
   opacity: 0;
   transition: opacity var(--motion-base) ease-out;
   pointer-events: none;
@@ -146,12 +149,45 @@
   opacity: 1;
 }
 
-/* The gradient padding must not swallow taps meant for the video surface. */
-.adp-controls[data-visible] > * {
+/* The padding must not swallow taps meant for the video surface, so only the controls take taps. */
+.adp-controls[data-visible] .adp-controls__mid > *,
+.adp-controls[data-visible] .adp-controls__bottom > * {
   pointer-events: auto;
 }
 
 .adp-controls[hidden] {
+  display: none;
+}
+
+/* Row one: back 10, play or pause, forward 10, centred with 8 px between (M52-S03). */
+.adp-controls__mid {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  transform: translate(-50%, -50%);
+}
+
+.adp-ctl--mid {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+}
+
+/* Row two: progress bar, then time and the labelled buttons. */
+.adp-controls__bottom {
+  display: flex;
+  flex-direction: column;
+}
+
+.adp-controls__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0 var(--space-1);
+}
+
+/* The Up next strip owns the bottom edge, so the bottom row steps aside while it shows (M52-S04). */
+.adp[data-strip] .adp-controls__bottom {
   display: none;
 }
 
@@ -179,6 +215,17 @@
   color: var(--color-accent);
 }
 
+.adp-ctl__label {
+  font-size: var(--text-micro);
+  line-height: var(--leading-snug);
+}
+
+.adp-ctl:has(> .adp-ctl__label) {
+  flex-direction: column;
+  gap: 0;
+  padding: var(--space-1) var(--space-2);
+}
+
 .adp-ctl--text .adp-ctl__label {
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
@@ -188,11 +235,12 @@
 .adp-time:focus-visible,
 .adp-seek:focus-visible,
 .adp-btn:focus-visible,
-.adp-bigplay:focus-visible,
 .adp-menu__row:focus-visible,
 .adp-skip:focus-visible,
 .adp-toast button:focus-visible,
-.adp-tile button:focus-visible,
+.adp-strip button:focus-visible,
+.adp-nexttile:focus-visible,
+.adp-retry:focus-visible,
 .adp-volume__slider:focus-visible {
   outline: 3px solid var(--color-focus-ring-dark);
   outline-offset: 3px;
@@ -276,18 +324,18 @@
 .adp-seek__thumb {
   position: absolute;
   top: 50%;
-  width: 16px;
-  height: 16px;
-  margin: -8px 0 0 -8px;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
   border-radius: 50%;
   background: var(--color-player-ink);
-  transform: scale(0.625);
+  transform: scale(1);
   transition: transform var(--motion-fast) ease-out;
 }
 
 .adp-seek[data-dragging] .adp-seek__thumb,
 .adp-seek:focus-visible .adp-seek__thumb {
-  transform: scale(1);
+  transform: scale(1.2);
 }
 
 .adp-seek__tip--preview {
@@ -391,15 +439,6 @@
   border-radius: var(--radius-xs);
   font-family: var(--font-mono);
   font-size: var(--text-caption);
-}
-
-/* The Up next tile moves up while the Skip button shows so they never overlap. */
-.adp[data-skip] .adp-tile {
-  bottom: 11rem;
-}
-
-.adp[data-compact] .adp-skip {
-  bottom: 6.375rem;
 }
 
 /* ---- menus ---- */
@@ -584,23 +623,6 @@
 
 /* ---- big play, spinner, overlays ---- */
 
-.adp-bigplay {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: grid;
-  place-items: center;
-  width: 5.25rem;
-  height: 5.25rem;
-  margin: -2.625rem 0 0 -2.625rem;
-  border: 0;
-  border-radius: 50%;
-  background: var(--color-player-ink);
-  color: var(--color-player-bg);
-  cursor: pointer;
-  z-index: 2;
-}
-
 .adp-spinner-wrap {
   position: absolute;
   inset: 0;
@@ -736,18 +758,14 @@
 /* ---- slow connection hint (L4-11) ---- */
 
 .adp-hint {
-  position: absolute;
-  left: var(--space-4);
-  bottom: 7.5rem;
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  max-width: calc(100% - 2 * var(--space-4));
+  max-width: 100%;
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
   background: var(--color-sidebar-bg);
   color: var(--color-player-ink);
-  z-index: 4;
 }
 
 .adp-overlay__ref {
@@ -756,22 +774,25 @@
   font-size: var(--text-caption);
 }
 
-/* ---- toast and up next tile ---- */
+/* ---- notices: below the picture, never over it (M52-S05) ---- */
+
+.adp-notices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
 
 .adp-toast {
-  position: absolute;
-  top: var(--space-4);
-  left: var(--space-4);
-  right: var(--space-4);
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  width: fit-content;
-  max-width: calc(100% - 2 * var(--space-4));
+  max-width: 100%;
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
   background: var(--color-sidebar-bg);
-  z-index: 4;
+  color: var(--color-player-ink);
 }
 
 .adp-toast[data-kind='error'] {
@@ -788,8 +809,7 @@
   cursor: pointer;
 }
 
-.adp-toast__close,
-.adp-tile__close {
+.adp-toast__close {
   display: grid;
   place-items: center;
   min-width: var(--touch-target);
@@ -800,52 +820,6 @@
   cursor: pointer;
 }
 
-.adp-tile {
-  position: absolute;
-  right: var(--space-4);
-  bottom: 6.5rem;
-  display: flex;
-  align-items: center;
-  max-width: 18rem;
-  border-radius: var(--radius-md);
-  background: var(--color-sidebar-bg);
-  animation: adp-slide var(--motion-base) ease-out;
-  z-index: 2;
-}
-
-.adp-tile__main {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--touch-target);
-  padding: var(--space-2) var(--space-3);
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.adp-tile__kicker {
-  display: block;
-  color: var(--color-player-muted);
-  font-size: var(--text-micro);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.adp-tile__title {
-  display: block;
-  font-weight: var(--weight-semibold);
-}
-
-@keyframes adp-slide {
-  from {
-    opacity: 0;
-    transform: translateX(1rem);
-  }
-}
 
 .adp-ripple {
   position: absolute;
@@ -1010,6 +984,174 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ---- Up next strip (M52-S04): bottom edge in portrait, bottom right card in landscape ---- */
+
+.adp-strip {
+  position: absolute;
+  inset: auto var(--space-2) var(--space-2) var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-height: 25%;
+  padding: var(--space-1) var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-sidebar-bg);
+  color: var(--color-player-ink);
+  z-index: 4;
+}
+
+.adp-strip__thumb {
+  flex: 0 0 auto;
+  width: 3.5rem;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--color-player-surface-raised);
+}
+
+.adp-strip__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+}
+
+.adp-strip__kicker {
+  color: var(--color-player-muted);
+  font-size: var(--text-micro);
+}
+
+.adp-strip__title {
+  overflow: hidden;
+  font-weight: var(--weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.adp-strip__title--solo {
+  flex: 1 1 auto;
+  margin: 0;
+}
+
+.adp-strip__ringwrap {
+  position: relative;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+}
+
+.adp-strip__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.adp-strip__svg circle {
+  fill: none;
+  stroke-width: 3;
+}
+
+.adp-strip__ring {
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.adp-strip__btn {
+  flex: 0 0 auto;
+  min-height: var(--touch-target);
+}
+
+/* Landscape: a one row card in the bottom right corner. */
+@media (orientation: landscape) and (min-width: 40rem) {
+  .adp-strip {
+    inset: auto var(--space-4) var(--space-4) auto;
+    max-width: min(34rem, 70%);
+  }
+}
+
+/* ---- ended, cancelled and failed states: a ring icon with a label ---- */
+
+.adp-retry {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-player-ink);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  z-index: 2;
+}
+
+.adp-retry__icon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.adp-overlay--error .adp-retry {
+  position: static;
+  transform: none;
+}
+
+/* The next video as a plain tile under the picture. */
+.adp-nexttile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-sidebar-bg);
+  color: var(--color-player-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.adp-nexttile__thumb {
+  flex: 0 0 auto;
+  width: 5.5rem;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--color-player-surface-raised);
+}
+
+.adp-nexttile__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.adp-nexttile__kicker {
+  color: var(--color-player-muted);
+  font-size: var(--text-micro);
+}
+
+.adp-nexttile__title {
+  font-weight: var(--weight-semibold);
+}
+
 /* ---- shortcuts dialog (S26) ---- */
 
 .adp-dialog-backdrop {
@@ -1109,6 +1251,26 @@
   display: none;
 }
 
+/* At 320 px labels get tighter before the icons shrink (M52-S03). */
+@container (max-width: 21rem) {
+  .adp-ctl:has(> .adp-ctl__label) {
+    padding-inline: var(--space-1);
+  }
+
+  .adp-strip {
+    gap: var(--space-1);
+    padding-block: 0;
+  }
+
+  .adp-strip__thumb {
+    display: none;
+  }
+
+  .adp-strip__btn {
+    padding-inline: var(--space-2);
+  }
+}
+
 /* ---- reduced motion: no fades, no ripple, no countdown animation ---- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -1120,6 +1282,11 @@
   }
 
   .adp-ripple {
+    display: none;
+  }
+
+  /* No animated ring: the strip shows the number alone (M52-S04). */
+  .adp-strip__svg {
     display: none;
   }
 
@@ -1166,7 +1333,9 @@
   .adp-btn:focus-visible,
   .adp-menu__row:focus-visible,
   .adp-skip:focus-visible,
-  .adp-tile button:focus-visible {
+  .adp-strip button:focus-visible,
+  .adp-nexttile:focus-visible,
+  .adp-retry:focus-visible {
     outline-color: Highlight;
     box-shadow: none;
   }

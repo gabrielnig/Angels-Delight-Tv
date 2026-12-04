@@ -48,6 +48,11 @@
   border-radius: var(--radius-md);
 }
 
+.watch__player .adp-notices {
+  /* Notices sit under the picture, inside the page gutters (M52-S05). */
+  padding: 0 var(--page-gutter);
+}
+
 .watch__placeholder {
   width: 100%;
   aspect-ratio: 16 / 9;

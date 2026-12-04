@@ -65,7 +65,7 @@ describe('PlayerView Settings menu (L4-07)', () => {
     ).toBe('false');
     act(() => media.finish());
     expect(controller.getState().upNext.countdown).toBeNull();
-    expect(screen.getByText('Autoplay is off')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Watch again' })).toBeTruthy();
   });
 
   it('opens the keyboard dialog from its row on desktop', async () => {

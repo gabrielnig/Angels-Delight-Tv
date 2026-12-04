@@ -94,9 +94,11 @@ describe('menu borders and tracks (L4-D18)', () => {
 });
 
 describe('control scrim and stacking order (plan 11.2 items 1 and 2)', () => {
-  it('holds 0.9 from the bottom to above the rail and eases out', () => {
+  it('holds 0.4 from the bottom to above the rail and eases out, never dimming past 40 percent (M52-S01)', () => {
     const scrim = rule('.adp::after');
-    expect(scrim).toMatch(/90%/);
+    const strengths = [...scrim.matchAll(/bg\) (\d+)%/g)].map((m) => Number(m[1]));
+    expect(strengths.length).toBeGreaterThan(0);
+    expect(Math.max(...strengths)).toBeLessThanOrEqual(40);
     expect(scrim).toMatch(/58%/);
     expect(scrim).toMatch(/pointer-events:\s*none/);
   });
@@ -105,13 +107,11 @@ describe('control scrim and stacking order (plan 11.2 items 1 and 2)', () => {
     expect(rule('.adp-controls')).not.toMatch(/background/);
   });
 
-  it('keeps the scrim below the skip button, tile, controls and toasts', () => {
+  it('keeps the scrim below the skip button, controls and the Up next strip', () => {
     const scrim = z('.adp::after');
     expect(scrim).toBeLessThan(z('.adp-skip'));
     expect(z('.adp-skip')).toBeLessThan(z('.adp-controls'));
-    expect(scrim).toBeLessThan(z('.adp-tile'));
-    expect(z('.adp-tile')).toBeLessThan(z('.adp-controls'));
-    expect(z('.adp-controls')).toBeLessThan(z('.adp-toast'));
+    expect(z('.adp-controls')).toBeLessThan(z('.adp-strip'));
   });
 
   it('lifts the captions above the scrim while the controls show', () => {
@@ -146,8 +146,8 @@ describe('skip button and chapters (M43)', () => {
     expect(rule('.adp-skip')).not.toMatch(/#[0-9a-fA-F]{3,6}|rgb\(/);
   });
 
-  it('takes the Up next tile out of the way while it shows', () => {
-    expect(css).toMatch(/\.adp\[data-skip\] \.adp-tile\s*\{[^}]*bottom:/s);
+  it('takes the bottom control row out of the way while the Up next strip shows', () => {
+    expect(css).toMatch(/\.adp\[data-strip\] \.adp-controls__bottom\s*\{[^}]*display:\s*none/s);
   });
 
   it('gives the chapter label an ellipsis at 24 characters', () => {
@@ -178,8 +178,8 @@ describe('settings menu (L4-07)', () => {
     expect(rule('.adp-menu__row')).toContain('min-height: var(--touch-target)');
   });
 
-  it('keeps a toast inside a narrow player so it cannot overflow at 360 px', () => {
-    expect(rule('.adp-toast')).toMatch(/max-width:\s*calc\(100% - /);
+  it('keeps a toast inside a narrow column so it cannot overflow at 360 px', () => {
+    expect(rule('.adp-toast')).toMatch(/max-width:\s*100%/);
   });
 });
 
@@ -187,10 +187,10 @@ describe('slow connection hint and reference line (L4-11)', () => {
   const rule = (selector: string) =>
     new RegExp(`${selector.replace(/[.[\]()]/g, '\\$&')}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? '';
 
-  it('keeps the hint inside a narrow player, above the scrim and level with the toasts', () => {
+  it('keeps the hint inside a narrow column, in the flow below the picture', () => {
     const hint = rule('.adp-hint');
-    expect(hint).toMatch(/max-width:\s*calc\(100% - /);
-    expect(hint).toMatch(/z-index:\s*4/);
+    expect(hint).toMatch(/max-width:\s*100%/);
+    expect(hint).not.toMatch(/position:\s*absolute/);
     expect(hint).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
   });
 
@@ -198,5 +198,59 @@ describe('slow connection hint and reference line (L4-11)', () => {
     const ref = rule('.adp-overlay__ref');
     expect(ref).toContain('var(--color-player-muted)');
     expect(ref).toContain('var(--text-caption)');
+  });
+});
+
+describe('M52 player layout', () => {
+  it('has no solid play disc', () => {
+    expect(css).not.toMatch(/adp-bigplay/);
+  });
+
+  it('puts the notices in the page flow, never absolutely over the picture', () => {
+    expect(rule('.adp-toast')).not.toMatch(/position:\s*absolute/);
+    expect(rule('.adp-notices')).not.toMatch(/position:\s*absolute/);
+  });
+
+  it('gives the seek bar a 44 px touch area and a handle of at least 16 px that is not shrunk at rest', () => {
+    expect(rule('.adp-seek')).toMatch(/height:\s*var\(--touch-target\)/);
+    const thumb = rule('.adp-seek__thumb');
+    expect(Number(/width:\s*(\d+)px/.exec(thumb)?.[1])).toBeGreaterThanOrEqual(16);
+    expect(thumb).toMatch(/transform:\s*scale\(1\)/);
+  });
+
+  it('keeps the strip under 25 percent of the player height, with no scrolling and 44 px buttons', () => {
+    const strip = rule('.adp-strip');
+    expect(strip).toMatch(/max-height:\s*25%/);
+    expect(strip).toMatch(/overflow:\s*hidden/);
+    expect(strip).not.toMatch(/overflow(-y)?:\s*(auto|scroll)/);
+    expect(rule('.adp-strip__btn')).toMatch(/min-height:\s*var\(--touch-target\)/);
+    expect(rule('.adp-strip__title')).toMatch(/white-space:\s*nowrap/);
+  });
+
+  it('puts the strip bottom right in landscape', () => {
+    expect(css).toMatch(/@media \(orientation: landscape\)[^{]*\{\s*\.adp-strip\s*\{[^}]*inset:\s*auto var\(--space-4\) var\(--space-4\) auto/s);
+  });
+
+  it('shows the number and no animated ring under reduced motion', () => {
+    const block = /@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*?\n\}/.exec(css)?.[0] ?? '';
+    expect(block).toMatch(/\.adp-strip__svg\s*\{[^}]*display:\s*none/);
+  });
+
+  it('centres the three paused icons with 8 px between them', () => {
+    const mid = rule('.adp-controls__mid');
+    expect(mid).toMatch(/gap:\s*var\(--space-2\)/);
+    expect(rule('.adp-ctl--mid')).toMatch(/min-width:\s*var\(--touch-target\)/);
+  });
+
+  it('uses tokens only in the new rules', () => {
+    for (const sel of ['.adp-strip', '.adp-nexttile', '.adp-retry', '.adp-controls__mid']) {
+      expect(rule(sel)).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
+    }
+  });
+
+  it('tightens the strip at 320 px so the title keeps room and the height stays under 25 percent', () => {
+    const block = /@container \(max-width: 21rem\)\s*\{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
+    expect(block).toMatch(/\.adp-strip__thumb\s*\{[^}]*display:\s*none/);
+    expect(block).toMatch(/\.adp-strip\s*\{[^}]*padding-block:\s*0/);
   });
 });

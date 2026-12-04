@@ -3,7 +3,7 @@ import type { Translate } from '@ad/shared/messages';
 import { usePlayerT } from '../t';
 import { formatClock } from '../format';
 import type { PlayerErrorKind, PlayerHint, PlayerToast } from '../types';
-import { CloseIcon, PlayIcon } from './icons';
+import { CloseIcon, ReplayIcon } from './icons';
 
 export interface OverlayLinks {
   signIn?: string;
@@ -72,14 +72,12 @@ export function ErrorOverlay({
         <h2 className="adp-overlay__title">{copy.title}</h2>
         <p className="adp-overlay__body">{copy.body(position, reference)}</p>
         <div className="adp-overlay__actions" ref={actions}>
-          {kind === 'connection-lost' ? (
-            <button type="button" className="adp-btn adp-btn--primary" onClick={onRetry}>
-              {msg('player.action.retry')}
-            </button>
-          ) : null}
-          {kind === 'offline' || kind === 'cannot-play' ? (
-            <button type="button" className="adp-btn adp-btn--primary" onClick={onRetry}>
-              {msg('player.action.tryAgain')}
+          {kind === 'connection-lost' || kind === 'offline' || kind === 'cannot-play' ? (
+            <button type="button" className="adp-retry" onClick={onRetry}>
+              <span className="adp-retry__icon">
+                <ReplayIcon size={28} />
+              </span>
+              <span className="adp-retry__label">{msg('player.action.tryAgain')}</span>
             </button>
           ) : null}
           {kind === 'session-expired' ? (
@@ -177,43 +175,6 @@ export function Toast({
         type="button"
         className="adp-toast__close"
         aria-label={msg('player.action.dismiss')}
-        onClick={onDismiss}
-      >
-        <CloseIcon size={16} />
-      </button>
-    </div>
-  );
-}
-
-export interface NextCardItem {
-  id: string;
-  title: string;
-  posterUrl?: string | undefined;
-}
-
-export function UpNextTile({
-  item,
-  onPlay,
-  onDismiss,
-}: {
-  item: NextCardItem;
-  onPlay(): void;
-  onDismiss(): void;
-}) {
-  const msg = usePlayerT();
-  return (
-    <div className="adp-tile">
-      <button type="button" className="adp-tile__main" onClick={onPlay}>
-        <PlayIcon size={16} />
-        <span>
-          <span className="adp-tile__kicker">{msg('player.upNext.kicker')}</span>
-          <span className="adp-tile__title">{item.title}</span>
-        </span>
-      </button>
-      <button
-        type="button"
-        className="adp-tile__close"
-        aria-label={msg('player.upNext.dismiss')}
         onClick={onDismiss}
       >
         <CloseIcon size={16} />

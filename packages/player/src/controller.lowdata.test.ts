@@ -89,7 +89,7 @@ describe('low data start and stall hints (L4-11)', () => {
       await stall(media, 1_000);
     }
 
-    it('suggests Data saver after two stalls in 60 seconds on Auto', async () => {
+    it('suggests Data saver after three stalls in a row within 60 seconds on Auto', async () => {
       const { c, media } = setup();
       await stall(media, 1_000);
       media.emit('playing');
@@ -163,7 +163,7 @@ describe('low data start and stall hints (L4-11)', () => {
   it('a normal toast still goes away by itself', async () => {
     const { c } = setup();
     c.notify('Hello');
-    await vi.advanceTimersByTimeAsync(6_100);
+    await vi.advanceTimersByTimeAsync(8_100);
     expect(c.getState().toast).toBeNull();
   });
 });

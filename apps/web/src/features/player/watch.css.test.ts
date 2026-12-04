@@ -45,3 +45,11 @@ describe('Up next rows and Back (M52-S06)', () => {
     expect(rule).toContain('min-height: var(--touch-target)');
   });
 });
+
+describe('player notices (M52-S05)', () => {
+  it('keeps notices below the picture inside the page gutters', () => {
+    const block = /\.watch__player \.adp-notices\s*\{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(block).toMatch(/padding:\s*0 var\(--page-gutter\)/);
+    expect(block).not.toMatch(/position:\s*absolute/);
+  });
+});

@@ -9,7 +9,7 @@ import type {
 } from './engine';
 import { chapterAt, normalizeChapters, type PlayerChapter } from './chapters';
 import type { ShortcutAction } from './keyboard';
-import { activeMarker, normalizeMarkers, type MarkerKind, type PlayerMarkers } from './markers';
+import { activeMarker, type MarkerKind, type PlayerMarkers } from './markers';
 import { ProgressReporter, type ProgressSink } from './progress';
 import {
   buildQualityMenu,
@@ -90,7 +90,12 @@ const SLOW_AFTER_MS = 8_000;
 const STALL_RECOVERY_MS = 20_000;
 const DATA_SAVER_WINDOW_MS = 60_000;
 const AUTH_RETRY_WINDOW_MS = 15_000;
-const UP_NEXT_TILE_SECONDS = 15;
+/** The Up next strip shows in the last 8 seconds (M52-S04). */
+const UP_NEXT_STRIP_SECONDS = 8;
+/** Slow readings in a row before the Data saver tip shows (M52-S05). */
+const SLOW_READINGS_IN_A_ROW = 3;
+/** Tips go away on their own, errors stay until closed (M52-S05). */
+const TIP_MS = 8_000;
 const COUNTDOWN_MIN = 5;
 const COUNTDOWN_MAX = 10;
 const STILL_WATCHING_AFTER = 3;
@@ -148,6 +153,7 @@ export class PlayerController {
   private toastSeq = 0;
   private countdownTimer: ReturnType<typeof setInterval> | null = null;
   private tileDismissed = false;
+  private hintTimer: ReturnType<typeof setTimeout> | null = null;
   private metricsTimer: ReturnType<typeof setInterval> | null = null;
 
   private refreshing = false;
@@ -339,7 +345,7 @@ export class PlayerController {
     this.clearStall();
     this.clearSeekWatch();
     this.clearCountdown();
-    for (const t of [this.firstFrameTimer, this.toastTimer]) if (t) clearTimeout(t);
+    for (const t of [this.firstFrameTimer, this.toastTimer, this.hintTimer]) if (t) clearTimeout(t);
     if (this.metricsTimer) clearInterval(this.metricsTimer);
     for (const c of this.cleanups.splice(0)) c();
     this.engine.destroy();
@@ -511,7 +517,7 @@ export class PlayerController {
           ? this.msg('player.captions.fallback')
           : this.msg('player.captionsFailed'),
       },
-      6_000,
+      null,
     );
   }
 
@@ -546,7 +552,7 @@ export class PlayerController {
 
   /** Show a short message in the toast slot, for example when full screen is refused. */
   notify(message: string, kind: PlayerToast['kind'] = 'info', sticky = false): void {
-    this.toast({ kind, message }, sticky ? null : 6_000);
+    this.toast({ kind, message }, sticky || kind === 'error' ? null : TIP_MS);
   }
 
   dismissToast(): void {
@@ -555,17 +561,17 @@ export class PlayerController {
   }
 
   cancelCountdown(): void {
-    if (this.state.upNext.countdown === null) return;
+    if (this.state.upNext.countdown === null && !this.state.upNext.tile) return;
     this.clearCountdown();
+    this.tileDismissed = true;
     this.set({
-      upNext: { ...this.state.upNext, countdown: null, cancelled: true },
+      upNext: { ...this.state.upNext, tile: false, countdown: null, cancelled: true },
       announce: this.msg('player.autoplayCancelled'),
     });
   }
 
   dismissUpNextTile(): void {
-    this.tileDismissed = true;
-    this.set({ upNext: { ...this.state.upNext, tile: false } });
+    this.cancelCountdown();
   }
 
   playNext(): void {
@@ -819,13 +825,8 @@ export class PlayerController {
     if (this.stallStartedAt !== null && media.currentTime > this.stallAt + 0.1) this.clearStall();
     const remaining = media.duration - media.currentTime;
     const next = this.o.upNext;
-    // Credits start the tile when there is a marker, otherwise it is the last 15 seconds (L4-08).
-    const credits = this.o.markers?.credits
-      ? normalizeMarkers(this.o.markers, media.duration).credits
-      : undefined;
-    const inWindow = credits
-      ? media.currentTime >= credits.start
-      : remaining <= UP_NEXT_TILE_SECONDS;
+    // The strip shows in the last 8 seconds, whatever the credits marker says (M52-S04).
+    const inWindow = remaining <= UP_NEXT_STRIP_SECONDS;
     const tile =
       !!next && !this.tileDismissed && Number.isFinite(remaining) && inWindow && remaining > 0;
     if (tile !== this.state.upNext.tile) {
@@ -888,7 +889,7 @@ export class PlayerController {
     const now = Date.now();
     this.stallTimes = [...this.stallTimes.filter((t) => now - t <= DATA_SAVER_WINDOW_MS), now];
     if (
-      this.stallTimes.length < 2 ||
+      this.stallTimes.length < SLOW_READINGS_IN_A_ROW ||
       this.dataSaverHinted ||
       this.prefs.dataSaver ||
       this.selected !== 'auto' ||
@@ -897,6 +898,7 @@ export class PlayerController {
       return;
     this.dataSaverHinted = true;
     this.set({ hint: { kind: 'data-saver' }, announce: this.msg('player.hint.dataSaver') });
+    this.hintTimer = setTimeout(() => this.dismissHint(), TIP_MS);
   }
 
   /**
@@ -944,6 +946,8 @@ export class PlayerController {
   }
 
   dismissHint(): void {
+    if (this.hintTimer) clearTimeout(this.hintTimer);
+    this.hintTimer = null;
     if (this.state.hint) this.set({ hint: null });
   }
 
@@ -978,13 +982,21 @@ export class PlayerController {
     this.reporter.update(media.duration, media.duration);
     void this.reporter.flush('ended');
     this.clearStall();
+    const stripRan = this.state.upNext.tile;
     this.set({ phase: 'ended', playing: false, buffering: false, slowNotice: false });
     const next = this.o.upNext;
-    if (!next || !this.prefs.autoplayNext) return;
+    if (!next || !this.prefs.autoplayNext || this.state.upNext.cancelled) return;
     if ((this.o.autoplayStreak?.get() ?? 0) >= STILL_WATCHING_AFTER) {
       this.set({
         upNext: { tile: false, countdown: null, cancelled: false, stillWatching: true },
       });
+      return;
+    }
+    if (stripRan) {
+      // The strip already counted the last seconds down, so the next video starts now.
+      const streak = this.o.autoplayStreak;
+      streak?.set((streak.get() ?? 0) + 1);
+      this.playNext();
       return;
     }
     this.startCountdown();
