@@ -290,7 +290,7 @@ export async function loadMoreBrowseAction(query: {
   categorySlug?: string;
   length?: 'any' | 'short' | 'medium' | 'long';
   sort?: 'newest' | 'shortest' | 'longest' | 'az';
-  cursor: string;
+  cursor?: string;
 }) {
   const { ctx } = await context();
   return getCatalog().browse(ctx, query);

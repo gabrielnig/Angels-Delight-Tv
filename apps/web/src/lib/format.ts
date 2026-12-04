@@ -25,15 +25,20 @@ export function seriesCounts(
   };
 }
 
-export function metaLine(item: CatalogItem): string {
+/** The second line of a card. `category: false` leaves the subject out (Browse, M52-S11). A missing length leaves no line. */
+export function metaLine(item: CatalogItem, options: { category?: boolean } = {}): string {
+  const withCategory = options.category ?? true;
   const detail =
     item.kind === 'video'
-      ? formatDuration(item.durationSeconds)
+      ? item.durationSeconds > 0
+        ? formatDuration(item.durationSeconds)
+        : ''
       : (() => {
           const counts = seriesCounts(item);
           return counts.groupsText ? `${counts.groupsText}, ${counts.itemsText}` : counts.itemsText;
         })();
-  return item.categoryName ? `${item.categoryName}, ${detail}` : detail;
+  if (!withCategory || !item.categoryName) return detail;
+  return detail ? `${item.categoryName}, ${detail}` : item.categoryName;
 }
 
 export function timeLeftLabel(progress: Progress): string {

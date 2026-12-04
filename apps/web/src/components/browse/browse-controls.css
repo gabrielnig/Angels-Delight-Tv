@@ -201,3 +201,101 @@
     outline: 2px solid Highlight;
   }
 }
+
+/* Touch Browse (M52-S10): one Filter button and chips replace the Length and Sort bar. */
+.web-browse-touch {
+  display: none;
+}
+.web-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+.web-filter__button,
+.web-filter__chip,
+.web-filter__choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.web-filter__chip,
+.web-filter__choice {
+  border-radius: var(--radius-pill);
+}
+.web-filter__chip {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary);
+}
+.web-filter__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.web-filter__choice[aria-checked='true'] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.web-filter__button:focus-visible,
+.web-filter__chip:focus-visible,
+.web-filter__choice:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.web-filter__heading {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+}
+.web-filter__section {
+  margin-bottom: var(--space-4);
+}
+.web-filter__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.web-filter__footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-3);
+  width: 100%;
+}
+.web-filter__error {
+  margin: 0;
+  color: var(--color-danger-ink);
+  font-size: var(--text-small);
+}
+@media (pointer: coarse) {
+  .web-browse-touch {
+    display: block;
+  }
+  .web-browse-bar {
+    display: none;
+  }
+  .web-browse-stack {
+    margin-bottom: var(--space-2);
+    background: var(--color-bg);
+  }
+  /* No arrows or fades on touch: the last chip is cut by the edge to show there is more. */
+  .web-rail__arrow,
+  .web-rail__fade {
+    display: none;
+  }
+  .web-rail__scroller {
+    scroll-padding-inline: var(--page-gutter);
+  }
+}

@@ -2283,3 +2283,15 @@ Reversible: yes. The id is optional and old events stay valid; no migration.
 - Options: a new dedicated bar token; reuse the player dark token (chosen); keep the 320 px logo with a srcset.
 - Why: the player token already meets contrast with white text in every theme setting, and one stored 640 px file stays sharp on a 3x screen without extra markup.
 - Reversible: Yes. One constant and a few CSS rules.
+
+## D-430 Touch Browse uses one Filter sheet, chosen by a coarse pointer
+- Decision: on devices with a coarse pointer the Length and Sort bar is replaced by one Filter button (with the number of active filters), removable chips for the active filters and a bottom sheet with Length, Sort, Clear and Show N videos. The sheet counts matches with the same Browse query as the page and falls back to Show videos with a notice if the count fails. It adds one history entry so the back gesture closes it. Desktop keeps the two menu buttons.
+- Options: switch by screen width (phones only); switch by pointer type (chosen); a sheet on every device.
+- Why: the story says touch, and a tablet with a finger needs the same 44 px controls as a phone.
+- Reversible: Yes. One component and a CSS block.
+
+## D-431 Video page action row is icon over word buttons, Rate is a menu
+- Decision: My List, Rate and Share sit in one borderless row of icon over word buttons (`ActionButton` in `@ad/ui`). Rate opens a small menu with the words Not for me, I like this and Love this, and the button then shows the chosen word and icon. The pastel Up next colours are retired in favour of a thumbnail row on the card colour; the `tint` field stays optional so older producers still compile.
+- Options: keep three boxed buttons and the rating group; icon only buttons; icon over word with a Rate menu (chosen).
+- Why: the audit found the page was full of boxes, and state must show by icon and word, not colour alone.
+- Reversible: Yes. Markup and CSS.
