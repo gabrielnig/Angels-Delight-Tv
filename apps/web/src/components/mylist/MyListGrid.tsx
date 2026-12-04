@@ -2,7 +2,7 @@
 
 import { useT } from '../../lib/i18n/provider';
 import { useState } from 'react';
-import { Button, EmptyState, SeriesCard, VideoCard, useToast } from '@ad/ui';
+import { Button, ButtonLink, EmptyState, SeriesCard, VideoCard, useToast } from '@ad/ui';
 import { addToListAction, removeFromListAction } from '../../app/actions';
 import type { CatalogItem, Page } from '../../lib/data';
 import { itemHref, itemKey, metaLine, seriesCounts } from '../../lib/format';
@@ -87,9 +87,18 @@ export function MyListGrid({
     }
   }
 
+  const manage = (
+    <ButtonLink href="/profiles/manage" variant="secondary">
+      {msg('engage.mylist.manageProfiles')}
+    </ButtonLink>
+  );
+  // One short sentence and a 44 px link, only when titles are hidden by the profile's rating (M52-S16).
   const hidden =
     hiddenCount > 0 ? (
-      <p className="web-grid-count">{`${hiddenCount} ${hiddenCount === 1 ? 'item is' : 'items are'} hidden in this profile.`}</p>
+      <div className="web-grid-count web-mylist-hidden">
+        <p>{msg('engage.mylist.hiddenBody')}</p>
+        {manage}
+      </div>
     ) : null;
 
   if (items.length === 0 && !cursor && filter !== 'all') {
@@ -111,15 +120,19 @@ export function MyListGrid({
   }
 
   if (items.length === 0 && !cursor) {
+    if (hiddenCount > 0) {
+      return (
+        <EmptyState title={msg('engage.mylist.hiddenTitle')} description={msg('engage.mylist.hiddenBody')}>
+          {manage}
+        </EmptyState>
+      );
+    }
     return (
-      <>
-        <EmptyState
-          title={msg('mylist.yourListIsEmpty')}
-          description="Tap the plus on any video to save it here."
-          action={{ label: msg('mylist.browseVideos'), href: '/browse' }}
-        />
-        {hidden}
-      </>
+      <EmptyState
+        title={msg('mylist.yourListIsEmpty')}
+        description={msg('engage.mylist.emptyBody')}
+        action={{ label: msg('mylist.browseVideos'), href: '/browse' }}
+      />
     );
   }
 

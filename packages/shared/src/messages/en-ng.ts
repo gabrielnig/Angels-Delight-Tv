@@ -204,6 +204,8 @@ export const EN_NG = {
   'search.searchInstead': 'Search instead for {query}',
   'search.didYouMean': 'Did you mean {query}?',
   'search.subjects': 'Subjects',
+  'search.start.categories': 'Browse by category',
+  'search.start.popular': 'Popular',
   'share.button': 'Share',
   'share.title.video': 'Share this video',
   'share.title.series': 'Share this series',

@@ -33,11 +33,20 @@ export function NoticeList({ items, onOpen, now }: NoticeListProps) {
               </span>
               <span className="ad-notice__title">{item.title}</span>
               {item.body && item.itemCount > 1 ? (
-                <span className="ad-notice__body">{item.body}</span>
+                <span className="ad-notice__body">
+                  {item.body.split('\n').map((line, i) => (
+                    <span key={i} className="ad-notice__line">
+                      {line}
+                    </span>
+                  ))}
+                </span>
               ) : null}
               <time className="ad-notice__time" dateTime={item.createdAt}>
                 {formatNoticeTime(item.createdAt, now)}
               </time>
+              {item.kind === 'new_video' && item.itemCount > 1 ? (
+                <span className="ad-notice__action">{msg('engage.notices.viewAll')}</span>
+              ) : null}
             </span>
           </a>
         </li>

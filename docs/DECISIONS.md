@@ -2295,3 +2295,9 @@ Reversible: yes. The id is optional and old events stay valid; no migration.
 - Options: keep three boxed buttons and the rating group; icon only buttons; icon over word with a Rate menu (chosen).
 - Why: the audit found the page was full of boxes, and state must show by icon and word, not colour alone.
 - Reversible: Yes. Markup and CSS.
+
+## D-432 The notifications page tells the bell what it lists
+- Decision: the notifications page sends a window event with the number of unread notices it shows, and the bell badge takes that number, so the two always match and the badge hides at zero. A new videos notice reads the titles one per line (a body with line breaks), shows the first two and ends with a View all label inside the row link.
+- Options: change the server count to match the list; a shared client store; a window event (chosen).
+- Why: the audit saw a badge of 2 with one notice. The count API and the list can differ for titles the profile cannot see, and an event needs no new store.
+- Reversible: Yes. One event name and two components.

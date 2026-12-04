@@ -1064,3 +1064,13 @@ a {
   margin: var(--space-4) 0;
   color: var(--color-muted);
 }
+
+/* My List hidden by rating message (M52-S16): one sentence, then the link. */
+.web-mylist-hidden {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+.web-mylist-hidden p {
+  margin: 0;
+}

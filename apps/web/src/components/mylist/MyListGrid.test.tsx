@@ -45,6 +45,16 @@ describe('MyListGrid', () => {
     setup({ initialItems: [], total: 0 });
     expect(screen.getByText('Your list is empty')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Browse videos' })).toHaveAttribute('href', '/browse');
+    expect(screen.getByText('Open a video and tap My List to save it here.')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Manage profiles' })).toBeNull();
+  });
+
+  it('says nothing is shown because of the rating, with Manage profiles, when everything is hidden', () => {
+    setup({ initialItems: [], total: 0, hiddenCount: 2 });
+    expect(screen.getByText('Nothing to show here')).toBeInTheDocument();
+    expect(screen.getByText("Some titles are hidden by this profile's rating.")).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Manage profiles' })).toBeInTheDocument();
+    expect(screen.queryByText('Your list is empty')).toBeNull();
   });
 
   it('removes a card straight away and offers Undo that puts it back', async () => {
@@ -68,7 +78,8 @@ describe('MyListGrid', () => {
 
   it('explains hidden items for the current profile', () => {
     setup({ hiddenCount: 3 });
-    expect(screen.getByText('3 items are hidden in this profile.')).toBeInTheDocument();
+    expect(screen.getByText("Some titles are hidden by this profile's rating.")).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Manage profiles' })).toHaveAttribute('href', '/profiles/manage');
   });
 
   it('loads more', async () => {
