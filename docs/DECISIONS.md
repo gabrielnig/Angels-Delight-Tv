@@ -2241,3 +2241,9 @@ Reversible: yes. The id is optional and old events stay valid; no migration.
 - Options: keep a two line description; move the title onto the picture; use a near black bar.
 - Why: the first version of D-402 was too tall and heavy on a real phone. The owner chose the slim blue bar and asked for no description.
 - Reversible: Yes. CSS only.
+
+## D-404 Intro video is a normal published video, first hero slide, and the logo is a transparent PNG set in Theme settings
+- Decision: The intro is published as "Welcome to Angels Delight TV" in the category "Who God Is and His Son", rating G, captions Off, with a one sentence description. It is the first of five Home hero titles, followed by the four newest other titles. The new logo is a transparent PNG made from the supplied white background artwork, uploaded in Theme settings (not in code), so it can be replaced without a deploy.
+- Options: no category for the intro; make a separate Welcome category; keep the white background logo on a light chip.
+- Why: a published video needs a category, and the first category is the closest fit for a welcome. A transparent logo reads on the dark header and on light pages. Both stay editable by the owner.
+- Reversible: Yes. Change the title, category or hero order in admin, or upload another logo.
