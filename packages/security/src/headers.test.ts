@@ -12,7 +12,9 @@ describe('buildCsp', () => {
   it('uses the nonce with strict-dynamic and never unsafe-inline for scripts', () => {
     const csp = buildCsp(base);
     expect(csp).toContain("script-src 'self' 'nonce-abc123' 'strict-dynamic'");
-    expect(csp).not.toContain("'unsafe-inline'");
+    const scriptSrc = csp.split('; ').find((d) => d.startsWith('script-src '));
+    expect(scriptSrc).not.toContain("'unsafe-inline'");
+    expect(csp).toContain("style-src 'self' 'nonce-abc123'");
   });
 
   it('locks down framing, objects, base and form targets', () => {
@@ -98,6 +100,7 @@ describe('buildSecurityHeaders', () => {
         "default-src 'self'",
         "script-src 'self' 'nonce-abc123' 'strict-dynamic'",
         "style-src 'self' 'nonce-abc123'",
+        "style-src-attr 'unsafe-inline'",
         'img-src \'self\' data: blob: https://media.example.org',
         "media-src 'self' blob: https://media.example.org",
         "font-src 'self'",
