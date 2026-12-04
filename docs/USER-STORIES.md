@@ -4677,3 +4677,151 @@ As a guest in Kids mode, I want a clear screen when a series is not in the Kids 
 - Empty: not applicable.
 
 Counts: 7 stories in M51 (Must: S01, S02, S03, S04, S05, S06; Should: S07).
+
+## M52 Mobile polish from the December audit
+
+Module M52 fixes what the 4 December 2026 mobile audit found on the live site (report: project doc `claude/mobile-ui-audit-2026-12-04.md`): the player, the carousel bar, Browse, the video page and the small screens around them. Decisions D-407 to D-409.
+
+### M52-S01 Pausing shows plain controls, not a white disc (Must)
+As a viewer on a phone, I want a paused video to show simple icons at the edges and a plain play icon in the middle, so that I can still see the picture and the speaker's face.
+- AC1: Given a video is paused, Then no solid filled circle covers the picture; the centre row shows back 10, play and forward 10 as plain icons on a light shade.
+- AC2: Given a video is paused, Then the picture is dimmed by no more than 40 percent and the speaker's face stays readable.
+- AC3: Given I tap play, Then the video plays and the controls fade within 3 seconds.
+- Edge: the centre icons are at least 44 px with 8 px between them and keep their labels for screen readers; reduced motion removes the fade but keeps the state change.
+- Error: if the video fails to load, the centre shows a retry icon with the words Try again.
+- Empty: not applicable.
+
+### M52-S02 Controls hide while playing and return with a tap (Must)
+As a viewer, I want the controls to disappear while a video plays, so that nothing sits on the picture.
+- AC1: Given a video is playing, When 3 seconds pass without a touch, Then every control fades out and only the picture shows.
+- AC2: Given controls are hidden, When I tap the picture, Then they return and the 3 second timer starts again.
+- AC3: Given a video is paused, Then the controls stay until I play.
+- Edge: touching a control resets the timer; keyboard focus on a control keeps the controls visible.
+- Error: if the timer fails, the controls stay visible rather than hide.
+- Empty: not applicable.
+
+### M52-S03 Controls use two tidy rows with labelled buttons (Must)
+As a viewer on a small screen, I want the controls in two clear rows, so that I can find captions, speed and fullscreen without guessing.
+- AC1: Given the controls are visible, Then the middle row holds back 10, play or pause and forward 10, and the bottom holds the time, a progress bar and a row of icon plus short label buttons (Captions, Speed, Fullscreen).
+- AC2: Given the progress bar, Then its touch area is at least 44 px tall and its handle is at least 16 px wide.
+- AC3: Given an icon has no clear meaning on its own, Then it has a visible label or is removed (the unlabeled sun icon is replaced by a labelled Captions style control or removed).
+- Edge: at 320 px wide nothing wraps below the bar; labels shorten before icons shrink.
+- Error: a control that is not available on the device (picture in picture, AirPlay) is hidden, not disabled.
+- Empty: a video with no captions hides the Captions button.
+
+### M52-S04 Up next is a slim strip that never covers the picture (Must)
+As a viewer, I want the next video offered in a small strip near the end, so that I still see the last seconds of what I am watching.
+- AC1: Given the last 8 seconds of a video, Then a strip appears along the bottom edge (portrait) or the bottom right corner (landscape) with a small thumbnail, the next title on one line, a countdown ring, Play now and Cancel.
+- AC2: Given the strip is shown, Then it covers no more than 25 percent of the player height and never scrolls inside the player.
+- AC3: Given the video ends, When I did not cancel, Then the next video starts after the countdown; When I cancelled, Then the player shows a replay icon and the next video as a plain tile.
+- AC4: Given there is no next video, Then no strip appears and the end shows Watch again.
+- Edge: the strip does not repeat the Up next list in the page below; Play now and Cancel are 44 px buttons; the countdown can be paused by tapping Cancel; reduced motion shows the number, not an animated ring.
+- Error: if the next video cannot be loaded, the strip says it is not available and offers Watch again.
+- Empty: a single video with no related titles shows only Watch again.
+
+### M52-S05 Notices never sit on the picture (Must)
+As a viewer, I want messages such as slow connection tips to appear outside the video, so that they never cover what I am watching or the Up next strip.
+- AC1: Given a notice such as Videos load slowly, Then it appears below the player (portrait) or at the top edge outside the picture area, never over the Up next strip.
+- AC2: Given the Up next strip is shown, Then no other notice is shown over the player.
+- AC3: Given the slow connection test, Then it needs three slow readings in a row before it shows, and shows at most once per video.
+- Edge: a notice with an action (Turn on Data saver) has a 44 px button and a close button; errors persist until closed, tips go away after 8 seconds.
+- Error: a notice that cannot be shown is written to the page status area instead.
+- Empty: not applicable.
+
+### M52-S06 The Up next list below the video looks like the rest of the site (Should)
+As a viewer, I want the list under the video to show a picture, a short title and the length, so that I can choose quickly.
+- AC1: Given the watch page, Then each Up next row shows a 16 by 9 thumbnail on the left, a title (two lines) and the length, on the normal card colour.
+- AC2: Given the page, Then the pastel blue, green and yellow rows are gone.
+- AC3: Given the top of the page, Then Back is an arrow icon button with a 44 px target and an accessible name.
+- Edge: very long titles clamp to two lines with an ellipsis and the full title is in the accessible name.
+- Error: a thumbnail that fails to load shows the card placeholder.
+- Empty: no related videos hides the Up next heading.
+
+### M52-S07 On a phone, Play goes to landscape fullscreen where the device allows (Should)
+As a viewer on a phone, I want a video to open full screen and landscape, like other video apps, so that the picture is large.
+- AC1: Given a phone that allows fullscreen and rotation lock, When I tap Play, Then the player goes fullscreen and turns landscape; leaving fullscreen returns to the page at the same time position.
+- AC2: Given the device does not allow fullscreen, Then the video plays inline and the Fullscreen button is hidden, not shown with an error.
+- AC3: Given Kids mode or Data saver, Then the same rules apply.
+- Edge: the Back gesture leaves fullscreen first; the playing position is kept; reduced motion changes nothing.
+- Error: if fullscreen is refused, the player stays inline with no message.
+- Empty: not applicable.
+
+### M52-S08 The carousel text bar is dark, tidy and led by Play (Must)
+As a viewer on a phone, I want the bar under the carousel picture to be calm and clear, so that I see the title and tap Play without effort.
+- AC1: Given the carousel on a phone, Then the bar below the picture uses a dark surface from the theme (not a flat saturated primary slab) and holds the title, the category and length line, and the two buttons.
+- AC2: Given the buttons, Then Play is filled with the theme accent and More info is a ghost button, both 44 px tall.
+- AC3: Given a long title, Then it wraps to two lines at the h3 size and clamps with an ellipsis after that; it never cuts after one line.
+- AC4: Given the sound and pause controls, Then sound sits on the picture corner and the dots sit alone on their own line under the buttons.
+- Edge: from 960 px the layout is unchanged; the bar meets 4.5 to 1 contrast with the theme in its lightest and darkest settings; every colour is a token.
+- Error: if the picture fails to load, the bar still shows and the picture area shows the placeholder.
+- Empty: a carousel with one slide hides the dots.
+
+### M52-S09 The header is readable on any picture and the logo is easy to read (Should)
+As a viewer, I want the logo and icons at the top to stay readable over the carousel, so that I can always find search and my account.
+- AC1: Given the header sits over the carousel, Then a soft top shade keeps the icons at 3 to 1 contrast or better on a white picture.
+- AC2: Given the header, Then the logo uses the largest stored size that fits the bar and stays sharp on a 3x screen.
+- AC3: Given I scroll, Then the header turns solid as before.
+- Edge: kids mode keeps the mark alone; no logo keeps the built in mark.
+- Error: a logo that cannot load falls back to the built in mark.
+- Empty: not applicable.
+
+### M52-S10 Browse filters are tidy on touch (Must)
+As a viewer, I want the category chips and the Length and Sort controls to take little room, so that I see videos sooner.
+- AC1: Given Browse on a touch device, Then the chip row scrolls sideways without an arrow button over it and the last chip is partly visible to show there is more.
+- AC2: Given the controls, Then Length and Sort sit in one Filter button that opens a sheet, and the chosen filters show as small chips.
+- AC3: Given I scroll, Then the sticky chip row has a solid background and nothing shows through it.
+- Edge: the Filter button shows a count of active filters; the sheet traps focus and closes with Escape or the back gesture.
+- Error: if filters cannot load, the sheet says so and the list stays as it was.
+- Empty: no matches shows a clear Empty message with a button to clear filters.
+
+### M52-S11 Browse cards say less and wrap less (Should)
+As a viewer, I want each card to show a picture, a short title and the length, so that the grid is quick to scan.
+- AC1: Given a Browse card, Then the second line shows only the length; the category shows only on the All view and only as a short label.
+- AC2: Given titles, Then they clamp to two lines and the full title is in the accessible name.
+- Edge: cards keep equal heights in a row.
+- Error: a missing length hides the line.
+- Empty: not applicable.
+
+### M52-S12 The video page action row is compact (Must)
+As a viewer, I want My List, Rate and Share in one tidy row of icon buttons with short labels, so that the page is not full of boxes.
+- AC1: Given the video page on a phone, Then one row holds My List, Rate and Share as 44 px icon plus label buttons; the main Play stays the single filled button.
+- AC2: Given Rate, When I tap it, Then a small menu offers thumbs up, thumbs down and love with their words.
+- AC3: Given Share, Then it opens the Share sheet from M45.
+- AC4: Given Kids mode, Then Share is hidden.
+- Edge: each button has a state (added, rated) shown by icon and word, not colour alone.
+- Error: if My List cannot save, the button returns to its old state and a notice says to try again.
+- Empty: not applicable.
+
+### M52-S13 More like this cards line up (Could)
+As a viewer, I want the related cards to share one height, so that the row looks even.
+- AC1: Given More like this, Then titles clamp to two lines and the cards share one height.
+- Edge: the length badge never covers the title.
+- Error: a failed picture shows the placeholder.
+- Empty: no related videos hides the row.
+
+### M52-S14 Notifications sit at the top and say what they mean (Should)
+As a viewer, I want my notices listed from the top, so that I do not look for them.
+- AC1: Given the Notifications page, Then notices start under the heading, newest first, with the Mark all as read button above them.
+- AC2: Given the badge on the bell, Then it equals the number of unread notices listed.
+- AC3: Given a new videos notice, Then it names the count and the first two titles, with a View all button.
+- Edge: long titles clamp to two lines.
+- Error: if notices cannot load, the page shows a retry button.
+- Empty: no notices shows a short message and a Browse button.
+
+### M52-S15 Search suggests things to tap (Should)
+As a viewer, I want the empty Search page to offer categories I can tap, so that I know where to start.
+- AC1: Given Search with no words typed, Then the page shows the categories as chips and up to three popular titles, instead of a sentence of titles.
+- AC2: Given I tap a chip, Then the results for it show.
+- Edge: chips are 44 px tall and wrap onto more rows rather than clip.
+- Error: if suggestions cannot load, the page shows the search box alone.
+- Empty: a site with no categories shows only the search box.
+
+### M52-S16 My List explains itself (Could)
+As a viewer, I want My List to say what it means when something is hidden and where to find the add button, so that I am not confused.
+- AC1: Given My List holds items hidden by my profile's rating, Then the message says that some titles are hidden by this profile's rating, with a link to manage profiles.
+- AC2: Given the empty message, Then it names where the add button is (on each video page) instead of saying any video.
+- Edge: the message is one short sentence per case.
+- Error: not applicable.
+- Empty: an empty list shows a Browse button as today.
+
+Counts: 16 stories in M52 (Must: 8; Should: 6; Could: 2).
