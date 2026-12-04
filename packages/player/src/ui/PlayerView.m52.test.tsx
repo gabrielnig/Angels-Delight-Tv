@@ -170,9 +170,9 @@ describe('M52-S04 Up next strip', () => {
       await media.play();
     });
     atEnd(media, 10);
-    expect(region.querySelector('.adp-strip')).toBeNull();
+    expect(document.querySelector('.adp-strip')).toBeNull();
     atEnd(media, 24);
-    const strip = region.querySelector('.adp-strip') as HTMLElement;
+    const strip = document.querySelector('.adp-strip') as HTMLElement;
     expect(strip.querySelector('img')?.getAttribute('src')).toBe('/p/v2.jpg');
     expect(within(strip).getByText(next.title).className).toContain('adp-strip__title');
     expect(strip.querySelector('.adp-strip__ring')?.textContent).toBe('6');
@@ -184,8 +184,8 @@ describe('M52-S04 Up next strip', () => {
   it('has no countdown ring when autoplay is off', () => {
     const { region, media } = setup({ upNext: next }, { next });
     atEnd(media, 25);
-    expect(region.querySelector('.adp-strip')).not.toBeNull();
-    expect(region.querySelector('.adp-strip__ring')).toBeNull();
+    expect(document.querySelector('.adp-strip')).not.toBeNull();
+    expect(document.querySelector('.adp-strip__ring')).toBeNull();
   });
 
   it('Play now starts the next video', () => {
@@ -203,7 +203,7 @@ describe('M52-S04 Up next strip', () => {
     );
     atEnd(media, 25);
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(region.querySelector('.adp-strip')).toBeNull();
+    expect(document.querySelector('.adp-strip')).toBeNull();
     act(() => media.finish());
     const again = screen.getByRole('button', { name: 'Watch again' });
     expect(again.querySelector('svg')).not.toBeNull();
@@ -216,7 +216,7 @@ describe('M52-S04 Up next strip', () => {
     const { region, media } = setup({ upNext: null });
     atEnd(media, 28);
     act(() => media.finish());
-    expect(region.querySelector('.adp-strip')).toBeNull();
+    expect(document.querySelector('.adp-strip')).toBeNull();
     expect(document.querySelector('.adp-nexttile')).toBeNull();
     expect(screen.getByRole('button', { name: 'Watch again' })).toBeTruthy();
   });
@@ -232,7 +232,7 @@ describe('M52-S04 Up next strip', () => {
   it('says the next video is not available and offers Watch again', () => {
     const { region, media } = setup({ upNext: next }, { next, nextUnavailable: true });
     atEnd(media, 25);
-    const strip = region.querySelector('.adp-strip') as HTMLElement;
+    const strip = document.querySelector('.adp-strip') as HTMLElement;
     expect(strip.textContent).toContain('Next video is not available');
     expect(within(strip).queryByRole('button', { name: 'Play now' })).toBeNull();
     expect(within(strip).getByRole('button', { name: 'Watch again' })).toBeTruthy();
@@ -245,7 +245,7 @@ describe('M52-S04 Up next strip', () => {
       { next, autoplayNext: true },
     );
     act(() => media.finish());
-    const strip = region.querySelector('.adp-strip') as HTMLElement;
+    const strip = document.querySelector('.adp-strip') as HTMLElement;
     expect(strip.querySelector('.adp-strip__ring')?.textContent).toBe('5');
   });
 });

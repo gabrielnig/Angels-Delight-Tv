@@ -2312,3 +2312,9 @@ Reversible: yes. The id is optional and old events stay valid; no migration.
 - Options: keep notices on the picture with a smaller size; notices in the page outside the player; notices under the picture inside the player wrapper (chosen). Label the button Speed (mockup) or Settings (chosen).
 - Why: the audit showed tips covering the Up next strip, and a button named Settings but labelled Speed fails label in name.
 - Reversible: Yes. `packages/player` plus one padding rule in `watch.css`. Switching the label back to Speed is one message key.
+
+## D-440 Windowed Up next strip sits below the picture, fullscreen keeps the overlay card
+- Decision: in the windowed player (phone portrait inline and desktop inline) the Up next strip is its own full width bar directly under the picture, inside the player block but outside the video box, on the dark surface token with 44 px buttons, a one line label that never wraps and a one line title. It takes its own height, so the page below shifts for the last 8 seconds, with no reserved space and no animation. In fullscreen, where nothing is below the picture, the existing overlay card stays (bottom edge, bottom right in landscape). Notices stay under the picture and are hidden while the strip shows. This supersedes only the placement part of D-408.
+- Options: keep the overlay and make it smaller; bar under the picture everywhere including fullscreen (not possible, nothing is below the picture); bar when windowed and overlay in fullscreen (chosen).
+- Why: the owner saw the strip cover the bottom of the picture on a 390 px phone, and the label wrapped and the ring and buttons were cramped.
+- Reversible: Yes. `packages/player` markup and CSS only.

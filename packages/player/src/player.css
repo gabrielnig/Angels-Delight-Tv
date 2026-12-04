@@ -984,26 +984,37 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---- Up next strip (M52-S04): bottom edge in portrait, bottom right card in landscape ---- */
+/* ---- Up next strip (M52-S04, D-440): a bar under the picture when windowed, an overlay card in fullscreen ---- */
 
 .adp-strip {
-  position: absolute;
-  inset: auto var(--space-2) var(--space-2) var(--space-2);
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  max-height: 25%;
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-2);
   overflow: hidden;
   border-radius: var(--radius-md);
   background: var(--color-sidebar-bg);
   color: var(--color-player-ink);
+}
+
+/* Windowed: its own full width bar in the page flow, directly below the picture. */
+.adp-strip--bar {
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+/* Fullscreen: nothing sits below the picture, so the strip rides the bottom edge. */
+.adp-strip--overlay {
+  position: absolute;
+  inset: auto var(--space-2) var(--space-2) var(--space-2);
+  max-height: 25%;
+  padding-block: var(--space-1);
   z-index: 4;
 }
 
 .adp-strip__thumb {
-  flex: 0 0 auto;
-  width: 3.5rem;
+  flex: 0 1 4.5rem;
+  min-width: 0;
   aspect-ratio: 16 / 9;
   border-radius: var(--radius-sm);
   object-fit: cover;
@@ -1012,18 +1023,21 @@
 
 .adp-strip__text {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   flex-direction: column;
   min-width: 0;
   margin: 0;
 }
 
 .adp-strip__kicker {
+  flex: 0 0 auto;
   color: var(--color-player-muted);
   font-size: var(--text-micro);
+  white-space: nowrap;
 }
 
 .adp-strip__title {
+  min-width: 0;
   overflow: hidden;
   font-weight: var(--weight-semibold);
   text-overflow: ellipsis;
@@ -1065,11 +1079,12 @@
 .adp-strip__btn {
   flex: 0 0 auto;
   min-height: var(--touch-target);
+  white-space: nowrap;
 }
 
-/* Landscape: a one row card in the bottom right corner. */
+/* Landscape fullscreen: a one row card in the bottom right corner. */
 @media (orientation: landscape) and (min-width: 40rem) {
-  .adp-strip {
+  .adp-strip--overlay {
     inset: auto var(--space-4) var(--space-4) auto;
     max-width: min(34rem, 70%);
   }
@@ -1259,15 +1274,30 @@
 
   .adp-strip {
     gap: var(--space-1);
-    padding-block: 0;
-  }
-
-  .adp-strip__thumb {
-    display: none;
   }
 
   .adp-strip__btn {
     padding-inline: var(--space-2);
+  }
+}
+
+/* The bar sits outside the picture, so it reads the viewport: at 320 px the thumbnail gives way first. */
+@media (max-width: 21rem) {
+  .adp-strip--bar {
+    gap: var(--space-1);
+    padding-inline: var(--space-1);
+  }
+
+  .adp-strip--bar .adp-strip__thumb {
+    flex-basis: 3rem;
+  }
+
+  .adp-strip--bar .adp-strip__btn {
+    padding-inline: var(--space-2);
+  }
+
+  .adp-strip--bar .adp-strip__btn svg {
+    display: none;
   }
 }
 
