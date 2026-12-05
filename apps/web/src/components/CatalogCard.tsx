@@ -1,6 +1,6 @@
-import { watchHref } from '@/lib/watch-key';
 'use client';
 
+import { watchHref } from '@/lib/watch-key';
 import { useT } from '../lib/i18n/provider';
 import { useState } from 'react';
 import { ContinueCard, Row, SeriesCard, VideoCard, useToast, type CardRating } from '@ad/ui';
