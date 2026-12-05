@@ -1,3 +1,4 @@
+import { watchHref } from '@/lib/watch-key';
 import { itemCount, resolveSeriesLabels, type SeriesLabelSetting } from '@ad/shared/series-labels';
 import { Badge, Breadcrumbs, ButtonLink, formatClock, ProgressBar } from '@ad/ui';
 import type { ShareTargetId } from '../share/share-targets';
@@ -45,11 +46,11 @@ export function TitleView({
 }) {
   const { video, progress, play } = detail;
   const started = play.label === 'resume' && progress;
-  const baseHref = `/watch/${video.id}`;
+  const baseHref = watchHref(video);
   const shared = startAt && startAt > 0 && play.label === 'play' ? Math.floor(startAt) : 0;
-  const watchHref = shared ? `${baseHref}?t=${shared}` : baseHref;
+  const startHref = shared ? `${baseHref}?t=${shared}` : baseHref;
   const plain = primaryAction({ label: play.label, startSeconds: play.startSeconds, watchHref: baseHref });
-  const primary = shared ? { ...plain, href: watchHref } : plain;
+  const primary = shared ? { ...plain, href: startHref } : plain;
   const primaryText = shared
     ? `Play from ${formatClock(shared)}`
     : titlePrimaryText(
@@ -74,7 +75,7 @@ export function TitleView({
         <TitlePoster
           title={video.title}
           thumbnail={video.thumbnail}
-          watchHref={watchHref}
+          watchHref={startHref}
           resuming={Boolean(started)}
           percent={started ? percent(progress) : 0}
         />

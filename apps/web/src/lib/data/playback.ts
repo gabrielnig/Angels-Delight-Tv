@@ -43,6 +43,8 @@ export interface WatchVideo {
   /** Titles flagged for adults only are blocked on kids profiles. */
   kidsSafe: boolean;
   series: WatchSeries | null;
+  /** The video's address. The watch page prefers it to the id in links and the canonical URL. */
+  slug?: string;
   backHref: string;
   /** What the Share sheet shares: the public page of this title, or of its series for an episode (D-391). */
   share?: { kind: 'video' | 'series'; slug: string };

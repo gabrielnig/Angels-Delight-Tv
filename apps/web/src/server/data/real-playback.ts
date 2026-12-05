@@ -8,7 +8,7 @@ import {
 } from '@ad/player';
 import { findTitle } from '@ad/catalog';
 import { withAccount } from '@ad/db';
-import { isUuid, NotFound, positionCode, resolveSeriesLabels } from '@ad/shared';
+import { NotFound, positionCode, resolveSeriesLabels } from '@ad/shared';
 import type { PublishedExtras } from '@ad/video';
 import {
   catalogContext,
@@ -33,6 +33,10 @@ import type {
 import type { PlaybackSettings } from '../../lib/data/types';
 import { viewerActor } from './actor';
 import { toThumb } from './mappers';
+import { watchHref, watchKey } from '../../lib/watch-key';
+
+/** What a title lookup takes: an id, or an address with its kind. */
+type TitleKey = { id: string } | { slug: string; kind: 'video' | 'series' };
 
 const TINTS: Tint[] = ['sky', 'mint', 'lemon', 'peach', 'lavender'];
 const UP_NEXT_TILES = 5;
@@ -80,7 +84,7 @@ export class RealPlaybackData implements PlaybackData {
   private async detail(
     accountId: string,
     profileId: string,
-    key: { id: string } | { slug: string; kind: 'series' },
+    key: TitleKey,
   ): Promise<TitleDetailDto | null> {
     try {
       return await getTitleDetail(this.service, viewerActor(accountId), { profileId, ...key });
@@ -93,7 +97,7 @@ export class RealPlaybackData implements PlaybackData {
   /** The same lookup for a guest: an audience and no account (M40, D-G10). */
   private async guestDetail(
     kids: boolean,
-    key: { id: string } | { slug: string; kind: 'series' },
+    key: TitleKey,
   ): Promise<TitleDetailDto | null> {
     try {
       return await guestTitleDetail(this.service, { kids }, key);
@@ -103,22 +107,33 @@ export class RealPlaybackData implements PlaybackData {
     }
   }
 
-  /** True when a grown-up could open this id. Used to tell "not for kids" from "not there". */
-  private async existsForAdults(id: string): Promise<boolean> {
+  /** True when a grown-up could open this id or address. Used to tell "not for kids" from "not there". */
+  private async existsForAdults(key: TitleKey): Promise<boolean> {
     const found = await this.service.db.transaction((tx) =>
-      findTitle(tx, catalogContext(this.service), { kids: false }, { id }),
+      findTitle(tx, catalogContext(this.service), { kids: false }, key),
     );
     return found !== null;
+  }
+
+  /** The lookup for a watch segment. An address that moved follows its redirect once, so an old link still plays. */
+  private async resolve(
+    lookup: (key: TitleKey) => Promise<TitleDetailDto | null>,
+    key: TitleKey,
+  ): Promise<TitleDetailDto | null> {
+    const found = await lookup(key);
+    if (found?.type === 'redirect' && found.to.kind === 'video' && !found.to.episodeId && 'slug' in key)
+      return lookup({ slug: found.to.slug, kind: 'video' });
+    return found;
   }
 
   /**
    * A guest sees the watch page for any published title in their audience. Nothing personal is read: no saved
    * place (the device keeps it), no My List state, default preferences (the device keeps those too).
    */
-  private async guestWatch(videoId: string, kids: boolean): Promise<WatchLookup> {
-    const found = await this.guestDetail(kids, { id: videoId });
+  private async guestWatch(key: TitleKey, kids: boolean): Promise<WatchLookup> {
+    const found = await this.resolve((k) => this.guestDetail(kids, k), key);
     if (!found) {
-      return kids && (await this.existsForAdults(videoId))
+      return kids && (await this.existsForAdults(key))
         ? { status: 'kids-blocked' }
         : { status: 'not-found' };
     }
@@ -136,7 +151,7 @@ export class RealPlaybackData implements PlaybackData {
     return {
       status: 'ok',
       data: {
-        ...(await this.withMedia(videoId, data)),
+        ...(await this.withMedia(data.video.id, data)),
         preferences: { ...DEFAULT_PREFERENCES, captionsOn: kids, autoplayNext: !kids },
         captionStyle: normalizeCaptionStyle({}),
       },
@@ -182,10 +197,13 @@ export class RealPlaybackData implements PlaybackData {
     };
   }
 
-  async getWatchData(videoId: string, viewer: ViewerContext): Promise<WatchLookup> {
-    if (viewer.guest)
-      return isUuid(videoId) ? this.guestWatch(videoId, viewer.kids) : { status: 'not-found' };
-    if (!viewer.accountId || !isUuid(videoId)) return { status: 'not-found' };
+  /** `segment` is the `/watch/<segment>` value: a video id or an address (slug). Published, audience safe only. */
+  async getWatchData(segment: string, viewer: ViewerContext): Promise<WatchLookup> {
+    const parsed = watchKey(segment);
+    if (!parsed) return { status: 'not-found' };
+    const key: TitleKey = 'id' in parsed ? parsed : { slug: parsed.slug, kind: 'video' };
+    if (viewer.guest) return this.guestWatch(key, viewer.kids);
+    if (!viewer.accountId) return { status: 'not-found' };
     const { accountId, profileId } = viewer;
     const actor = viewerActor(accountId);
 
@@ -201,9 +219,9 @@ export class RealPlaybackData implements PlaybackData {
       throw error;
     }
 
-    const found = await this.detail(accountId, profileId, { id: videoId });
+    const found = await this.resolve((k) => this.detail(accountId, profileId, k), key);
     if (!found) {
-      return isKids && (await this.existsForAdults(videoId))
+      return isKids && (await this.existsForAdults(key))
         ? { status: 'kids-blocked' }
         : { status: 'not-found' };
     }
@@ -224,7 +242,7 @@ export class RealPlaybackData implements PlaybackData {
     return {
       status: 'ok',
       data: {
-        ...(await this.withMedia(videoId, data)),
+        ...(await this.withMedia(data.video.id, data)),
         preferences: {
           ...DEFAULT_PREFERENCES,
           captionsOn: isKids || prefs.captionsDefault,
@@ -259,6 +277,7 @@ export class RealPlaybackData implements PlaybackData {
       categoryLabel: category,
       kidsSafe: card.kidsSafe,
       series: null,
+      slug: card.slug,
       backHref: `/title/${card.slug}`,
       share: { kind: 'video', slug: card.slug },
     };
@@ -313,6 +332,7 @@ export class RealPlaybackData implements PlaybackData {
         lastEpisode: next === undefined,
         href: `/series/${found.card.slug}`,
       },
+      slug: current.video.slug,
       backHref: `/series/${found.card.slug}`,
       share: { kind: 'series', slug: found.card.slug },
     };
@@ -322,7 +342,7 @@ export class RealPlaybackData implements PlaybackData {
           title: next.video.title,
           posterUrl: toThumb(next.video.poster)?.src,
           meta: `${found.card.title}, ${label(next)}, ${durationLabel(secondsOf(next.video.durationMs))}`,
-          href: `/watch/${next.video.id}`,
+          href: watchHref(next.video),
         }
       : null;
     const later: UpNextTileData[] = flat
@@ -332,7 +352,7 @@ export class RealPlaybackData implements PlaybackData {
         title: e.video.title,
         tag: found.card.title,
         durationLabel: durationLabel(secondsOf(e.video.durationMs)),
-        href: `/watch/${e.video.id}`,
+        href: watchHref(e.video),
         tint: TINTS[i % TINTS.length] as Tint,
         ...thumbOf(e.video.poster),
       }));
@@ -376,7 +396,7 @@ function tilesFrom(cards: readonly TitleCardDto[], tag: string): UpNextTileData[
       title: card.title,
       tag,
       durationLabel: durationLabel(secondsOf(card.durationMs ?? 0)),
-      href: `/watch/${card.id}`,
+      href: watchHref(card),
       tint: TINTS[i % TINTS.length] as Tint,
       ...thumbOf(card.poster),
     }));
@@ -400,7 +420,7 @@ export function nextCandidates(
       title: card.title,
       posterUrl: toThumb(card.poster)?.src,
       meta: [category, durationLabel(secondsOf(card.durationMs ?? 0))].filter(Boolean).join(', '),
-      href: `/watch/${card.id}`,
+      href: watchHref(card),
     }));
 }
 

@@ -124,7 +124,7 @@ describe('CatalogCard hover card (M41-S12)', () => {
     const card = hoverOpen();
     expect(card).toHaveTextContent('Science');
     expect(card).toHaveTextContent('Light');
-    expect(within(card).getByRole('link', { name: /Play/ })).toHaveAttribute('href', '/watch/v1');
+    expect(within(card).getByRole('link', { name: /Play/ })).toHaveAttribute('href', '/watch/sky');
     expect(within(card).getByRole('link', { name: /More info/ })).toHaveAttribute('href', '/title/sky');
   });
 
