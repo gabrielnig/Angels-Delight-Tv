@@ -1,3 +1,4 @@
+import { watchHref } from '@/lib/watch-key';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { Badge } from '@ad/ui';
@@ -102,7 +103,7 @@ export default async function SeriesPage({
     episodes: seasons.flatMap((season) =>
       season.episodes.map((e) => ({
         videoId: e.video.id,
-        href: `/watch/${e.video.id}`,
+        href: watchHref(e.video),
         group: season.number,
         number: e.number,
         durationSeconds: e.video.durationSeconds,
@@ -113,7 +114,7 @@ export default async function SeriesPage({
     ? primaryAction({
         label: next.label,
         startSeconds: 0,
-        watchHref: `/watch/${nextVideo.video.id}`,
+        watchHref: watchHref(nextVideo.video),
         episode: { season: next.season, number: next.episode, labels: series.labels },
       })
     : null;

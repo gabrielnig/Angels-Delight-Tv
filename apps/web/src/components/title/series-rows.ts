@@ -1,3 +1,4 @@
+import { watchHref } from '@/lib/watch-key';
 import type { SeriesDetail } from '../../lib/data';
 import { percent } from '../../lib/format';
 import type { SeasonRows } from './EpisodeList';
@@ -13,7 +14,7 @@ export function seasonRows(seasons: SeriesDetail['seasons']): SeasonRows[] {
         title: e.video.title,
         blurb: e.blurb,
         durationSeconds: e.video.durationSeconds,
-        href: `/watch/${e.video.id}`,
+        href: watchHref(e.video),
         watched: e.watched,
         percent: p > 0 && p < 100 ? p : undefined,
         current: e.current,

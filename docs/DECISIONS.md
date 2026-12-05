@@ -2318,3 +2318,10 @@ Reversible: yes. The id is optional and old events stay valid; no migration.
 - Options: keep the overlay and make it smaller; bar under the picture everywhere including fullscreen (not possible, nothing is below the picture); bar when windowed and overlay in fullscreen (chosen).
 - Why: the owner saw the strip cover the bottom of the picture on a 390 px phone, and the label wrapped and the ring and buttons were cramped.
 - Reversible: Yes. `packages/player` markup and CSS only.
+
+## D-450 /watch accepts an address or an id, links prefer the address
+- Decision: `/watch/<segment>` resolves a UUID by id and anything else as a video address (lower case letters, digits, single hyphens, 3 to 120 characters; other shapes are not looked up). The lookup is the same catalog lookup the title page uses, so published only, same audience and rating rules, and an unpublished or hidden video stays "not available". An old address follows its redirect once. Card, Play, Up next, series and hero links and the canonical URL use the address when the video has one, else the id. Id links keep working. Uniqueness and format are already enforced by the admin save (`changeSlug`, plus the `videos_slug_live_uniq` index); a test now pins the message.
+- Options: redirect id URLs to the address (extra hop, breaks saved progress links less but adds a redirect for every old link); resolve both in place (chosen); keep id only and hide the Address field.
+- Why: the admin Address field was saved but its link said "not available", and a readable link is easier to share.
+- Reversible: Yes. One parse helper and the link builders; the id path is untouched.
+

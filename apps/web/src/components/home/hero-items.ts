@@ -1,3 +1,4 @@
+import { watchHref } from '@/lib/watch-key';
 import type { HeroItem } from '@ad/ui';
 import type { HomeData, Progress } from '../../lib/data';
 import { itemHref, metaLine, timeLeftLabel } from '../../lib/format';
@@ -15,7 +16,7 @@ export function heroItems(home: HomeData, progress: Map<string, Progress>): Hero
       image: wide ? { src: wide.src, srcSet: wide.srcSet, alt: wide.alt ?? '' } : undefined,
       meta: metaLine(item),
       playHref: video
-        ? `/watch/${video.id}${resume ? `?t=${Math.floor(resume.positionSeconds)}` : ''}`
+        ? watchHref(video, resume?.positionSeconds)
         : itemHref(item),
       infoHref: itemHref(item),
       playLabel: buttonLabel,

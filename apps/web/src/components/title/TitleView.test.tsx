@@ -89,7 +89,7 @@ describe('TitleView layout (S18)', () => {
     const poster = container.querySelector('.tv-poster')!;
     expect(
       within(poster as HTMLElement).getByRole('link', { name: 'Resume How Rain Is Made' }),
-    ).toHaveAttribute('href', '/watch/v1');
+    ).toHaveAttribute('href', '/watch/rivers');
     const strip = poster.querySelector('.tv-poster__strip > span') as HTMLElement;
     expect(strip.style.width).toBe('38%');
   });
@@ -161,7 +161,7 @@ describe('TitleView layout (S18)', () => {
     const bar = container.querySelector('.tv-sticky') as HTMLElement;
     expect(within(bar).getByRole('link', { name: 'Resume, 3 min 38 sec left' })).toHaveAttribute(
       'href',
-      '/watch/v1',
+      '/watch/rivers',
     );
   });
 });
@@ -198,7 +198,7 @@ describe('TitleView', () => {
 
   it('offers Play when nothing was watched', () => {
     view(detail({}));
-    expect(screen.getAllByRole('link', { name: 'Play' })[0]).toHaveAttribute('href', '/watch/v1');
+    expect(screen.getAllByRole('link', { name: 'Play' })[0]).toHaveAttribute('href', '/watch/rivers');
     expect(screen.queryByRole('progressbar')).toBeNull();
   });
 
@@ -209,7 +209,7 @@ describe('TitleView', () => {
     ).toBeGreaterThan(0);
     expect(screen.getByRole('link', { name: 'Start over' })).toHaveAttribute(
       'href',
-      '/watch/v1?t=0',
+      '/watch/rivers?t=0',
     );
   });
 
@@ -217,7 +217,7 @@ describe('TitleView', () => {
     view(detail({ play: { label: 'watch_again', startSeconds: 0 } }));
     expect(screen.getAllByRole('link', { name: 'Watch again' })[0]).toHaveAttribute(
       'href',
-      '/watch/v1?t=0',
+      '/watch/rivers?t=0',
     );
   });
 
@@ -397,16 +397,16 @@ describe('Shared start time (L15a)', () => {
   it('sends Play to the watch route with the shared time and never plays on the title page', () => {
     view(detail({}), 83);
     const links = screen.getAllByRole('link', { name: /^Play/ });
-    for (const link of links) expect(link).toHaveAttribute('href', '/watch/v1?t=83');
+    for (const link of links) expect(link).toHaveAttribute('href', '/watch/rivers?t=83');
     expect(screen.getAllByRole('link', { name: 'Play from 1:23' }).length).toBeGreaterThan(0);
     expect(document.querySelector('video')).toBeNull();
   });
   it('ignores a missing or zero time', () => {
     view(detail({}), null);
-    expect(screen.getAllByRole('link', { name: 'Play' })[0]).toHaveAttribute('href', '/watch/v1');
+    expect(screen.getAllByRole('link', { name: 'Play' })[0]).toHaveAttribute('href', '/watch/rivers');
   });
   it('keeps Watch again from the start', () => {
     view(detail({ play: { label: 'watch_again', startSeconds: 0 } }), 83);
-    expect(screen.getAllByRole('link', { name: /Watch again/ })[0]).toHaveAttribute('href', '/watch/v1?t=0');
+    expect(screen.getAllByRole('link', { name: /Watch again/ })[0]).toHaveAttribute('href', '/watch/rivers?t=0');
   });
 });

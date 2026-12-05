@@ -12,7 +12,13 @@ vi.mock('@/lib/data/playback.server', () => ({
   getViewerContext: async () => ({ profileId: 'none', kids: false, guest: true }),
   getPlaybackData: () => ({
     getWatchData: async (id: string) =>
-      id === 'ok' ? { status: 'ok', data: { video: { title: 'Rain' } } } : { status: 'not-found' },
+      id === 'ok'
+        ? { status: 'ok', data: { video: { title: 'Rain' } } }
+        : id === 'rain-on-the-roof' || id === '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b'
+          ? { status: 'ok', data: { video: { id: '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b', title: 'Roof', slug: 'rain-on-the-roof' } } }
+          : id === 'no-address'
+            ? { status: 'ok', data: { video: { id: '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c', title: 'Bare' } } }
+            : { status: 'not-found' },
   }),
   getProgressTransport: () => 'local',
   getTransport: () => 'http',
@@ -43,5 +49,18 @@ describe('watch page metadata (M40-S17 AC3)', () => {
 
   it('keeps the video title', async () => {
     expect((await generateMetadata(props('ok'))).title).toBe('Rain');
+  });
+
+  it('points the canonical URL at the address, whether the page was opened by id or by address', async () => {
+    for (const seg of ['rain-on-the-roof', '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b']) {
+      expect((await generateMetadata(props(seg))).alternates?.canonical).toBe('/watch/rain-on-the-roof');
+    }
+  });
+
+  it('falls back to the id when the video has no address, and sets none when not found', async () => {
+    expect((await generateMetadata(props('no-address'))).alternates?.canonical).toBe(
+      '/watch/0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c',
+    );
+    expect((await generateMetadata(props('missing'))).alternates).toBeUndefined();
   });
 });

@@ -4824,4 +4824,13 @@ As a viewer, I want My List to say what it means when something is hidden and wh
 - Error: not applicable.
 - Empty: an empty list shows a Browse button as today.
 
-Counts: 16 stories in M52 (Must: 8; Should: 6; Could: 2).
+### M52-S17 A video link is short and readable (Should)
+As a viewer, I want a video link to be short and readable, so that I can share it.
+- AC1: Given a published video has an address, When anyone opens `/watch/<address>`, Then it plays, the same as `/watch/<id>`.
+- AC2: Given a video is unpublished, hidden or not allowed for the profile's rating, Then its address shows the same "not available" page as its id.
+- AC3: Given a video has an address, Then card links, Up next, the Play button and the canonical URL use the address, and a video without one uses the id. Old id links keep working.
+- Edge: an address with capitals, spaces or symbols is not looked up and shows "not available". Two videos cannot share an address; the admin save says so.
+- Error: not applicable.
+- Empty: not applicable.
+
+Counts: 17 stories in M52 (Must: 8; Should: 7; Could: 2).

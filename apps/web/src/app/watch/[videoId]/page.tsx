@@ -19,6 +19,7 @@ import { WatchClient } from '@/features/player/WatchClient';
 import { WatchDetails } from '@/features/player/WatchDetails';
 import '@/features/player/watch.css';
 import { getSite } from '@/lib/data';
+import { watchHref } from '@/lib/watch-key';
 import { turnstileSiteKey } from '@/server/auth/turnstile-site';
 import { sponsorFor, sponsorBeforeSeconds } from '@/server/sponsors/surface-runtime';
 import { airplayEnabled, playerCountdownSeconds } from '@/server/player/player-settings';
@@ -35,6 +36,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // The title page is the canonical page. A watch page is never indexed (M40-S17).
   return {
     title: lookup.status === 'ok' ? lookup.data.video.title : 'Watch',
+    // Prefer the address, fall back to the id. Old id links keep working.
+    ...(lookup.status === 'ok' ? { alternates: { canonical: watchHref(lookup.data.video) } } : {}),
     robots: { index: false, follow: false },
   };
 }

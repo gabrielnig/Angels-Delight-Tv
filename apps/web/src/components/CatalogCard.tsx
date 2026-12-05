@@ -1,3 +1,4 @@
+import { watchHref } from '@/lib/watch-key';
 'use client';
 
 import { useT } from '../lib/i18n/provider';
@@ -154,7 +155,7 @@ export function CatalogCard({
         meta={showMeta ? metaLine(item, { category: showCategory }) || undefined : undefined}
         description={item.description}
         subject={item.categoryName}
-        playHref={`/watch/${item.id}`}
+        playHref={watchHref(item)}
         priority={priority}
         hasCaptions={item.hasCaptions}
         inList={inList}
@@ -199,7 +200,7 @@ function ContinueRowCard({
     <>
       <ContinueCard
         title={video.title}
-        href={`/watch/${video.id}?t=${Math.floor(progress.positionSeconds)}`}
+        href={watchHref(video, progress.positionSeconds)}
         durationSeconds={video.durationSeconds}
         thumbnail={video.thumbnail}
         progressPercent={progress.durationSeconds > 0 ? percent(progress) : undefined}

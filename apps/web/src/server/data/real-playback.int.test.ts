@@ -41,6 +41,18 @@ describe.skipIf(!integrationEnabled())('real playback data', () => {
     await h?.drop();
   });
 
+  it('opens a video by its address as well as by its id, and keeps unknown addresses unavailable (M52-S17)', async () => {
+    const u = await h.makeUser();
+    const v = await seedVideo(h.db.setup, { title: 'By address', kidsSafe: true });
+    const byId = await playback.getWatchData(v.id, adult(u));
+    const bySlug = await playback.getWatchData(v.slug, adult(u));
+    if (byId.status !== 'ok' || bySlug.status !== 'ok') throw new Error('not ok');
+    expect(bySlug.data.video.id).toBe(v.id);
+    expect(bySlug.data.video.slug).toBe(v.slug);
+    expect((await playback.getWatchData('no-such-address', adult(u))).status).toBe('not-found');
+    expect((await playback.getWatchData("x';--", adult(u))).status).toBe('not-found');
+  });
+
   it('attaches approved caption tracks from the media origin, and none when there are none', async () => {
     const u = await h.makeUser();
     const withTrack = await seedVideo(h.db.setup, { title: 'Has captions', kidsSafe: true });
