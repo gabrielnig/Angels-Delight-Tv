@@ -107,16 +107,9 @@ async function drawCard(options: CardOptions): Promise<Buffer> {
             justifyContent: 'center',
           }}
         >
-          <div
-            style={{
-              width: 0,
-              height: 0,
-              marginLeft: 10,
-              borderTop: '22px solid transparent',
-              borderBottom: '22px solid transparent',
-              borderLeft: '36px solid #ffffff',
-            }}
-          />
+          <svg width="36" height="44" viewBox="0 0 36 44" style={{ marginLeft: 10 }}>
+            <path d="M0 0 L36 22 L0 44 Z" fill="#ffffff" />
+          </svg>
         </div>
       ) : null}
       {text ? (
@@ -163,6 +156,37 @@ export async function renderOgJpeg(input: OgRenderInput): Promise<Buffer> {
           ink: overPoster ? '#ffffff' : inkFor(input.accent),
         }
       : null,
+  });
+}
+
+const LOGO_BOX = { width: 760, height: 380 };
+
+/** The platform card when no picture is configured: the logo on white, or the site name in dark ink without a logo. */
+export async function renderLogoCard(input: { siteName: string; logo: Buffer | null }): Promise<Buffer> {
+  if (input.logo) {
+    try {
+      const mark = await sharp(input.logo)
+        .trim()
+        .resize({ ...LOGO_BOX, fit: 'inside' })
+        .png()
+        .toBuffer();
+      const card = await sharp({
+        create: { width: OG_WIDTH, height: OG_HEIGHT, channels: 3, background: '#ffffff' },
+      })
+        .composite([{ input: mark, gravity: 'centre' }])
+        .png()
+        .toBuffer();
+      return await toJpegUnderLimit(card);
+    } catch {
+      // An unreadable logo falls through to the name.
+    }
+  }
+  return drawCard({
+    background: null,
+    accent: '#ffffff',
+    scrim: false,
+    badge: false,
+    text: { title: truncateTitle(input.siteName), line: '', ink: DARK_INK },
   });
 }
 

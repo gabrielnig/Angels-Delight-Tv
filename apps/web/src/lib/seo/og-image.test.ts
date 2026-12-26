@@ -98,7 +98,7 @@ describe('which image a title shares', () => {
     });
     expect(chooseOgImage({ posterUrl: null, siteDefaultUrl: null })).toEqual({
       kind: 'default',
-      url: '/brand-icons/placeholder-og.png',
+      url: '/og/site',
     });
   });
 });

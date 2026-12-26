@@ -4,8 +4,12 @@ import { getCatalog } from '../../lib/data';
 import { getRootTheme } from '../../lib/theme/root';
 import { titleIndexable } from './page-seo';
 import { getSeoSettings } from './seo-settings';
-import { createOgHandler } from './og-handler';
-import { renderDefaultCard, renderOgJpeg } from './og-render';
+import { createOgHandler, createSiteCardHandler, type OgEpisode } from './og-handler';
+import { renderDefaultCard, renderLogoCard, renderOgJpeg } from './og-render';
+import { CARD_LOGO_WIDTH } from './site-meta';
+import { PLATFORM_CARD } from '../../lib/seo/og-image';
+import { getPlaybackData } from '../../lib/data/playback.server';
+import { publishedLogoUrl } from '../../lib/theme/logo';
 
 /** Posters live on the media origin we control, so a plain fetch with a short timeout is enough. */
 async function fetchPoster(url: string): Promise<Buffer | null> {
@@ -20,23 +24,38 @@ async function fetchPoster(url: string): Promise<Buffer | null> {
 
 let defaultKept: { key: string; bytes: Buffer } | null = null;
 
-/** The generic platform card, made once per site name, theme colour and default image link. */
+/** An episode as a signed out visitor sees it. Its address has no title page, so the catalog preview only redirects. */
+async function episode(slug: string): Promise<OgEpisode | null> {
+  const found = await getPlaybackData().getWatchData(slug, { profileId: 'none', kids: false, guest: true });
+  if (found.status !== 'ok' || !found.data.video.series) return null;
+  const { title, posterUrl } = found.data.video;
+  return { title, ...(posterUrl ? { thumbnail: { src: posterUrl } } : {}) };
+}
+
+/** The generic platform card, made once per site name, theme colour, logo and default image link. */
 async function defaultCard(): Promise<Buffer> {
   const [theme, seo] = await Promise.all([getRootTheme(), getSeoSettings()]);
   const accent = theme.injection.themeColor;
-  const key = [theme.platformName, accent, seo.socialImageUrl].join('|');
+  const configured = seo.socialImageUrl === PLATFORM_CARD ? null : seo.socialImageUrl;
+  const logoUrl = configured ? undefined : await publishedLogoUrl(CARD_LOGO_WIDTH).catch(() => undefined);
+  const key = [theme.platformName, accent, configured ?? '', logoUrl ?? ''].join('|');
   if (defaultKept?.key === key) return defaultKept.bytes;
-  const bytes = await renderDefaultCard({
-    siteName: theme.platformName,
-    accent,
-    image: await fetchPoster(seo.socialImageUrl),
-  });
-  defaultKept = { key, bytes };
+  const siteName = theme.platformName;
+  const source = configured ?? logoUrl;
+  const picture = source ? await fetchPoster(source) : null;
+  const bytes = configured
+    ? await renderDefaultCard({ siteName, accent, image: picture })
+    : await renderLogoCard({ siteName, logo: picture });
+  // A card made while its picture could not be read is not kept, so the next request tries again.
+  if (picture || !source) defaultKept = { key, bytes };
   return bytes;
 }
 
+export const siteCardHandler = createSiteCardHandler(defaultCard);
+
 export const ogHandler = createOgHandler({
   preview: (slug, kind) => getCatalog().publicPreview(slug, kind),
+  episode,
   siteName: async () => (await getRootTheme()).platformName,
   freeLine: () => msg('og.freeToWatch'),
   options: async () => {

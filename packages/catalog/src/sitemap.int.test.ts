@@ -144,6 +144,12 @@ describe.skipIf(!integrationEnabled())('isKidsOnlyTitle (R26)', () => {
     expect(await isKidsOnlyTitle(t.app, 'video', legacy.slug)).toBe(true);
   });
 
+  it('is false for a video rated G with no suitability, which is how the editor saves General', async () => {
+    const general = await seedVideo(t.setup, { suitability: null, maturityRank: 0 });
+    expect(await isKidsOnlyTitle(t.app, 'video', general.slug)).toBe(false);
+    expect((await listSitemapRows(t.app, NOW)).videos.map((v) => v.slug)).toContain(general.slug);
+  });
+
   it('is true for a series whose live episodes are all kids only, false when one is not', async () => {
     const kidsSeries = await seedSeries(t.setup, {
       episode: { suitability: 'kids', kidsSafe: true },
