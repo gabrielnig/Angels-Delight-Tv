@@ -25,7 +25,7 @@ describe('redaction scanner: things that must fail a capture', () => {
     ['an AWS access key id', ['AKIA', 'IOSFODNN7EXAMPLE'].join('')],
     [
       'a JWT',
-      'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U',
+      ['eyJhbGciOiJIUzI1NiJ9', 'eyJzdWIiOiIxMjM0NTY3ODkwIn0', 'dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U'].join('.'),
     ],
     ['a bearer token', 'Authorization: Bearer abcdefghijklmnop1234567890'],
     ['a long mixed token', 'Q2xhdWRlSXNOb3RBUmVhbFRva2VuMTIzNDU2Nzg5MEFiQ2RFZg'],
