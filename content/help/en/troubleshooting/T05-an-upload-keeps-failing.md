@@ -43,8 +43,6 @@ A file that is not accepted shows a short message under its name, such as that i
 > On mobile data, a big file can pause when the signal drops. It says **Waiting for network. It will continue by itself.** Keep the page open, or move to Wi-Fi.
 
 ## If something goes wrong
-- **The file is the wrong type.** Save or export it again as MP4, MOV or MKV, then add it again.
-- **The file is over the size limit.** Make the video smaller in your editing app, or cut it into parts.
+- **The message is about the file itself.** For a wrong type, save it again as MP4, MOV or MKV. For a size limit, make the video smaller or cut it into parts. Choose **Remove**, then add the new file.
 - **The message says Your session ended.** Sign in again, then press **Retry** on the file.
-- **The message gives a reason and says to remove the file.** Choose **Remove**, fix the file as the message says, then add it again.
 - **A file says Upload failed and Retry does not help.** Note the file name, the time and the message, and send them to the developer.
