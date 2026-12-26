@@ -1,5 +1,5 @@
 import { schema, type Database } from '@ad/db';
-import { decryptAesGcm, encryptAesGcm } from '@ad/shared';
+import { decryptAesGcm, encryptAesGcm, sharedClass } from '@ad/shared';
 import { eq } from 'drizzle-orm';
 import { randomBytes } from 'node:crypto';
 
@@ -9,6 +9,7 @@ export class KeyUnavailable extends Error {
     this.name = 'KeyUnavailable';
   }
 }
+sharedClass(KeyUnavailable, 'KeyUnavailable');
 
 export interface KeyServiceOptions {
   /** Connection to the separate ad_keys database as ad_keys_app (select and insert). */

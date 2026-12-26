@@ -1,3 +1,4 @@
+import { sharedClass } from '@ad/shared';
 import { validateTranslation, type CatalogShape, type MessageText } from '@ad/shared/messages';
 import { parseCsv } from './csv';
 import { hashText, type TranslationRow } from './status';
@@ -11,6 +12,7 @@ export class ImportRefused extends Error {
     this.name = 'ImportRefused';
   }
 }
+sharedClass(ImportRefused, 'ImportRefused');
 
 export interface PlannedRow {
   row: number;
