@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { schema } from '@ad/db';
 import { MarkerService } from '@ad/video';
 import { saveProgress, addToMyList } from '@ad/viewer';
@@ -23,6 +24,10 @@ describe.skipIf(!integrationEnabled())('real playback data', () => {
   let captioned = '';
   const adult = (u: User) => ({ accountId: u.accountId, profileId: u.profileId, kids: false });
   const kids = (u: User) => ({ accountId: u.accountId, profileId: u.kidsProfileId, kids: true });
+
+  /** Links use the address, and the series seed returns ids only. */
+  const slugOf = async (id: string) =>
+    (await h.db.setup.select({ slug: schema.videos.slug }).from(schema.videos).where(eq(schema.videos.id, id)))[0]!.slug;
 
   beforeAll(async () => {
     h = await createHarness();
@@ -120,10 +125,10 @@ describe.skipIf(!integrationEnabled())('real playback data', () => {
     expect(data.next).toMatchObject({
       id: other.id,
       title: 'Up next one',
-      href: `/watch/${other.id}`,
+      href: `/watch/${other.slug}`,
     });
     expect(data.upNext.map((t) => [t.title, t.href, t.durationLabel])).toEqual([
-      ['Up next one', `/watch/${other.id}`, '1 min 30 sec'],
+      ['Up next one', `/watch/${other.slug}`, '1 min 30 sec'],
     ]);
     expect(data.related.map((r) => r.title)).toEqual(['Up next one']);
     expect(data.preferences).toMatchObject({
@@ -204,7 +209,7 @@ describe.skipIf(!integrationEnabled())('real playback data', () => {
       href: '/series/everyday-science',
     });
     expect(data.video.backHref).toBe('/series/everyday-science');
-    expect(data.next).toMatchObject({ id: third.id, href: `/watch/${third.id}` });
+    expect(data.next).toMatchObject({ id: third.id, href: `/watch/${await slugOf(third.id)}` });
     expect(data.next?.meta).toBe('Everyday Science, S1 E3, 2 min');
     expect(data.saved).toEqual({ positionSeconds: 30, finished: false });
     expect(data.inMyList).toBe(true);
@@ -308,7 +313,7 @@ describe.skipIf(!integrationEnabled())('real playback data', () => {
       const res = await playback.getWatchData(first.id, guest());
       if (res.status !== 'ok') throw new Error(res.status);
       expect(res.data.video.series).toMatchObject({ episodeLabel: 'S1 E1', lastEpisode: false });
-      expect(res.data.next?.href).toBe(`/watch/${s.episodes[1]!.id}`);
+      expect(res.data.next?.href).toBe(`/watch/${await slugOf(s.episodes[1]!.id)}`);
       expect(res.data.saved).toBeNull();
     });
   });
@@ -418,7 +423,7 @@ describe.skipIf(!integrationEnabled())('real playback data', () => {
       if (res.status !== 'ok') throw new Error(res.status);
       expect(res.data.next).not.toBeNull();
       expect(res.data.next?.id).not.toBe(a.id);
-      expect(res.data.next?.href).toBe(`/watch/${res.data.next?.id}`);
+      expect(res.data.next?.href).toBe(`/watch/${await slugOf(res.data.next!.id)}`);
       expect(res.data.next?.meta).toMatch(/^Cat Best, \d/);
     });
 
