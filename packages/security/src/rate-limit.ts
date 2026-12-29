@@ -1,5 +1,5 @@
 import type { Database } from '@ad/db';
-import { RateLimited } from '@ad/shared';
+import { RateLimited, sharedClass } from '@ad/shared';
 import { sql } from 'drizzle-orm';
 
 export interface BucketPolicy {
@@ -23,6 +23,7 @@ export class LimiterUnavailable extends Error {
     this.name = 'LimiterUnavailable';
   }
 }
+sharedClass(LimiterUnavailable, 'LimiterUnavailable');
 
 export interface RateLimiterOptions {
   clock?: () => Date;

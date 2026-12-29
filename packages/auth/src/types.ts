@@ -1,3 +1,4 @@
+import { sharedClass } from '@ad/shared';
 import type { Database } from '@ad/db';
 import type { Mailer } from '@ad/mailer';
 import type { AuditWriter } from '@ad/audit';
@@ -124,6 +125,7 @@ export class InvalidCredentials extends Error {
     this.name = 'InvalidCredentials';
   }
 }
+sharedClass(InvalidCredentials, 'InvalidCredentials');
 
 export class AccountUnavailable extends Error {
   constructor() {
@@ -131,6 +133,7 @@ export class AccountUnavailable extends Error {
     this.name = 'AccountUnavailable';
   }
 }
+sharedClass(AccountUnavailable, 'AccountUnavailable');
 
 /** Sign up is by invitation and the code is missing or not usable. One message for every reason (M29-S03). */
 export class InviteRequired extends Error {
@@ -139,6 +142,7 @@ export class InviteRequired extends Error {
     this.name = 'InviteRequired';
   }
 }
+sharedClass(InviteRequired, 'InviteRequired');
 
 /** Field level problems for forms (maps to HTTP 422). */
 export class FieldErrors extends Error {
@@ -147,6 +151,7 @@ export class FieldErrors extends Error {
     this.name = 'FieldErrors';
   }
 }
+sharedClass(FieldErrors, 'FieldErrors');
 
 export type TokenProblem = 'invalid' | 'used' | 'expired';
 
@@ -156,6 +161,7 @@ export class TokenRejected extends Error {
     this.name = 'TokenRejected';
   }
 }
+sharedClass(TokenRejected, 'TokenRejected');
 
 export class ReauthRequired extends Error {
   constructor() {
@@ -163,3 +169,4 @@ export class ReauthRequired extends Error {
     this.name = 'ReauthRequired';
   }
 }
+sharedClass(ReauthRequired, 'ReauthRequired');

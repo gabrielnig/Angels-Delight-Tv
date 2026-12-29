@@ -6,6 +6,7 @@ import {
   NotFound,
   ValidationFailed,
   isUuid,
+  sharedClass,
   type Actor,
   isStaffRole,
   isAdminRole,
@@ -45,6 +46,7 @@ export class CaptionNeedsConfirmation extends Conflict {
     this.name = 'CaptionNeedsConfirmation';
   }
 }
+sharedClass(CaptionNeedsConfirmation, 'CaptionNeedsConfirmation');
 
 export interface AuditSink {
   record(event: {

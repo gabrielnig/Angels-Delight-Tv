@@ -1,3 +1,4 @@
+import { sharedClass } from '@ad/shared';
 import nodemailer, { type Transporter } from 'nodemailer';
 import {
   renderTemplate,
@@ -27,6 +28,7 @@ export class MailDeliveryError extends Error {
     this.name = 'MailDeliveryError';
   }
 }
+sharedClass(MailDeliveryError, 'MailDeliveryError');
 
 export class SmtpTransport implements MailTransport {
   constructor(private readonly transporter: Pick<Transporter, 'sendMail'>) {}
