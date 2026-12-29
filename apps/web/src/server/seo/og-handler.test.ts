@@ -62,6 +62,27 @@ describe('share image route (M45-S03, L15b)', () => {
     expect(res.headers.get('content-type')).not.toBe('image/jpeg');
   });
 
+  it('draws the picture of an episode, which has no title page of its own', async () => {
+    const d = deps({
+      preview: preview({ type: 'redirect', to: '/series/weather' }),
+      episode: async () => ({ title: 'Lesson four', thumbnail: { src: 'https://m.test/four.webp' } }),
+    });
+    const res = await call(createOgHandler(d));
+    expect(res.status).toBe(200);
+    expect(d.fetchPoster).toHaveBeenCalledWith('https://m.test/four.webp');
+    expect(d.render).toHaveBeenCalledWith(expect.objectContaining({ title: 'Lesson four', kind: 'video' }));
+  });
+
+  it('answers the platform card for a kids only episode', async () => {
+    const d = deps({
+      preview: preview({ type: 'redirect', to: '/series/weather' }),
+      episode: async () => ({ title: 'Lesson four', thumbnail: { src: 'https://m.test/four.webp' } }),
+      indexable: async () => false,
+    });
+    expect(Buffer.from(await (await call(createOgHandler(d))).arrayBuffer())).toEqual(DEFAULT);
+    expect(d.render).not.toHaveBeenCalled();
+  });
+
   it('returns 404 for a redirect or a title of the other kind', async () => {
     const redirect = createOgHandler(deps({ preview: preview({ type: 'redirect', to: '/title/x' }) }));
     expect((await call(redirect)).status).toBe(404);
@@ -115,12 +136,12 @@ describe('share image route (M45-S03, L15b)', () => {
     expect(d.render).not.toHaveBeenCalled();
   });
 
-  it('draws without the poster when it cannot be fetched, rather than failing', async () => {
+  it('answers the platform card when the poster cannot be fetched', async () => {
     const d = deps({ fetchPoster: async () => null });
     const res = await call(createOgHandler(d));
     expect(res.status).toBe(200);
-    expect(d.render).toHaveBeenCalledWith(expect.objectContaining({ poster: null, title: 'Rivers' }));
-    // A card drawn without its poster is not stored as the final one.
+    expect(Buffer.from(await res.arrayBuffer())).toEqual(DEFAULT);
+    expect(d.render).not.toHaveBeenCalled();
     expect(res.headers.get('cache-control')).toContain('max-age=300');
   });
 

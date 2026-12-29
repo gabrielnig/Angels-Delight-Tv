@@ -4,7 +4,8 @@ export const OG_WIDTH = 1200;
 export const OG_HEIGHT = 630;
 /** WhatsApp silently drops previews above about 300 KB. */
 export const OG_MAX_BYTES = 300_000;
-export const PLACEHOLDER_OG = '/brand-icons/placeholder-og.png';
+/** The drawn platform card (logo on white), used until a picture is set in Site settings. */
+export const PLATFORM_CARD = '/og/site';
 
 /**
  * Scrim under the title text. Four stops from the L6 design review: by the title zone the alpha is at least
@@ -72,5 +73,5 @@ export function chooseOgImage(input: {
   siteDefaultUrl: string | null;
 }): { kind: 'generated' } | { kind: 'default'; url: string } {
   if (input.posterUrl) return { kind: 'generated' };
-  return { kind: 'default', url: input.siteDefaultUrl ?? PLACEHOLDER_OG };
+  return { kind: 'default', url: input.siteDefaultUrl ?? PLATFORM_CARD };
 }

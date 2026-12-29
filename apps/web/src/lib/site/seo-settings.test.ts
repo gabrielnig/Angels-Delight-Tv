@@ -24,8 +24,8 @@ describe('resolveSeoSettings (M45-S05)', () => {
     expect(resolveSeoSettings(base()).description).toBe('Free learning videos for everyone.');
   });
 
-  it('gives the configured social image, or the bundled placeholder', () => {
-    expect(resolveSeoSettings(base()).socialImageUrl).toBe('/brand-icons/placeholder-og.png');
+  it('gives the configured social image, or the drawn platform card', () => {
+    expect(resolveSeoSettings(base()).socialImageUrl).toBe('/og/site');
     expect(
       resolveSeoSettings({ ...base(), 'seo.default_social_image_url': 'https://cdn.test/o.jpg' })
         .socialImageUrl,

@@ -2,7 +2,11 @@ import '@ad/player/player.css';
 import { migrateDevicePrefsAction, savePlayerPrefsAction } from '@/app/actions';
 import type { Metadata } from 'next';
 import { ShareConfigProvider } from '@/components/share/share-context';
-import { getShareSettings } from '@/server/seo/page-seo';
+import { getShareSettings, titleIndexable } from '@/server/seo/page-seo';
+import { pageMetadata, shareImageExtra } from '@/server/seo/site-meta';
+import { shareImageFor } from '@/lib/seo/share-image';
+import { shareTextOf } from '@/lib/seo/share-overrides';
+import type { WatchVideo } from '@/lib/data/playback';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import {
@@ -18,7 +22,7 @@ import { WatchBack } from '@/features/player/WatchBack';
 import { WatchClient } from '@/features/player/WatchClient';
 import { WatchDetails } from '@/features/player/WatchDetails';
 import '@/features/player/watch.css';
-import { getSite } from '@/lib/data';
+import { getCatalog, getSite } from '@/lib/data';
 import { watchHref } from '@/lib/watch-key';
 import { turnstileSiteKey } from '@/server/auth/turnstile-site';
 import { sponsorFor, sponsorBeforeSeconds } from '@/server/sponsors/surface-runtime';
@@ -29,12 +33,43 @@ interface PageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
+/**
+ * The card a chat app shows for a watch link, which people copy from the address bar. Only what a signed out visitor
+ * may see: a kids only or restricted video gets the platform card (R26).
+ */
+async function shareMetadata(video: WatchVideo): Promise<Metadata> {
+  const path = watchHref(video);
+  const { slug } = video;
+  const preview = slug ? await getCatalog().publicPreview(slug, 'video') : null;
+  if (!slug || !preview || !(await titleIndexable('video', slug))) {
+    return pageMetadata({ kind: 'private', path });
+  }
+  const isVideo = preview.type === 'video';
+  const words = isVideo ? shareTextOf(preview.item, preview.share) : video;
+  const thumbnail = isVideo
+    ? preview.item.thumbnail
+    : video.posterUrl
+      ? { src: video.posterUrl }
+      : undefined;
+  const publishedAt = isVideo ? preview.item.publishedAt : undefined;
+  return pageMetadata({
+    kind: isVideo ? 'video' : 'episode',
+    path,
+    title: words.title,
+    description: words.description,
+    image: shareImageFor('title', slug, words.title, publishedAt, thumbnail, await shareImageExtra()),
+    durationSeconds: video.durationSeconds,
+    releasedAt: publishedAt || undefined,
+  });
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { videoId } = await params;
   const viewer = await getViewerContext(await cookies());
   const lookup = await getPlaybackData().getWatchData(videoId, viewer);
   // The title page is the canonical page. A watch page is never indexed (M40-S17).
   return {
+    ...(lookup.status === 'ok' ? await shareMetadata(lookup.data.video) : {}),
     title: lookup.status === 'ok' ? lookup.data.video.title : 'Watch',
     // Prefer the address, fall back to the id. Old id links keep working.
     ...(lookup.status === 'ok' ? { alternates: { canonical: watchHref(lookup.data.video) } } : {}),

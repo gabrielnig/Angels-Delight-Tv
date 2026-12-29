@@ -2,7 +2,7 @@ import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from '@ad/theme';
 import { OG_HEIGHT, OG_MAX_BYTES, OG_WIDTH, TITLE_ZONE } from '../../lib/seo/og-image';
-import { inkFor, renderDefaultCard, renderOgJpeg } from './og-render';
+import { inkFor, renderDefaultCard, renderLogoCard, renderOgJpeg } from './og-render';
 
 async function poster(color: string): Promise<Buffer> {
   return sharp({ create: { width: 1600, height: 900, channels: 3, background: color } })
@@ -85,6 +85,14 @@ describe('share image render (M45-S03)', () => {
     expect(sr!).toBeGreaterThan(235);
   });
 
+  it('draws the play mark as a triangle pointing right, not a block', async () => {
+    const jpeg = await renderOgJpeg({ ...input, overlay: false, kind: 'video', poster: await poster('#ffffff') });
+    const cy = Math.round(OG_HEIGHT * 0.38);
+    expect((await pixel(jpeg, 596, cy))[0]!).toBeGreaterThan(235);
+    expect((await pixel(jpeg, 618, cy - 17))[0]!).toBeLessThan(120);
+    expect((await pixel(jpeg, 618, cy + 17))[0]!).toBeLessThan(120);
+  });
+
   it('keeps the badge inside the safe area, clear of the title zone', async () => {
     const jpeg = await renderOgJpeg({ ...input, overlay: false, kind: 'video', poster: await poster('#ffffff') });
     expect((await pixel(jpeg, 600, 40))[0]!).toBeGreaterThan(235);
@@ -111,6 +119,30 @@ describe('share image render (M45-S03)', () => {
       const meta = await sharp(jpeg).metadata();
       expect([meta.format, meta.width, meta.height]).toEqual(['jpeg', OG_WIDTH, OG_HEIGHT]);
       expect(jpeg.length).toBeLessThanOrEqual(OG_MAX_BYTES);
+    }
+  });
+
+  it('puts the logo in the middle of a white card, uncropped', async () => {
+    const logo = await sharp({ create: { width: 640, height: 200, channels: 4, background: '#1f6fb5' } })
+      .extend({ top: 20, bottom: 20, background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .webp()
+      .toBuffer();
+    const jpeg = await renderLogoCard({ siteName: 'Angels Delight TV', logo });
+    const meta = await sharp(jpeg).metadata();
+    expect([meta.format, meta.width, meta.height]).toEqual(['jpeg', OG_WIDTH, OG_HEIGHT]);
+    expect(jpeg.length).toBeLessThanOrEqual(OG_MAX_BYTES);
+    for (const [x, y] of [[4, 4], [1195, 625], [600, 60], [60, 315]] as const)
+      expect(Math.min(...(await pixel(jpeg, x, y)))).toBeGreaterThan(250);
+    const [r, , b] = await pixel(jpeg, 600, 315);
+    expect(r!).toBeLessThan(60);
+    expect(b!).toBeGreaterThan(150);
+  });
+
+  it('writes the platform name in dark ink on white when there is no readable logo', async () => {
+    for (const logo of [null, Buffer.from('not a picture')]) {
+      const jpeg = await renderLogoCard({ siteName: 'Angels Delight TV', logo });
+      expect(Math.min(...(await pixel(jpeg, 4, 4)))).toBeGreaterThan(250);
+      expect((await sharp(jpeg).stats()).channels[0]!.min).toBeLessThan(60);
     }
   });
 

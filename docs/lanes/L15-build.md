@@ -137,3 +137,8 @@ Test a kids only title and an unpublished title: the debugger must show the gene
 
 `pnpm --filter @ad/web build` compiled and listed every route. `next start` on the fixture env, then `pnpm share:check --base http://localhost:3140 /title/counting-money /title/how-plants-make-their-own-food /series/everyday-science /title/brush-your-teeth --private /search` passed all 5 urls, and Home, Browse, About and Help passed as well. The picture of a title answers 200 `image/jpeg`, 1200 by 630. Donate and Transparency answered 404 because donations are off in the demo; the script now reports that as switched off. In fixture mode the poster is not served, so the picture is the stand in card with the 5 minute cache; with real media it is the poster card with one year caching.
 
+## Watch links and the default card (D-451)
+
+- `app/watch/[videoId]/page.tsx` `shareMetadata`, `app/og/site/route.ts`, `renderLogoCard` in `og-render.tsx`, `publishedLogoUrl` in `lib/theme/logo.ts`, `htmlLimitedBots` in `next.config.ts`.
+- Checked on a production build against Postgres with the demo seed: watch by address and by id, an episode, title, series, a Kids video, a video without a picture and Home.
+- Tests: `pnpm vitest run apps/web/src/server/seo apps/web/src/app/watch apps/web/src/app/share-bots.test.ts` and with the database `packages/catalog/src/sitemap.int.test.ts`.

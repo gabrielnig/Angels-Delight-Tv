@@ -18,9 +18,10 @@ export const SITEMAP_ROW_LIMIT = 50_000;
 
 /**
  * Standalone videos are kids only when the editor chose Kids, or when an older row has no suitability and the
- * kids flag is set (the same derivation the admin screen uses). R26: search engines do not index them.
+ * kids flag is set and it was never rated. A video rated G has the kids flag too (a trigger sets it) but is for
+ * everyone, so the flag alone does not make it kids only. R26: search engines do not index kids only titles.
  */
-const KIDS_ONLY_VIDEO = sql`(v.suitability IS NOT DISTINCT FROM 'kids' OR (v.suitability IS NULL AND v.kids_safe))`;
+const KIDS_ONLY_VIDEO = sql`(v.suitability IS NOT DISTINCT FROM 'kids' OR (v.suitability IS NULL AND v.kids_safe AND v.maturity_rank IS NULL))`;
 
 const PUBLISHED = (alias: string, now: Date) =>
   sql.raw(
