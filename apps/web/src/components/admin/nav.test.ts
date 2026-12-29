@@ -17,7 +17,6 @@ describe('navForRole', () => {
         'Videos',
         'Upload',
         'Encoding',
-        'Captions',
         'Series',
         'Categories',
         'Trash',
@@ -27,6 +26,7 @@ describe('navForRole', () => {
       ]),
     );
     for (const hidden of [
+      'Captions',
       'Users',
       'Audit log',
       'Roles and invites',

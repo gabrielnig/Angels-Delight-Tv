@@ -56,7 +56,7 @@ test('admin signs in, uploads two files, one fails and resumes with Retry', asyn
     ]);
 
   await expect(
-    page.getByRole('alert').filter({ hasText: 'movie.avi is not supported. Use MP4, MOV or MKV.' }),
+    page.getByRole('alert').filter({ hasText: 'movie.avi is not supported. Use MP4, MOV, MKV or WebM.' }),
   ).toBeVisible();
   await expect(page.getByText('Uploaded just now')).toBeVisible({ timeout: 20_000 });
   await expect(

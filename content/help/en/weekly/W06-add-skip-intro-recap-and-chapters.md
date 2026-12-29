@@ -5,7 +5,7 @@ path: weekly
 summary: Mark the intro, recap and credits of a video so viewers can skip them, and add chapters.
 role: editor
 needs: [S04]
-related: [W09, W10]
+related: [W10]
 readMinutes: 3
 watchSeconds: 72
 video:

@@ -7,6 +7,9 @@ import { SessionError } from '../token';
 import { FakeEngine, FakeMedia, FakeNetwork } from '../testing/fakes';
 import { PlayerView, type PlayerViewProps } from './PlayerView';
 
+/** Captions are switched off (D-452). These tests keep the parked feature working, so they switch it on. */
+vi.mock('@ad/shared/features', () => ({ CAPTIONS_FEATURE: true }));
+
 const en: CaptionTrack = {
   id: 'en',
   language: 'en',

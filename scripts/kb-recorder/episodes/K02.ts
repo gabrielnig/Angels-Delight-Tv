@@ -54,7 +54,7 @@ const episode: Episode = {
     },
     {
       caption: 'Click **Publish**.',
-      note: 'A video cannot go live without a rating. Publish asks for one if it is missing.',
+      note: 'A video with no rating is set to PG when you publish it. The box shows this, and you can change it.',
       run: async (s) => {
         await s.click(s.page.getByRole('button', { name: 'Publish', exact: true }).first());
         await s.page.getByRole('dialog').waitFor();
@@ -62,26 +62,26 @@ const episode: Episode = {
       },
       shot: {
         name: 'publish-dialog',
-        alt: 'The Publish this video box with the Maturity rating (required) list marked 1',
+        alt: 'The Publish this video box with the Maturity rating list marked 1',
         marks: [
           {
-            target: (s) => s.page.getByRole('dialog').getByLabel('Maturity rating (required)'),
+            target: (s) => s.page.getByRole('dialog').getByLabel('Maturity rating'),
             label: 'Rating asked for here',
           },
         ],
       },
     },
     {
-      caption: 'Check that **Maturity rating (required)** is in the box.',
+      caption: 'Check that **Maturity rating** is in the box.',
       run: async (s) => {
-        await pointAt(s, s.page.getByRole('dialog').getByLabel('Maturity rating (required)'));
+        await pointAt(s, s.page.getByRole('dialog').getByLabel('Maturity rating'));
       },
     },
     {
-      caption: 'Select **PG** from **Maturity rating (required)**.',
+      caption: 'Select **PG** from **Maturity rating**.',
       note: 'PG means parental guidance. Kids profiles cannot see it.',
       run: async (s) => {
-        const list = s.page.getByRole('dialog').getByLabel('Maturity rating (required)');
+        const list = s.page.getByRole('dialog').getByLabel('Maturity rating');
         await s.click(list);
         await list.selectOption({ label: 'PG' });
         await s.pause(700);

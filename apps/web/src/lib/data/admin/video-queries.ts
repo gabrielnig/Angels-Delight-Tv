@@ -1,9 +1,10 @@
 import type { AccountRole } from '@ad/shared';
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { can } from '@/lib/admin/can';
 import type { BulkUndo } from './bulk';
-import { applyCaptionsAvailability } from './video-commands';
+import { applyCaptionsAvailability, schedulePublish } from './video-commands';
 import type { AdminVideoStatus, CaptionState, Page, Suitability, VideoRecord } from './types';
-import { adminStatusOf, canPublish } from './video-rules';
+import { adminStatusOf } from './video-rules';
 import type { PublishRules } from './video-rules';
 
 export type VideoSort = 'updated' | 'title' | 'views' | 'published';
@@ -83,11 +84,12 @@ export function parseVideoQuery(raw: Raw): VideoQuery {
   const q = one(raw.q)?.trim();
   if (q) query.q = q;
   const status = one(raw.status) as AdminVideoStatus | undefined;
-  if (status && STATUSES.includes(status)) query.status = status;
+  if (status && STATUSES.includes(status) && (CAPTIONS_FEATURE || status !== 'needs_captions'))
+    query.status = status;
   const category = one(raw.category);
   if (category) query.categoryId = category;
   const captions = one(raw.captions) as CaptionState | undefined;
-  if (captions && CAPTIONS.includes(captions)) query.captions = captions;
+  if (CAPTIONS_FEATURE && captions && CAPTIONS.includes(captions)) query.captions = captions;
   const suitability = one(raw.suitability) as Suitability | undefined;
   if (suitability && SUITABILITY.includes(suitability)) query.suitability = suitability;
   const sort = one(raw.sort) as VideoSort | undefined;
@@ -210,18 +212,17 @@ export function applyBulk(
     }
     const stamp = new Date(now).toISOString();
     if (action.type === 'publish') {
-      const check = canPublish(video, rules);
-      if (!check.ok) {
-        fail(`Not ready: ${check.blockers[0]!.label} needs attention first.`);
+      const done = schedulePublish(video, { mode: 'now' }, role, rules, now);
+      if (!done.ok) {
+        fail(done.error);
         continue;
       }
-      video.publishState = 'published';
-      video.publishedAt = video.publishedAt ?? stamp;
-      video.publishAt = null;
     } else if (action.type === 'unpublish') {
-      video.publishState = 'unpublished';
+      if (video.publishWhenReady) video.publishWhenReady = false;
+      else video.publishState = 'unpublished';
     } else if (action.type === 'trash') {
       video.deletedAt = stamp;
+      video.publishWhenReady = false;
     } else if (action.type === 'remove_category') {
       if (!video.categoryIds.includes(action.categoryId)) {
         (result.skipped ??= []).push({ id, reason: 'Not in that category.' });

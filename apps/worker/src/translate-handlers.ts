@@ -6,6 +6,7 @@ import {
   type JobMirror,
 } from '@ad/queue';
 import type { Logger } from '@ad/shared';
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { classifyPipelineError } from '@ad/video';
 import type { CaptionTranslator } from '@ad/video';
 
@@ -40,6 +41,7 @@ export async function registerTranslateHandlers(boss: BossLike, deps: TranslateD
     classify: classifyPipelineError,
     queue: QUEUES.captionTranslate,
     async handle(p, job) {
+      if (!CAPTIONS_FEATURE) return;
       await translator.translate(
         p.videoId,
         p.targetLanguage,
@@ -48,6 +50,8 @@ export async function registerTranslateHandlers(boss: BossLike, deps: TranslateD
       );
       await tell((n) => n.translationReady(p.videoId, p.targetLanguage));
     },
-    onFailed: (p) => tell((n) => n.translationFailed(p.videoId, p.targetLanguage)),
+    onFailed: async (p) => {
+      if (CAPTIONS_FEATURE) await tell((n) => n.translationFailed(p.videoId, p.targetLanguage));
+    },
   });
 }

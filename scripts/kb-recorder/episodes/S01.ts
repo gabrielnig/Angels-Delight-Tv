@@ -66,19 +66,6 @@ const episode: Episode = {
       },
     },
     {
-      caption: 'Choose **Captions** in the side menu to check the words on screen.',
-      holdMs: 2200,
-      run: async (s) => {
-        await goToScreen(s, 'Captions');
-        await s.page.getByRole('heading', { name: 'Captions' }).first().waitFor();
-      },
-      shot: {
-        name: 'captions',
-        alt: 'The Captions list with its heading marked 1',
-        marks: [{ target: (s) => s.page.getByRole('heading', { name: 'Captions' }).first(), label: 'Captions' }],
-      },
-    },
-    {
       caption: 'Choose **Home curation** in the side menu to arrange the Home page.',
       holdMs: 2200,
       run: async (s) => {

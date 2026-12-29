@@ -21,13 +21,13 @@ status: draft
 Find out why a file will not upload and fix it. You end with a good file uploading, or a clear message to send to the developer.
 
 ## Before you start
-You need the Editor role or above. Have the file on your device. Only MP4, MOV and MKV files are accepted, and the size limit is shown under the upload box. Every file in a batch uploads on its own, so one bad file does not stop the others.
+You need the Editor role or above. Have the file on your device. Only MP4, MOV, MKV and WebM files are accepted, and the size limit is shown under the upload box. Every file in a batch uploads on its own, so one bad file does not stop the others.
 
 ## Steps
 <!-- kb:steps T05 -->
 1. Choose **Upload** in the side menu.
 2. Check the **Files at once** line.
-   The limit is shown under the box. Only MP4, MOV and MKV files are accepted.
+   The limit is shown under the box. Only MP4, MOV, MKV and WebM files are accepted.
    ![The upload box with the accepted file types and the size limit marked 1](../../media/T05/T05-02-limits-desktop.webp)
 3. Click **Choose videos** and pick a file.
 4. Check the **Upload queue** for the message under the file name.
@@ -43,8 +43,6 @@ A file that is not accepted shows a short message under its name, such as that i
 > On mobile data, a big file can pause when the signal drops. It says **Waiting for network. It will continue by itself.** Keep the page open, or move to Wi-Fi.
 
 ## If something goes wrong
-- **The file is the wrong type.** Save or export it again as MP4, MOV or MKV, then add it again.
-- **The file is over the size limit.** Make the video smaller in your editing app, or cut it into parts.
+- **The message is about the file itself.** For a wrong type, save it again as MP4, MOV or MKV. For a size limit, make the video smaller or cut it into parts. Choose **Remove**, then add the new file.
 - **The message says Your session ended.** Sign in again, then press **Retry** on the file.
-- **The message gives a reason and says to remove the file.** Choose **Remove**, fix the file as the message says, then add it again.
 - **A file says Upload failed and Retry does not help.** Note the file name, the time and the message, and send them to the developer.

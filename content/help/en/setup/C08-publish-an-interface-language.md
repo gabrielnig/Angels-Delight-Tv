@@ -6,7 +6,7 @@ summary: Make a translated language available to viewers, and take it down again
 role: super_admin
 roleNote: Admins publish a language at 80 percent approved. Only Super admins can publish below that
 needs: [C09]
-related: [C09, W08]
+related: [C09]
 readMinutes: 3
 watchSeconds: 70
 video:

@@ -1,12 +1,20 @@
 // @vitest-environment jsdom
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { seedStore } from '@/lib/data/admin/store';
 
 const refresh = vi.fn();
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh, push: vi.fn(), replace: vi.fn() }),
+}));
+
+// Off as shipped (D-452). The caption tests switch it on, so the parked feature stays tested.
+const feature = vi.hoisted(() => ({ captions: false }));
+vi.mock('@ad/shared/features', () => ({
+  get CAPTIONS_FEATURE() {
+    return feature.captions;
+  },
 }));
 
 const { VideoEditor } = await import('./VideoEditor');
@@ -19,6 +27,7 @@ function setup(
   role: 'admin' | 'editor' = 'admin',
   update = vi.fn<(patch: never) => Promise<UpdateResult>>(async () => ({ ok: true })),
   markersSummary: string | null = null,
+  over: Record<string, unknown> = {},
 ) {
   const actions = {
     update,
@@ -29,7 +38,7 @@ function setup(
   };
   render(
     <VideoEditor
-      video={get(id)}
+      video={{ ...get(id), ...over }}
       categories={store.categories}
       series={store.series}
       role={role}
@@ -49,7 +58,7 @@ describe('VideoEditor maturity rating (M44-S13)', () => {
       within(select)
         .getAllByRole('option')
         .map((o) => o.textContent),
-    ).toEqual(['Choose a rating', 'G', 'PG', '12', '15', '18']);
+    ).toEqual(['G', 'PG', '12', '15', '18']);
     expect(select).toHaveValue('0');
   });
 
@@ -63,13 +72,13 @@ describe('VideoEditor maturity rating (M44-S13)', () => {
     expect('suitability' in patch).toBe(false);
   });
 
-  it('saves the spoken language, including Detect automatically (M46)', async () => {
+  it('saves the spoken language (M46)', async () => {
     const actions = setup('vid_safe_online');
-    await userEvent.selectOptions(screen.getByLabelText('Spoken language'), 'auto');
+    await userEvent.selectOptions(screen.getByLabelText('Spoken language'), 'yo');
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
     await waitFor(() => expect(actions.update).toHaveBeenCalled());
     const patch = (actions.update.mock.calls[0] as unknown as [Record<string, unknown>])[0];
-    expect(patch.language).toBe('auto');
+    expect(patch.language).toBe('yo');
   });
 
   it('shows the field error from the server', async () => {
@@ -136,14 +145,44 @@ describe('VideoEditor', () => {
     expect(screen.getByLabelText('Title')).toHaveValue('Staying Safe Online!');
   });
 
-  it('counts the checklist and blocks Publish while processing', () => {
-    setup('vid_rivers');
-    expect(screen.getByText(/of 6 done/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Publish/ })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
+  it('lets Publish be pressed while the video is still processing (D-454)', async () => {
+    const actions = setup('vid_rivers');
+    expect(screen.getByText(/of 3 done/)).toBeInTheDocument();
     expect(screen.getByText(/still being prepared/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Publish now' }));
+    await waitFor(() => expect(actions.publish).toHaveBeenCalledWith({ mode: 'now' }));
+  });
+
+  it('offers a way back while it waits to go live', async () => {
+    const actions = setup('vid_rivers', 'admin', undefined, null, { publishWhenReady: true });
+    await userEvent.click(screen.getByRole('button', { name: 'Do not publish yet' }));
+    expect(actions.unpublish).toHaveBeenCalled();
+  });
+
+  it('saves unsaved changes on the way to Publish instead of asking for it first (D-453)', async () => {
+    const actions = setup('vid_safe_online');
+    await userEvent.type(screen.getByLabelText('Title'), ' 2');
+    await userEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    await waitFor(() => expect(actions.update).toHaveBeenCalledTimes(1));
+    expect(await screen.findByRole('button', { name: 'Publish now' })).toBeInTheDocument();
+  });
+
+  it('stays on the form when the save on the way to Publish is refused', async () => {
+    setup(
+      'vid_safe_online',
+      'admin',
+      vi.fn(async () => ({ ok: false as const, errors: { title: 'Add a title.' } })) as never,
+    );
+    await userEvent.type(screen.getByLabelText('Title'), '!');
+    await userEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    expect(await screen.findByText('Add a title.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Publish now' })).toBeNull();
+  });
+
+  it('says nothing about captions', () => {
+    setup('vid_plants');
+    expect(document.body.textContent).not.toMatch(/caption/i);
   });
 
   it('offers Retry encoding for a failed video', async () => {
@@ -188,6 +227,13 @@ describe('VideoEditor', () => {
 });
 
 describe('VideoEditor captions for viewers (L3-05)', () => {
+  beforeAll(() => {
+    feature.captions = true;
+  });
+  afterAll(() => {
+    feature.captions = false;
+  });
+
   const withCaptions = (
     role: 'admin' | 'editor',
     over: Record<string, unknown> = {},

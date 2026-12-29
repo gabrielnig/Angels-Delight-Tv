@@ -13,7 +13,7 @@ const episode: Episode = {
     'apps/web/src/components/admin/PosterPicker.tsx',
     'apps/web/src/app/admin/(shell)/videos/[id]/poster',
   ],
-  next: 'D07 Review and approve captions',
+  next: 'D08 Publish or unpublish a video',
   steps: [
     navStep('Videos', 'Choose **Videos** in the side menu.'),
     {

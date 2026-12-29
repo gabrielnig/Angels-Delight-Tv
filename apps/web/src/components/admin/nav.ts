@@ -1,3 +1,4 @@
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { can } from '@/lib/admin/can';
 import type { AdminAction } from '@/lib/admin/can';
 import type { AccountRole } from '@ad/shared';
@@ -44,14 +45,18 @@ export const NAV_ITEMS: NavItem[] = [
     action: 'video.edit',
     countKey: 'encoding',
   },
-  {
-    label: 'Captions',
-    href: '/admin/captions',
-    icon: 'captions',
-    group: 'Content',
-    action: 'caption.review',
-    countKey: 'captions',
-  },
+  ...(CAPTIONS_FEATURE
+    ? ([
+        {
+          label: 'Captions',
+          href: '/admin/captions',
+          icon: 'captions',
+          group: 'Content',
+          action: 'caption.review',
+          countKey: 'captions',
+        },
+      ] as const)
+    : []),
   {
     label: 'Series',
     href: '/admin/series',

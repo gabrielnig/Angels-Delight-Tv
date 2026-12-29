@@ -42,9 +42,9 @@ export function DashboardView({
           </p>
           <ol className="adm-list">
             {[
-              ['Upload a video', 'MP4, MOV or MKV. Many at once is fine.'],
+              ['Upload a video', 'MP4, MOV, MKV or WebM. Many at once is fine.'],
               ['Add details and a poster', 'Title, categories and a poster image.'],
-              ['Approve captions and publish', 'Then it appears on Home for viewers.'],
+              ['Press Publish', 'It appears for viewers as soon as it is ready.'],
             ].map(([title, help], index) => (
               <li key={title}>
                 <div className="adm-list__main">

@@ -1,3 +1,4 @@
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { watchHref } from '@/lib/watch-key';
 import { itemCount, resolveSeriesLabels, type SeriesLabelSetting } from '@ad/shared/series-labels';
 import { Badge, Breadcrumbs, ButtonLink, formatClock, ProgressBar } from '@ad/ui';
@@ -93,7 +94,7 @@ export function TitleView({
             {video.ageLabel ? <span>{video.ageLabel}</span> : null}
             <MaturityBadge rank={video.maturityRank} />
             {video.mostLiked ? <MostLikedLabel label={msg('engage.mostLiked')} /> : null}
-            {video.hasCaptions ? (
+            {CAPTIONS_FEATURE && video.hasCaptions ? (
               <span
                 className="tv-cc"
                 role="img"

@@ -5,7 +5,7 @@ path: setup
 summary: Write translations for the menus and messages viewers see, and send them for review.
 role: editor
 needs: [S04]
-related: [C08, W08]
+related: [C08]
 readMinutes: 4
 watchSeconds: 73
 video:

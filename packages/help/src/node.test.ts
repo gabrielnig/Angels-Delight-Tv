@@ -9,7 +9,9 @@ const real = resolve(import.meta.dirname, '../../../content/help');
 describe('the committed content', () => {
   it('loads, lints clean and has its media', () => {
     const lib = loadLibrary(real);
-    expect(lib.articles.map((a) => a.meta.id)).toEqual(expect.arrayContaining(['S04', 'D02', 'D07']));
+    expect(lib.articles.map((a) => a.meta.id)).toEqual(expect.arrayContaining(['S04', 'D02', 'D08']));
+    // Captions are switched off (D-452): the guides are parked outside `en`, so nothing shows them.
+    expect(lib.articles.filter((a) => /caption/i.test(a.meta.title))).toEqual([]);
     expect(lib.glossary.length).toBeGreaterThan(8);
     expect(checkContent(real)).toEqual([]);
   });

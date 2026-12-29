@@ -1,7 +1,7 @@
 import { eq, sql } from 'drizzle-orm';
 import { assets, captionTracks, captions, categories, videos } from '@ad/db';
 import { uuidv7, type Actor } from '@ad/shared';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { publish } from '../publishing';
 import {
   categorize,
@@ -24,6 +24,9 @@ import {
   updateAdminVideo,
 } from './videos';
 import type { AdminContext } from './types';
+
+// These are the caption rules, kept working while the feature is parked (D-452).
+vi.mock('@ad/shared/features', () => ({ CAPTIONS_FEATURE: true }));
 
 describe.skipIf(!integrationEnabled())('admin videos', () => {
   let t: ViewerTestDb;
@@ -332,7 +335,7 @@ describe.skipIf(!integrationEnabled())('admin videos', () => {
     const poster = await seedAsset(t.setup);
     await t.setup.update(videos).set({ posterAssetId: poster }).where(eq(videos.id, ready.id));
     await categorize(t.setup, { videoId: ready.id }, cat.id);
-    const incomplete = await seedVideo(t.setup, { publishState: 'draft', status: 'encoding' });
+    const incomplete = await seedVideo(t.setup, { publishState: 'draft', status: 'failed' });
 
     const result = await bulkAdminVideos(ctx, admin, [ready.id, incomplete.id], {
       type: 'publish',

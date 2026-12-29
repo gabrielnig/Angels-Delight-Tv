@@ -34,15 +34,14 @@ Keys that are one letter only work when your cursor is not inside a text box. Th
 10. Player, press **J** or **L**: Back or forward 10 seconds.
 11. Player, press **Up** or **Down**: Volume up or down.
 12. Player, press **M**: Mute or unmute.
-13. Player, press **C**: Captions on or off.
-14. Player, press **F**: Full screen.
-15. Player, press **0 to 9**: Jump to 0 to 90 percent.
-16. Player, press **Shift ,** or **Shift .**: Slower or faster.
-17. Player, press **N**: Next video.
-18. Player, press **S**: Skip intro, recap or credits.
-19. Player, press **T**: Theatre mode.
-20. Player, press **Esc**: Close menus or leave full screen.
-21. Player, press **?**: Open this list.
+13. Player, press **F**: Full screen.
+14. Player, press **0 to 9**: Jump to 0 to 90 percent.
+15. Player, press **Shift ,** or **Shift .**: Slower or faster.
+16. Player, press **N**: Next video.
+17. Player, press **S**: Skip intro, recap or credits.
+18. Player, press **T**: Theatre mode.
+19. Player, press **Esc**: Close menus or leave full screen.
+20. Player, press **?**: Open this list.
 <!-- /kb:generated -->
 
 ## What you should see

@@ -13,11 +13,11 @@ const episode: Episode = {
   steps: [
     navStep('Help centre', 'Choose **Help centre** in the side menu.'),
     {
-      caption: 'Type "captions" in the **Search the help centre** box.',
+      caption: 'Type "poster" in the **Search the help centre** box.',
       note: 'Press the slash key on your keyboard to jump to this box from anywhere in the help centre.',
       holdMs: 1500,
       run: async (s) => {
-        await typeInto(s, 'Search the help centre', 'captions');
+        await typeInto(s, 'Search the help centre', 'poster');
       },
     },
     {
@@ -25,20 +25,20 @@ const episode: Episode = {
       holdMs: 1500,
       run: async (s) => {
         await clickByName(s, 'button', 'Search', { exact: true });
-        await s.page.getByRole('link', { name: 'Review and approve captions', exact: true }).waitFor();
+        await s.page.getByRole('link', { name: 'Choose or upload a poster', exact: true }).waitFor();
       },
       shot: {
         name: 'results',
-        alt: 'The search results with Review and approve captions marked 1',
-        marks: [{ target: (s) => s.page.getByRole('link', { name: 'Review and approve captions', exact: true }), label: 'A guide' }],
+        alt: 'The search results with Choose or upload a poster marked 1',
+        marks: [{ target: (s) => s.page.getByRole('link', { name: 'Choose or upload a poster', exact: true }), label: 'A guide' }],
       },
     },
     {
-      caption: 'Click **Review and approve captions**.',
+      caption: 'Click **Choose or upload a poster**.',
       holdMs: 1800,
       run: async (s) => {
-        await clickByName(s, 'link', 'Review and approve captions', { exact: true });
-        await s.page.getByRole('heading', { name: 'Review and approve captions' }).first().waitFor();
+        await clickByName(s, 'link', 'Choose or upload a poster', { exact: true });
+        await s.page.getByRole('heading', { name: 'Choose or upload a poster' }).first().waitFor();
       },
       shot: {
         name: 'guide',

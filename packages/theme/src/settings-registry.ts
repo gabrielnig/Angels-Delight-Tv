@@ -110,6 +110,14 @@ function def<S extends z.ZodType>(value: Def<S>): Def<S> {
 
 const GIB = 1024 ** 3;
 
+/** Settings of the parked captions feature. Kept and still valid, but not listed or offered (D-452). */
+export const CAPTION_SETTING_KEYS = [
+  'features.require_approved_captions',
+  'features.captions_default_available',
+  'content.languages',
+  'translation.glossary',
+] as const;
+
 export const SETTING_DEFS = {
   'platform.name': def({
     schema: text(60).min(1, 'Platform name is required'),
@@ -564,7 +572,7 @@ export const SETTING_DEFS = {
     tier: 'admin',
     group: 'content',
     label: 'Default language',
-    description: 'Language of captions and the interface',
+    description: 'Language of the interface',
   }),
   'content.languages': def({
     schema: z.array(language).min(1).max(12),

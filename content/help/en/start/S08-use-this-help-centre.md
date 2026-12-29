@@ -33,12 +33,10 @@ Find a guide with the search box, open it, mark it as done and say whether it he
 ## Steps
 <!-- kb:steps S08 -->
 1. Choose **Help centre** in the side menu.
-2. Type "captions" in the **Search the help centre** box.
+2. Type "poster" in the **Search the help centre** box.
    Press the slash key on your keyboard to jump to this box from anywhere in the help centre.
 3. Click **Search**.
-   ![The search results with Review and approve captions marked 1](../../media/S08/S08-03-results-desktop.webp)
-4. Click **Review and approve captions**.
-   ![The guide with the Print or save as PDF button marked 1](../../media/S08/S08-04-guide-desktop.webp)
+4. Click **Choose or upload a poster**.
 5. Click **Mark as done** when you have finished a guide.
 6. Click **Yes** if the guide helped you.
    ![The Was this helpful question with Yes marked 1](../../media/S08/S08-06-helpful-desktop.webp)
@@ -51,6 +49,6 @@ The guide shows **Done. Mark as not done**, and the question **Was this helpful?
 > Press the slash key on your keyboard to jump to the search box from anywhere in the help centre.
 
 ## If something goes wrong
-- **Nothing is found.** Try a shorter or plainer word, such as "poster" or "captions". You can also open a learning path from the Help centre home.
+- **Nothing is found.** Try a shorter or plainer word, such as "poster" or "upload". You can also open a learning path from the Help centre home.
 - **A step does not match your screen.** Your site may be newer than the guide. Tell your developer which guide it is.
 - **Print or save as PDF does nothing.** Your browser may block the print box. Allow it for this site and try again. Still stuck? [What to send ARKDEV](help:T11)

@@ -5,7 +5,7 @@ path: start
 summary: Upload a video, add its details, and see what is left before you publish.
 role: editor
 needs: [S02, S04]
-related: [D07, D08]
+related: [D05, D08]
 readMinutes: 4
 watchSeconds: 89
 video:
@@ -21,14 +21,14 @@ locale: en
 status: draft
 ---
 ## What you will do
-Take one video from your computer to the point where it only needs captions and a click on Publish. This guide covers upload, details and where to find the poster.
+Take one video from your computer to the point where it only needs a click on Publish. This guide covers upload, details and where to find the poster. The details and the poster are optional: a title is enough.
 
 ## Before you start
 - **Who can do this:** Editors, Admins and Super admins.
 - **Time:** about 4 minutes, plus the time your connection needs to send the file.
-- You need a video file in MP4, MOV or MKV format.
+- You need a video file in MP4, MOV, MKV or WebM format.
 - Read [Find your way around](help:S04) first if the side menu is new to you.
-- On the practice site that made the video, captions are not made for a new upload, so the video stops at the checklist. On your real site the captions arrive by themselves after the video is prepared. Then follow [Review and approve captions](help:D07) and [Publish or unpublish a video](help:D08).
+- You do not have to do every step. The title comes from the file name, so you can choose **Publish** on the upload row and stop there. See [Publish or unpublish a video](help:D08).
 
 ## Steps
 <!-- kb:steps S06 -->
@@ -53,7 +53,7 @@ Take one video from your computer to the point where it only needs captions and 
 <!-- /kb:steps -->
 
 ## What you should see
-The card **Before you publish** shows how many steps are done. After this guide, the upload and details are done. The poster, captions and publishing are still to do. Follow [Choose or upload a poster](help:D06) for the poster.
+The card **Before you publish** shows how many steps are done. Steps marked optional never stop you from publishing. Follow [Choose or upload a poster](help:D06) if you want your own picture. If you do not choose one, a frame from the video is used.
 
 > [!TIP]
 > Open the **Encoding** screen to watch a new video get ready. It can take a while for a long video.

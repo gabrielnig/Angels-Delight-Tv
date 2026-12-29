@@ -32,15 +32,15 @@ describe('buildDashboard', () => {
     expect(data.isEmpty).toBe(false);
   });
 
-  it('lists what needs attention: failed encode, captions to review, scheduled today, ready to publish', () => {
+  it('lists what needs attention: failed encode, scheduled today, ready to publish, never captions', () => {
     const data = buildDashboard(admin, store, { now: NOW });
-    expect(data.attention.map((a) => a.kind)).toEqual(['failed', 'captions', 'scheduled', 'ready']);
+    const kinds = data.attention.map((a) => a.kind);
+    expect([...new Set(kinds)]).toEqual(['failed', 'scheduled', 'ready']);
     expect(data.attention[0]).toMatchObject({
       title: 'Our Solar System did not finish encoding',
       detail: expect.stringContaining('The audio track could not be read.'),
       href: '/admin/encoding',
     });
-    expect(data.attention[1]!.detail).toBe('84 cues waiting since yesterday.');
   });
 
   it('limits role restricted tiles for editors', () => {

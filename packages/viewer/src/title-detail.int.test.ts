@@ -1,6 +1,6 @@
 import { captionTracks, captions, slugRedirects, videos } from '@ad/db';
 import { eq } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { addToMyList } from './my-list';
 import { saveProgress } from './progress';
 import { getTitleDetail } from './title-detail';
@@ -16,6 +16,9 @@ import {
   type ViewerHarness,
 } from './testing';
 import { uuidv7 } from '@ad/shared';
+
+/** Captions are switched off (D-452). These tests keep the parked feature working, so they switch it on. */
+vi.mock('@ad/shared/features', () => ({ CAPTIONS_FEATURE: true }));
 
 const later = (seconds: number) => new Date(NOW.getTime() + seconds * 1000);
 

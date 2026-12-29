@@ -3,7 +3,10 @@ import { uuidv7 } from '@ad/shared';
 import { DrizzlePlaybackStore } from '@ad/video';
 import { NOW, createViewerTestDb, integrationEnabled, seedAccount, seedVideo, type ViewerTestDb } from '@ad/viewer/testing';
 import { eq } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+
+/** Captions are switched off (D-452). These tests keep the parked feature working, so they switch it on. */
+vi.mock('@ad/shared/features', () => ({ CAPTIONS_FEATURE: true }));
 
 describe.skipIf(!integrationEnabled())('playback captions follow the captions switch', () => {
   let t: ViewerTestDb;

@@ -1,3 +1,4 @@
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import type { AdminVideoStatus, ChecklistItem, VideoRecord } from './types';
 
 /** A full record with safe defaults. Tests and the fixture seed build on it. */
@@ -32,6 +33,7 @@ export function videoStub(overrides: Partial<VideoRecord> = {}): VideoRecord {
     failure: null,
     progress: 0,
     captionOverrideReason: null,
+    publishWhenReady: false,
     ...overrides,
   };
 }
@@ -45,6 +47,7 @@ export function adminStatusOf(video: VideoRecord): AdminVideoStatus {
   if (video.publishState === 'scheduled') return 'scheduled';
   if (!video.title.trim()) return 'draft';
   if (
+    CAPTIONS_FEATURE &&
     video.captionState !== 'approved' &&
     !video.captionOverrideReason &&
     video.captionsEnabled !== false
@@ -70,8 +73,12 @@ export interface PublishRules {
   requireApprovedCaptions: boolean;
 }
 
-export const MIN_DESCRIPTION_LENGTH = 20;
+/** The file is in and being prepared. Publishing now means it goes live by itself when it is ready (D-454). */
+export function isPreparing(video: Pick<VideoRecord, 'status'>): boolean {
+  return ['uploading', 'uploaded', 'validating', 'encoding'].includes(video.status);
+}
 
+/** Mirrors the server gate: only a prepared file and a title stand between an upload and going live (D-453). */
 export function publishChecklist(
   video: VideoRecord,
   rules: PublishRules = { requireApprovedCaptions: true },
@@ -80,12 +87,12 @@ export function publishChecklist(
   const uploaded = video.status !== 'uploading';
   const encoded = video.status === 'ready';
   const captionsOk =
+    !CAPTIONS_FEATURE ||
     !rules.requireApprovedCaptions ||
     video.captionState === 'approved' ||
     Boolean(video.captionOverrideReason) ||
     video.captionsEnabled === false;
-  const detailsOk =
-    video.title.trim().length > 0 && video.description.trim().length >= MIN_DESCRIPTION_LENGTH;
+  const detailsOk = video.title.trim().length > 0;
 
   let captionDetail = 'Captions are approved.';
   if (!captionsOk) {
@@ -104,50 +111,37 @@ export function publishChecklist(
       key: 'uploaded',
       label: 'Uploaded',
       done: uploaded,
+      waiting: !uploaded,
       detail: uploaded ? 'The file is safely uploaded.' : 'The upload has not finished.',
     },
     {
       key: 'encoded',
       label: 'Encoded',
       done: encoded,
+      waiting: isPreparing(video),
       detail: encoded
         ? 'All streaming sizes are ready.'
         : video.status === 'failed'
           ? 'Encoding failed. Retry it from the Encoding queue.'
-          : 'Still preparing the video. This takes a few minutes.',
+          : 'Still preparing the video. It can go live by itself when it is ready.',
       fixHref: '/admin/encoding',
     },
-    {
-      key: 'poster',
-      label: 'Poster',
-      done: video.posterId !== null,
-      detail: video.posterId ? 'A poster is chosen.' : 'Choose a poster image.',
-      fixHref: `${editHref}/poster`,
-    },
-    {
-      key: 'captions',
-      label: 'Captions approved',
-      done: captionsOk,
-      detail: captionDetail,
-      fixHref: `/admin/captions/${video.id}`,
-    },
+    ...(CAPTIONS_FEATURE
+      ? [
+          {
+            key: 'captions' as const,
+            label: 'Captions approved',
+            done: captionsOk,
+            detail: captionDetail,
+            fixHref: `/admin/captions/${video.id}`,
+          },
+        ]
+      : []),
     {
       key: 'details',
-      label: 'Details',
+      label: 'Title',
       done: detailsOk,
-      detail: detailsOk
-        ? 'Title and description are filled in.'
-        : `Add a title and a description of at least ${MIN_DESCRIPTION_LENGTH} characters.`,
-      fixHref: editHref,
-    },
-    {
-      key: 'maturity',
-      label: 'Maturity rating',
-      done: effectiveMaturityRank(video) !== null,
-      detail:
-        effectiveMaturityRank(video) !== null
-          ? 'A maturity rating is set.'
-          : 'Choose a maturity rating.',
+      detail: detailsOk ? 'It has a title.' : 'Add a title.',
       fixHref: editHref,
     },
   ];
@@ -157,6 +151,6 @@ export function canPublish(
   video: VideoRecord,
   rules: PublishRules = { requireApprovedCaptions: true },
 ) {
-  const blockers = publishChecklist(video, rules).filter((item) => !item.done);
+  const blockers = publishChecklist(video, rules).filter((item) => !item.done && !item.waiting);
   return { ok: blockers.length === 0, blockers };
 }

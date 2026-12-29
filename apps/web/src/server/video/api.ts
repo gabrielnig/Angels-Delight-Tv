@@ -1,3 +1,4 @@
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import type { Database } from '@ad/db';
 import { publish, type PublishingContext } from '@ad/catalog';
 import { ValidationFailed, type Actor } from '@ad/shared';
@@ -119,12 +120,12 @@ export function createVideoApi(rt: VideoRuntime) {
         ),
 
       captions: {
-        list: (request: Request, videoId: string) =>
-          staff(request, false, async (actor) =>
+        list: async (request: Request, videoId: string) =>
+          !CAPTIONS_FEATURE ? notFound() : staff(request, false, async (actor) =>
             jsonResponse({ tracks: await rt.captions.listForVideo(actor, videoId) }),
           ),
-        approve: (request: Request, captionId: string) =>
-          staff(request, true, async (actor) => {
+        approve: async (request: Request, captionId: string) =>
+          !CAPTIONS_FEATURE ? notFound() : staff(request, true, async (actor) => {
             const body = (await readJson(request)) as { confirmWarnings?: unknown };
             const row = await rt.captions.approve(actor, captionId, {
               confirmWarnings: body.confirmWarnings === true,

@@ -88,7 +88,7 @@ export function HelpHome({
       <SearchBox
         action="/admin/help/search"
         label="Search the help centre"
-        placeholder="For example: poster, captions, go live"
+        placeholder="For example: poster, upload, go live"
       />
       {start ? (
         <section className="hlp-start" aria-labelledby="hlp-start-title">

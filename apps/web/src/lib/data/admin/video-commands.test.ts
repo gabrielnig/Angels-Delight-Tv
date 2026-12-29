@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   applyCaptionsAvailability,
   daysLeftInTrash,
@@ -15,6 +15,14 @@ import {
   validateVideoPatch,
 } from './video-commands';
 import { seedStore } from './store';
+
+// Off as shipped (D-452). The caption tests switch it on, so the parked feature stays tested.
+const feature = vi.hoisted(() => ({ captions: false }));
+vi.mock('@ad/shared/features', () => ({
+  get CAPTIONS_FEATURE() {
+    return feature.captions;
+  },
+}));
 
 const NOW = Date.parse('2026-11-17T09:00:00Z');
 const rules = { requireApprovedCaptions: true };
@@ -63,31 +71,39 @@ describe('validateVideoPatch', () => {
       value: { title: 'Hello', tags: ['a', 'b'], categoryIds: ['cat_life'] },
     });
   });
-  it('explains each problem in plain words', () => {
-    const result = validateVideoPatch(
-      { title: '', description: 'x'.repeat(501), tags: Array(11).fill('t'), categoryIds: ['nope'] },
-      categories,
-    );
-    expect(result).toEqual({
+  it('refuses only what cannot be saved', () => {
+    expect(validateVideoPatch({ title: '', categoryIds: ['nope'] }, categories)).toEqual({
       ok: false,
-      errors: {
-        title: 'Add a title.',
-        description: 'Keep the description under 500 characters.',
-        tags: 'Use at most 10 tags.',
-        categoryIds: 'Pick categories from the list.',
-      },
+      errors: { title: 'Add a title.', categoryIds: 'Pick categories from the list.' },
     });
   });
-  it('checks the address is a plain slug and says how to fix it', () => {
-    expect(validateVideoPatch({ slug: '  rivers-of-africa ' }, categories)).toEqual({
+  it('fits long text to the database instead of refusing it (D-453)', () => {
+    const result = validateVideoPatch(
+      { title: 'x'.repeat(300), description: 'y'.repeat(6000), tags: Array(60).fill('t') },
+      categories,
+    );
+    expect(result.ok && result.value.title).toHaveLength(200);
+    expect(result.ok && result.value.description).toHaveLength(5000);
+    expect(result.ok && result.value.tags).toHaveLength(50);
+  });
+  it('takes a one word title and an empty description', () => {
+    expect(validateVideoPatch({ title: 'A', description: '' }, categories)).toEqual({
       ok: true,
-      value: { slug: 'rivers-of-africa' },
+      value: { title: 'A', description: '' },
     });
-    for (const bad of ['', 'ab', 'Rivers Of Africa', 'a--b', '-lead', 'x'.repeat(121)]) {
-      const result = validateVideoPatch({ slug: bad }, categories);
-      expect(result.ok).toBe(false);
-      if (!result.ok) expect(result.errors.slug).toMatch(/address/i);
-    }
+  });
+  it('turns anything typed as the address into a valid one', () => {
+    for (const [typed, slug] of [
+      ['  rivers-of-africa ', 'rivers-of-africa'],
+      ['Rivers Of Africa!', 'rivers-of-africa'],
+      ['a--b c', 'a-b-c'],
+      ['Ẹ̀kọ́ Yorùbá', 'eko-yoruba'],
+    ])
+      expect(validateVideoPatch({ slug: typed }, categories)).toEqual({ ok: true, value: { slug } });
+    // Too short to be an address: the current one stays.
+    expect(validateVideoPatch({ slug: 'ab' }, categories)).toEqual({ ok: true, value: {} });
+    const long = validateVideoPatch({ slug: 'x'.repeat(200) }, categories);
+    expect(long.ok && long.value.slug).toHaveLength(120);
   });
   it('ignores fields it does not know (no mass assignment)', () => {
     const result = validateVideoPatch(
@@ -125,11 +141,39 @@ describe('schedulePublish', () => {
       publishAt: at,
     });
   });
-  it('blocks on missing checklist items', () => {
+  it('blocks a video with no title', () => {
     const store = seedStore(NOW);
-    const r = schedulePublish(get(store, 'vid_naira'), { mode: 'now' }, 'editor', rules, NOW);
-    expect(r.ok).toBe(false);
+    const video = { ...get(store, 'vid_naira'), title: ' ' };
+    expect(schedulePublish(video, { mode: 'now' }, 'editor', rules, NOW)).toEqual({
+      ok: false,
+      error: 'Not ready: Title still need attention.',
+    });
   });
+  it('gives an unrated video PG', () => {
+    const video = { ...get(seedStore(NOW), 'vid_naira'), suitability: null, maturityRank: null };
+    expect(schedulePublish(video, { mode: 'now' }, 'editor', rules, NOW).ok).toBe(true);
+    expect(video.maturityRank).toBe(1);
+  });
+  it('remembers Publish while the video is still being prepared (D-454)', () => {
+    const video = { ...get(seedStore(NOW), 'vid_rivers') };
+    expect(schedulePublish(video, { mode: 'now' }, 'editor', rules, NOW)).toEqual({
+      ok: true,
+      whenReady: true,
+    });
+    expect(video).toMatchObject({ publishWhenReady: true, publishState: 'draft' });
+    const at = new Date(NOW + 3600_000).toISOString();
+    expect(schedulePublish(video, { mode: 'schedule', at }, 'editor', rules, NOW).ok).toBe(false);
+  });
+});
+
+describe('schedulePublish with the captions feature on', () => {
+  beforeAll(() => {
+    feature.captions = true;
+  });
+  afterAll(() => {
+    feature.captions = false;
+  });
+
   it('lets only an admin override captions, with a reason', () => {
     const store = seedStore(NOW);
     const video = get(store, 'vid_plants');

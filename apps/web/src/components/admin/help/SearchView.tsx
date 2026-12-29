@@ -53,11 +53,11 @@ export function SearchView({
         action="/admin/help/search"
         label="Search the help centre"
         defaultValue={q}
-        placeholder="For example: poster, captions, go live"
+        placeholder="For example: poster, upload, go live"
       />
       {!out ? (
         <p className="hlp-tip">
-          Try a plain word, such as poster, captions or go live. Press / to jump to this box.
+          Try a plain word, such as poster, upload or go live. Press / to jump to this box.
         </p>
       ) : out.results.length > 0 ? (
         <>

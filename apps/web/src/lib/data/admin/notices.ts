@@ -1,4 +1,5 @@
 import 'server-only';
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { Forbidden, isStaffRole } from '@ad/shared';
 import { delegating } from './mode';
 import type { AdminActor } from './types';
@@ -75,7 +76,7 @@ function guard(actor: AdminActor): void {
 const fixture: NoticesService = {
   async feed(actor) {
     guard(actor);
-    const items = SEED.map((n) => ({ ...n, read: readIds.has(n.id) }));
+    const items = SEED.filter((n) => CAPTIONS_FEATURE || !n.kind.startsWith('captions_')).map((n) => ({ ...n, read: readIds.has(n.id) }));
     return { items, unread: items.filter((n) => !n.read).length };
   },
   async markAllRead(actor) {

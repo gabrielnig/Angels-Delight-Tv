@@ -1,3 +1,4 @@
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { viewerTrackSql } from './caption-visibility';
 import { sql } from 'drizzle-orm';
 import { artworkFromRow, type ArtworkDto, type ArtworkRow } from './artwork';
@@ -101,7 +102,7 @@ async function loadCore(
     hero: heroes.get(ref.id) ?? null,
     categories,
     language: meta?.language ?? null,
-    captionTracks: tracks.map((track) => ({
+    captionTracks: (CAPTIONS_FEATURE ? tracks : []).map((track) => ({
       language: track.language,
       label: track.label,
       kind: track.kind,

@@ -1,3 +1,5 @@
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
+
 /**
  * Everything the site keeps on a visitor device, in one typed list (M45-S11, R17, R19, R26). The storage notice,
  * the Privacy page table and the inventory test all read it. Each row names the file that sets it (`source`) and
@@ -261,7 +263,7 @@ export const STORAGE_INVENTORY: readonly StorageItem[] = [
   row({
     name: 'ad.player.prefs.<profile>',
     store: 'local',
-    purpose: 'Remembers your volume, speed, captions and quality choices for each profile.',
+    purpose: 'Remembers your volume, speed and quality choices for each profile.',
     kept: () => 'Until you clear it',
     type: 'functional',
     source: `${WEB}/features/player/preferences.ts`,
@@ -270,7 +272,7 @@ export const STORAGE_INVENTORY: readonly StorageItem[] = [
   row({
     name: 'ad.player.caption.<profile>',
     store: 'local',
-    purpose: 'Remembers how captions look for you.',
+    purpose: 'Remembers how words look on the player for you.',
     kept: () => 'Until you clear it',
     type: 'functional',
     source: `${WEB}/features/player/preferences.ts`,
@@ -408,5 +410,9 @@ export const STORAGE_INVENTORY: readonly StorageItem[] = [
 ];
 
 export function visitorInventory(): StorageItem[] {
-  return STORAGE_INVENTORY.filter((item) => item.audience === 'visitor');
+  // The caption style is not saved while captions are off (D-452), so the public page does not list it.
+  return STORAGE_INVENTORY.filter(
+    (item) =>
+      item.audience === 'visitor' && (CAPTIONS_FEATURE || item.name !== 'ad.player.caption.<profile>'),
+  );
 }

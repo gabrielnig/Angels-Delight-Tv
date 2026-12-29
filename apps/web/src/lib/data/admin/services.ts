@@ -1,4 +1,5 @@
 import 'server-only';
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { cleanScript } from '@ad/video';
 import type { PosterAssetDto } from '@ad/catalog';
 import { checkPosterUpload } from '@/lib/admin/poster-upload';
@@ -111,7 +112,9 @@ const fixtureDashboardService: DashboardService = {
     const live = getStore().videos.filter((v) => v.deletedAt === null);
     return {
       encoding: live.filter((v) => adminStatusOf(v) === 'processing').length,
-      captions: live.filter((v) => v.captionState === 'needs_review').length,
+      captions: CAPTIONS_FEATURE
+        ? live.filter((v) => v.captionState === 'needs_review').length
+        : 0,
     };
   },
 };
@@ -235,7 +238,8 @@ const fixtureVideoService: VideoService = {
     need(actor, 'video.publish');
     const video = getStore().videos.find((v) => v.id === id && v.deletedAt === null);
     if (!video) throw new NotFound('Video not found');
-    video.publishState = 'unpublished';
+    if (video.publishWhenReady) video.publishWhenReady = false;
+    else video.publishState = 'unpublished';
     video.updatedAt = new Date().toISOString();
     return { ok: true };
   },
@@ -397,8 +401,15 @@ const fixtureVideoService: VideoService = {
         v.progress = Math.min(100, v.progress + 8);
         if (v.progress >= 100) {
           v.status = 'ready';
-          v.captionState = 'needs_review';
-          v.captionCueCount = 60;
+          if (v.publishWhenReady) {
+            v.publishWhenReady = false;
+            v.publishState = 'published';
+            v.publishedAt ??= new Date().toISOString();
+          }
+          if (CAPTIONS_FEATURE) {
+            v.captionState = 'needs_review';
+            v.captionCueCount = 60;
+          }
         }
       }
     }

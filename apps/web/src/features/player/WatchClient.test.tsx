@@ -8,6 +8,9 @@ import { captionStyleKey, preferencesKey } from './preferences';
 import { ShareConfigProvider } from '@/components/share/share-context';
 import { WatchClient } from './WatchClient';
 
+/** Captions are switched off (D-452). These tests keep the parked feature working, so they switch it on. */
+vi.mock('@ad/shared/features', () => ({ CAPTIONS_FEATURE: true }));
+
 const push = vi.fn();
 const prefetch = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push, prefetch }) }));

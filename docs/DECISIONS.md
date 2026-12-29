@@ -2325,3 +2325,20 @@ Reversible: yes. The id is optional and old events stay valid; no migration.
 - Why: the admin Address field was saved but its link said "not available", and a readable link is easier to share.
 - Reversible: Yes. One parse helper and the link builders; the id path is untouched.
 
+## D-452 Captions are switched off with one flag, and nothing in the app mentions them
+- Decision: `CAPTIONS_FEATURE` in `packages/shared/src/features.ts` is false. No caption is made, translated, asked for, checked, listed or played. The Captions menu item, filters, badges, settings, notices, player button, `C` key, share and privacy wording and help guides are gone, and `/admin/captions` answers not found. The code, tables and saved captions stay. The caption guides are in `content/help/parked/captions`, their recorder episodes in `scripts/kb-recorder/episodes-parked`, and the whisper service only starts with the `captions` Compose profile. Tests of the parked code switch the flag on for themselves.
+- Options: delete the feature (large, slow to bring back); a setting in the admin (it would still show captions there); one flag in the code (chosen).
+- Why: the client's videos already have captions drawn into the picture, so the app made extra work and blocked publishing for nothing.
+- Reversible: yes. Set the flag to true, move the guides and episodes back, and start the `captions` profile.
+
+## D-453 Only a prepared file and a title can stop a video from being published
+- Decision: description, poster, category, tags, rating and captions are optional. The title comes from the file name. There is no shortest length anywhere, and text that is too long is cut to fit instead of refused. The web address is cleaned up by itself. A video with no rating becomes PG when it is published, because no rating counts as the strictest one and hides the video from guests. The type a phone reports for a file never refuses it, and WebM, M4V and 3GP are accepted. Unsaved edits are saved on the way to Publish. This replaces the required items of the older checklist (M28-S05).
+- Options: keep the checks as warnings that must be confirmed; default to G (it would show unrated videos in Kids profiles); PG and no questions (chosen).
+- Why: the client found the checks stressful and could not get videos live.
+- Reversible: yes. The rules are in one function, `publishChecklist` in `packages/catalog/src/publishing.ts`.
+
+## D-454 Publish works while a video is still uploading or being prepared
+- Decision: pressing Publish early sets `videos.publish_when_ready` (migration 0063). The worker publishes the video in the step that marks it ready. Do not publish yet and Unpublish cancel it. A date can be picked only once the video is ready.
+- Options: keep Publish grey until the video is ready; ask the browser to wait and publish (it fails when the page is closed); let the worker do it (chosen).
+- Why: preparing takes minutes, and coming back later was one more step.
+- Reversible: yes. The column can stay unused.

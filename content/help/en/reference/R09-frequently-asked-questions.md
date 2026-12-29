@@ -22,7 +22,7 @@ Nothing is needed. If your question is about a word, use the glossary. If it is 
 1. **Why can viewers not see my video?** It may still be a draft. Only a video that says **Published** can be watched. [Viewers cannot play](help:T04)
 2. **How long does a new video take?** A few minutes for a short one. **Encoding** shows the stage. [Stuck on Encoding](help:T01)
 3. **Why is Publish not working?** Something on **Before you publish** is not done. Fix each open item. [A video will not publish](help:T02)
-4. **Do I have to approve captions?** Yes. A video cannot go live until its captions are approved, unless an Admin publishes with a reason. [Captions](help:T03)
+4. **What must I fill in before I publish?** Only a title, which comes from the file name. [Publish or unpublish a video](help:D08)
 5. **Can I get a deleted video back?** Yes, for 30 days. Open **Trash** and click **Restore**. [Undo a mistake](help:T07)
 6. **Which roles are there?** Editor, Admin and Super admin. Each can do everything the role below can do. [Roles](help:R02)
 7. **What does a coloured badge mean?** Green is done, blue is working, amber needs a person, red did not finish. [Status words](help:R06)

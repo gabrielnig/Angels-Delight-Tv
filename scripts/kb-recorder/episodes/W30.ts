@@ -9,7 +9,6 @@ const episode: Episode = {
   screens: ['/admin/videos'],
   actions: ['video.edit'],
   dependsOn: ['apps/web/src/components/admin/VideosList.tsx', 'apps/web/src/components/admin/bulk'],
-  next: 'W31 Approve many captions at once',
   steps: [
     {
       caption: 'Choose **Videos** in the side menu.',

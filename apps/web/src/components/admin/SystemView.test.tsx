@@ -6,6 +6,9 @@ import { getStore } from '@/lib/data/admin/store';
 import { SystemView } from './SystemView';
 import { ToastProvider } from './Toast';
 
+/** The sample list has a parked caption job that gave up (D-452). */
+vi.mock('@ad/shared/features', () => ({ CAPTIONS_FEATURE: true }));
+
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 afterEach(cleanup);
 

@@ -116,7 +116,7 @@ function WatchScreen() {
         </span>
       </div>
       <p className="adt-watch__title">{SAMPLE_TITLES[0]!.title}</p>
-      <p className="adt-watch__meta">5 min, captions on</p>
+      <p className="adt-watch__meta">5 min</p>
       <div className="adt-watch__actions">
         <Button variant="primary">My List</Button>
         <Button variant="secondary">Share</Button>

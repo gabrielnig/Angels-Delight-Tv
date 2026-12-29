@@ -7,15 +7,15 @@ export function Checklist({ items, compact }: { items: ChecklistItem[]; compact?
   return (
     <ul className="adm-checklist">
       {items.map((item) => (
-        <li key={item.key} className={item.done ? 'is-done' : 'is-open'}>
-          <Icon name={item.done ? 'check' : 'alert'} size={18} />
+        <li key={item.key} className={item.done ? 'is-done' : item.waiting ? 'is-waiting' : 'is-open'}>
+          <Icon name={item.done ? 'check' : item.waiting ? 'clock' : 'alert'} size={18} />
           <div>
             <p className="adm-list__title">
               {item.label}
-              <span className="adm-sr">{item.done ? ': done' : ': needs attention'}</span>
+              <span className="adm-sr">{item.done ? ': done' : item.waiting ? ': in progress' : ': needs attention'}</span>
             </p>
             {compact && item.done ? null : <p className="adm-list__sub">{item.detail}</p>}
-            {!item.done && item.fixHref ? (
+            {!item.done && !item.waiting && item.fixHref ? (
               <Link className="adm-link" href={item.fixHref}>
                 Fix this<span className="adm-sr">: {item.label}</span>
               </Link>

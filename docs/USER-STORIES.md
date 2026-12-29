@@ -1106,6 +1106,8 @@ As a viewer, I want my list the same everywhere, so that I trust it.
 
 ## M11 Captions (viewer side)
 
+Captions are switched off for the whole platform (D-452). The M11 stories describe the parked feature.
+
 ### M11-S01 Load approved captions only (Must)
 As a viewer, I want captions I can trust, so that I am not shown wrong text.
 - AC1: Given a video has tracks `approved` and `needs_review`, When the player loads, Then only the approved track is attached.
@@ -1740,6 +1742,7 @@ As an admin, I want to change my mind about a scheduled release, so that plans c
 - Empty: not applicable.
 
 ### M28-S05 Publish checklist gate (Must)
+Changed by D-453: only a prepared file and a title are required. Description, poster, category, rating and captions no longer block.
 As the owner, I want the publish rules enforced on the server, so that no incomplete video goes live.
 - AC1: Given a publish request, When any required item fails (encoding, poster, title, description, category, suitability, approved captions), Then the server returns 422 listing each missing item regardless of the UI.
 - AC2: Given an Admin override for captions, When used, Then it requires a reason and is audited.

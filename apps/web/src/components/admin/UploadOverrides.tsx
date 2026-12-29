@@ -16,8 +16,8 @@ export interface OverrideRow {
   id: string;
   name: string;
   size: number;
-  /** Registered: the draft exists, so the cells are read only. */
-  locked: boolean;
+  /** The draft exists and has these details. They can still be changed. */
+  saved: boolean;
   override: FileOverride;
 }
 
@@ -32,7 +32,7 @@ const SUITABILITY: Array<{ value: string; label: string }> = [
 
 /**
  * One row per file (M42-S19): title, category, series and episode, suitability. A cell that differs from
- * the shared form carries a Custom badge. Cells are read only once the draft exists.
+ * the shared form carries a Custom badge. Changes keep saving after the draft exists.
  */
 export function UploadOverrides({
   rows,
@@ -67,8 +67,7 @@ export function UploadOverrides({
           label={`Title for ${name}`}
           value={o.title ?? ''}
           placeholder={titleFromFileName(name)}
-          disabled={row.locked}
-          maxLength={120}
+          maxLength={200}
           onChange={(e) => onChange(row.id, { title: e.target.value })}
         />
       ),
@@ -76,7 +75,6 @@ export function UploadOverrides({
         <SelectField
           label={`Category for ${name}`}
           value={o.categoryIds?.[0] ?? ''}
-          disabled={row.locked}
           options={[{ value: '', label: SAME }, ...categories.map((c) => ({ value: c.id, label: c.name }))]}
           onChange={(e) => onChange(row.id, { categoryIds: e.target.value ? [e.target.value] : undefined })}
         />
@@ -85,7 +83,6 @@ export function UploadOverrides({
         <SelectField
           label={`Series for ${name}`}
           value={o.seriesId === undefined ? '' : o.seriesId === null ? NONE : o.seriesId}
-          disabled={row.locked}
           options={[
             { value: '', label: SAME },
             { value: NONE, label: 'No series' },
@@ -106,7 +103,7 @@ export function UploadOverrides({
           inputMode="numeric"
           value={o.episodeNumber ? String(o.episodeNumber) : ''}
           placeholder={shared.numberEpisodes ? 'Auto' : ''}
-          disabled={row.locked || !effectiveSeries}
+          disabled={!effectiveSeries}
           onChange={(e) =>
             onChange(row.id, { episodeNumber: e.target.value ? Math.max(1, Math.floor(Number(e.target.value))) : undefined })
           }
@@ -116,7 +113,6 @@ export function UploadOverrides({
         <SelectField
           label={`Suitability for ${name}`}
           value={o.suitability ?? ''}
-          disabled={row.locked}
           options={SUITABILITY}
           onChange={(e) =>
             onChange(row.id, { suitability: (e.target.value || undefined) as UploadSuitability | undefined })
@@ -140,7 +136,7 @@ export function UploadOverrides({
           Details for each file
         </h2>
         <p className="adm-muted" style={{ margin: 0 }}>
-          Change one file without touching the others. {SAME} until you edit a cell.
+          Optional. Titles come from the file names. Change one file without touching the others.
         </p>
       </div>
       <table className="adm-table">
@@ -182,11 +178,11 @@ export function UploadOverrides({
                   {c.suitability} {c.badges.suitability}
                 </td>
                 <td>
-                  {!row.locked && c.anyCustom ? (
+                  {c.anyCustom ? (
                     <Button variant="ghost" aria-label={`Reset ${row.name}`} onClick={() => onReset(row.id)}>
                       Reset
                     </Button>
-                  ) : row.locked ? (
+                  ) : row.saved ? (
                     <span className="adm-muted">Saved</span>
                   ) : null}
                 </td>
@@ -203,11 +199,16 @@ export function UploadOverrides({
               <strong>{row.name}</strong>
               <span className="adm-muted">{formatBytes(row.size)}</span>
               {c.title}
-              {c.category}
-              {c.series}
-              {c.episode}
-              {c.suitability}
-              {c.anyCustom && !row.locked ? (
+              <details>
+                <summary className="adm-link">Category, series and suitability</summary>
+                <div className="adm-stack">
+                  {c.category}
+                  {c.series}
+                  {c.episode}
+                  {c.suitability}
+                </div>
+              </details>
+              {c.anyCustom ? (
                 <Button variant="ghost" aria-label={`Reset ${row.name}`} onClick={() => onReset(row.id)}>
                   Reset
                 </Button>

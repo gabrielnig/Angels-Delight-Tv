@@ -84,13 +84,17 @@ describe('http transport against the real upload handlers', () => {
 
   it('shows the server reason when the server refuses the file', async () => {
     const { transport } = server();
-    const uploader = createUploader({ transport, sleep: async () => {} });
-    uploader.add({ ...fakeFile('clip.mp4', 1024), type: 'video/quicktime' });
+    const uploader = createUploader({
+      transport,
+      sleep: async () => {},
+      allowedExtensions: ['avi'],
+    });
+    uploader.add(fakeFile('clip.avi', 1024));
     await uploader.idle();
     const [lane] = uploader.getLanes();
     expect(lane!.status).toBe('failed');
     expect(lane!.message).toBe(
-      'The file type does not match its name. Remove it and choose another file.',
+      'This file type is not supported. Use MP4, MOV, MKV or WebM. Remove it and choose another file.',
     );
     expect(lane!.errorStatus).toBe(422);
   });

@@ -1,8 +1,8 @@
 import type { BulkIssue } from './bulk';
-import { localeInfo, type AccountRole } from '@ad/shared';
+import { DEFAULT_PUBLISH_RANK, localeInfo, type AccountRole } from '@ad/shared';
 import { can } from '@/lib/admin/can';
 import type { Suitability, VideoRecord } from './types';
-import { canPublish } from './video-rules';
+import { canPublish, effectiveMaturityRank, isPreparing } from './video-rules';
 import type { PublishRules } from './video-rules';
 
 export interface VideoPatch {
@@ -23,33 +23,42 @@ export interface VideoPatch {
 export type PatchResult =
   { ok: true; value: VideoPatch } | { ok: false; errors: Record<string, string> };
 
+/** The database limits. Longer text is cut to fit, so length never stops a save (D-453). */
+export const MAX_TITLE = 200;
+export const MAX_DESCRIPTION = 5000;
+export const MAX_TAGS = 50;
+const MAX_SLUG = 120;
+
+/** Turns whatever was typed into a web address part: "My Video!" becomes "my-video". */
+export function cleanSlug(text: string): string {
+  return text
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .slice(0, MAX_SLUG)
+    .replace(/^-+|-+$/g, '');
+}
+
 /** Whitelist and validate an edit. Unknown keys are dropped, never copied across. */
 export function validateVideoPatch(input: VideoPatch, validCategoryIds: Set<string>): PatchResult {
   const value: VideoPatch = {};
   const errors: Record<string, string> = {};
   if (input.title !== undefined) {
-    const title = input.title.trim();
+    const title = input.title.trim().slice(0, MAX_TITLE).trim();
     if (!title) errors.title = 'Add a title.';
-    else if (title.length > 120) errors.title = 'Keep the title under 120 characters.';
     else value.title = title;
   }
   if (input.slug !== undefined) {
-    const slug = input.slug.trim();
-    if (slug.length < 3 || slug.length > 120)
-      errors.slug = 'Use 3 to 120 characters for the address.';
-    else if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug))
-      errors.slug = 'Use lower case letters, numbers and single hyphens only for the address.';
-    else value.slug = slug;
+    // Too short to be an address: the one it already has stays.
+    const slug = cleanSlug(input.slug);
+    if (slug.length >= 3) value.slug = slug;
   }
   if (input.description !== undefined) {
-    if (input.description.length > 500)
-      errors.description = 'Keep the description under 500 characters.';
-    else value.description = input.description.trim();
+    value.description = input.description.trim().slice(0, MAX_DESCRIPTION).trim();
   }
   if (input.tags !== undefined) {
-    const tags = input.tags.map((t) => t.trim()).filter(Boolean);
-    if (tags.length > 10) errors.tags = 'Use at most 10 tags.';
-    else value.tags = tags;
+    value.tags = input.tags.map((t) => t.trim()).filter(Boolean).slice(0, MAX_TAGS);
   }
   if (input.categoryIds !== undefined) {
     if (input.categoryIds.every((id) => validCategoryIds.has(id)))
@@ -90,7 +99,7 @@ export interface PublishRequest {
 }
 
 /** `reauth` means the action needs a recent password confirmation first. The screen asks and tries again. */
-export type CommandResult = { ok: true } | { ok: false; error: string; reauth?: true };
+export type CommandResult = { ok: true; whenReady?: boolean } | { ok: false; error: string; reauth?: true };
 
 export function schedulePublish(
   video: VideoRecord,
@@ -118,12 +127,20 @@ export function schedulePublish(
       };
     }
   }
+  if (request.mode === 'schedule' && isPreparing(video))
+    return {
+      ok: false,
+      error: 'Scheduling opens when the video is ready. Publish now works already.',
+    };
+  if (effectiveMaturityRank(video) === null) video.maturityRank = DEFAULT_PUBLISH_RANK;
   if (request.mode === 'schedule') {
     const at = Date.parse(request.at ?? '');
     if (!Number.isFinite(at) || at <= now)
       return { ok: false, error: 'Pick a time in the future.' };
     video.publishState = 'scheduled';
     video.publishAt = new Date(at).toISOString();
+  } else if (isPreparing(video)) {
+    video.publishWhenReady = true;
   } else {
     video.publishState = 'published';
     video.publishedAt = video.publishedAt ?? new Date(now).toISOString();
@@ -131,7 +148,7 @@ export function schedulePublish(
   }
   if (override) video.captionOverrideReason = override;
   video.updatedAt = new Date(now).toISOString();
-  return { ok: true };
+  return video.publishWhenReady ? { ok: true, whenReady: true } : { ok: true };
 }
 
 const MIN_CAPTIONS_OFF_REASON = 5;

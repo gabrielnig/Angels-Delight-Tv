@@ -1,8 +1,11 @@
 import { PipelineError } from '@ad/video';
 import { FakeBoss, MemoryMirror } from '@ad/queue/testing';
 import { createLogger } from '@ad/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { registerTranslateHandlers } from './translate-handlers';
+
+// These are the caption rules, kept working while the feature is parked (D-452).
+vi.mock('@ad/shared/features', () => ({ CAPTIONS_FEATURE: true }));
 
 const VID = '0192f0a0-0000-7000-8000-0000000000aa';
 

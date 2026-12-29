@@ -112,8 +112,11 @@ export const realVideoService: VideoService = {
       captionOverride = { reason };
     }
     try {
-      await publish(ctx, catalogActor(actor), 'video', id, { publishAt, captionOverride });
-      return { ok: true };
+      const done = await publish(ctx, catalogActor(actor), 'video', id, {
+        publishAt,
+        captionOverride,
+      });
+      return done.whenReady ? { ok: true, whenReady: true } : { ok: true };
     } catch (error) {
       if (error instanceof ValidationFailed) {
         const missing = error.fields.checklist;

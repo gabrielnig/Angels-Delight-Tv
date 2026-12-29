@@ -1,3 +1,4 @@
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { can } from '@/lib/admin/can';
 import type { AdminStore } from './store';
 import type { AdminActor, TileState } from './types';
@@ -104,7 +105,7 @@ export function buildDashboard(
     });
   }
   for (const video of live.filter(
-    (v) => v.captionState === 'needs_review' && v.status === 'ready',
+    (v) => CAPTIONS_FEATURE && v.captionState === 'needs_review' && v.status === 'ready',
   )) {
     const since = relativeDay(Date.parse(video.updatedAt), now);
     attention.push({
@@ -144,7 +145,7 @@ export function buildDashboard(
         id: `ready_${video.id}`,
         kind: 'ready',
         title: `${video.title} is ready to publish`,
-        detail: 'All checks passed. Waiting for a decision.',
+        detail: 'Press Publish when you want viewers to see it.',
         actionLabel: 'Publish',
         href: `/admin/videos/${video.id}`,
       });

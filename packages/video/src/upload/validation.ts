@@ -1,17 +1,7 @@
 import { ValidationFailed, base32Random, type RandomSource } from '@ad/shared';
 
-export const ALLOWED_EXTENSIONS = ['mp4', 'mov', 'mkv', 'webm'] as const;
+export const ALLOWED_EXTENSIONS = ['mp4', 'm4v', 'mov', 'mkv', 'webm', '3gp'] as const;
 export type VideoExtension = (typeof ALLOWED_EXTENSIONS)[number];
-
-const MIME_BY_EXTENSION: Record<VideoExtension, string[]> = {
-  mp4: ['video/mp4'],
-  mov: ['video/quicktime', 'video/mp4'],
-  mkv: ['video/x-matroska', 'video/matroska', 'video/webm'],
-  webm: ['video/webm'],
-};
-
-/** Browsers often send nothing for mkv and mov. The extension and later the magic bytes decide. */
-const GENERIC_MIME = new Set(['', 'application/octet-stream']);
 
 export interface UploadLimits {
   maxBytes: number;
@@ -64,11 +54,9 @@ export function validateUploadRequest(input: UploadRequest, limits: UploadLimits
   } else if (input.size > limits.maxBytes) {
     fields.size = [`This file is larger than the ${formatLimit(limits.maxBytes)} limit.`];
   }
-  const mime = String(input.type ?? '').toLowerCase();
-  const allowedMime = MIME_BY_EXTENSION[extension as VideoExtension];
-  if (allowedMime && !GENERIC_MIME.has(mime) && !allowedMime.includes(mime)) {
-    fields.type = ['The file type does not match its name.'];
-  }
+  // Phones label the same file in many ways, so a declared type never refuses one. The magic bytes decide (D-453).
+  const declared = String(input.type ?? '').toLowerCase();
+  const mime = /^video\/[a-z0-9.+-]{1,60}$/.test(declared) ? declared : '';
   if (!FINGERPRINT.test(String(input.fingerprint ?? ''))) {
     fields.fingerprint = ['The file identifier is not valid.'];
   }

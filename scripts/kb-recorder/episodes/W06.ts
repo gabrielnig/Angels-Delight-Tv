@@ -10,7 +10,7 @@ const episode: Episode = {
   screens: ['/admin/videos/[id]/markers'],
   actions: ['video.markers'],
   dependsOn: ['apps/web/src/app/admin/(shell)/videos/[id]/markers', 'apps/web/src/components/admin/MarkerEditor.tsx'],
-  next: 'W07 Edit captions in detail',
+  next: 'W10 Read Analytics',
   steps: [
     {
       caption: 'Choose **Videos** in the side menu.',

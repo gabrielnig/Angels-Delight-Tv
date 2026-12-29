@@ -48,7 +48,7 @@ You need to be a Super admin. Have the person's email address and decide their r
 The invite appears under **Pending invites** with the role, who invited them and the day it expires. The person gets an email with a link that works for 7 days and can be used once. They choose a password and set up two step sign in when they open it.
 
 > [!NOTE]
-> Roles: **Editor** looks after videos, captions and Home. **Admin** also sets the look, pages and viewer accounts. **Super admin** also controls the team and the switches. The table **What each role can do** at the bottom of the screen lists every action.
+> Roles: **Editor** looks after videos and Home. **Admin** also sets the look, pages and viewer accounts. **Super admin** also controls the team and the switches. The table **What each role can do** at the bottom of the screen lists every action.
 
 ## If something goes wrong
 - **The email did not arrive, or a message says the invite was saved but the email could not be sent.** The invite exists. Ask the person to check spam, then click **Resend invite** under **Pending invites**. If it keeps failing, see [Emails are not arriving](help:T15).

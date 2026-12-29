@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { seedStore } from '@/lib/data/admin/store';
 import { queryVideos } from '@/lib/data/admin/video-queries';
 
@@ -9,6 +9,14 @@ const replace = vi.fn();
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace, refresh: vi.fn() }),
   usePathname: () => '/admin/videos',
+}));
+
+// Off as shipped (D-452). The caption tests switch it on, so the parked feature stays tested.
+const feature = vi.hoisted(() => ({ captions: false }));
+vi.mock('@ad/shared/features', () => ({
+  get CAPTIONS_FEATURE() {
+    return feature.captions;
+  },
 }));
 
 const { VideosList } = await import('./VideosList');
@@ -24,7 +32,7 @@ function setup(
 ) {
   const bulk = vi.fn(async (_ids: string[], _action: unknown, _bulkId: string) => ({
     succeeded: ['a'],
-    failed: [{ id: page.items[1]!.id, reason: 'Not ready: Poster needs attention first.' }],
+    failed: [{ id: page.items[1]!.id, reason: 'Not ready: Title needs attention first.' }],
   }));
   const undo = vi.fn(async () => ({ succeeded: ['a'], failed: [] }));
   const matching = vi.fn(async () => Array.from({ length: 48 }, (_, i) => `m-${i}`));
@@ -94,7 +102,23 @@ describe('VideosList bulk maturity rating (M44-S13)', () => {
   });
 });
 
+describe('VideosList with captions off', () => {
+  it('has no captions filter, column, badge or bulk action', async () => {
+    setup();
+    await pick(1);
+    expect(document.body.textContent).not.toMatch(/caption/i);
+    expect(screen.queryByLabelText('Captions')).toBeNull();
+  });
+});
+
 describe('VideosList captions for viewers', () => {
+  beforeAll(() => {
+    feature.captions = true;
+  });
+  afterAll(() => {
+    feature.captions = false;
+  });
+
   it('is offered to admins and disabled with a reason for editors', async () => {
     setup({ role: 'editor' });
     await pick(1);
@@ -178,7 +202,7 @@ describe('VideosList', () => {
     await waitFor(() =>
       expect(screen.getAllByText(/1 could not be changed/).length).toBeGreaterThan(0),
     );
-    expect(screen.getByText(/Poster needs attention first/)).toBeInTheDocument();
+    expect(screen.getByText(/Title needs attention first/)).toBeInTheDocument();
   });
 
   it('partial failure shows the report with Retry on retryable ones', async () => {
@@ -187,7 +211,7 @@ describe('VideosList', () => {
       failed: [
         {
           id: page.items[1]!.id,
-          reason: 'Not ready: Poster needs attention first.',
+          reason: 'Not ready: Title needs attention first.',
           retryable: false,
         },
         { id: page.items[2]!.id, reason: 'Something went wrong.', retryable: true },

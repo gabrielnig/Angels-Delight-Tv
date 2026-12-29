@@ -189,6 +189,8 @@ Safe to repeat: files already imported (matched by checksum) are skipped, and an
 
 ### 10. Caption review (client paced)
 
+Skip this step while captions are off (D-452).
+
 In the admin, open each video's captions, fix names and Nigerian English terms, and publish. Captions auto generated from audio need review. Aligned scripts usually need only a spot check.
 
 ### 11. Smoke checklist (15 min)

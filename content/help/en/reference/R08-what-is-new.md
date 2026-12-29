@@ -19,7 +19,7 @@ Read what changed in each release of the admin area. Each release has the same f
 A new release note is added every time ARKDEV puts a new version of the site live. The newest release is first. A release note only lists changes you can see or use.
 
 ## Steps
-1. Release 1.0, new: the Help centre, with guides, short silent videos with captions, a glossary and search from every screen.
+1. Release 1.0, new: the Help centre, with guides, short silent videos, a glossary and search from every screen.
 2. Release 1.0, changed: nothing yet. Later releases list here any screen, button or word that moved or changed.
 3. Release 1.0, fixed: nothing yet. Later releases list here any problem that was fixed and how to check it.
 4. Release 1.0, what to do: nothing. Later releases say here if you need to change a setting or learn a new step.

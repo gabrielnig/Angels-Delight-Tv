@@ -1,7 +1,7 @@
 import { eq } from 'drizzle-orm';
 import { captions, captionTracks, settings, type videos } from '@ad/db';
 import { uuidv7 } from '@ad/shared';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createViewerTestDb,
   integrationEnabled,
@@ -15,6 +15,9 @@ import { findTitle } from './detail';
 import { fetchCards } from './titles';
 import type { CatalogContext } from './types';
 import { fetchVideoCards } from './videos';
+
+/** Captions are switched off (D-452). These tests keep the parked feature working, so they switch it on. */
+vi.mock('@ad/shared/features', () => ({ CAPTIONS_FEATURE: true }));
 
 const ctx: CatalogContext = { mediaOrigin: 'https://media.test', now: () => NOW };
 

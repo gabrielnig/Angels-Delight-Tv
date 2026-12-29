@@ -1,5 +1,6 @@
 'use client';
 
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import {
   createHttpProgressSink,
   createHttpSessionProvider,
@@ -403,7 +404,7 @@ export function WatchClient({
               appOrigin={origin}
               sessionProvider={sessionProvider}
               progressSink={progressSink}
-              captions={data.captions}
+              captions={CAPTIONS_FEATURE ? data.captions : []}
               t={msg}
               uiLanguage={locale}
               spriteUrl={data.spriteUrl ?? null}

@@ -22,7 +22,7 @@ const episode: Episode = {
     },
     {
       caption: 'Check the job **Email: Invite to sade@example.test**.',
-      note: 'The Jobs tab lists work that failed, such as encodes, captions and emails. A failed email job means the mail service refused the message. Retry it, or Discard it. Only Super admins can do either.',
+      note: 'The Jobs tab lists work that failed, such as encodes and emails. A failed email job means the mail service refused the message. Retry it, or Discard it. Only Super admins can do either.',
       run: async (s) => highlight(s, s.page.getByText('Email: Invite to sade@example.test').first(), 2600),
       shot: {
         name: 'email-job',
@@ -36,7 +36,7 @@ const episode: Episode = {
     },
     {
       caption: 'Check the **Storage used** figure and the list.',
-      note: 'The list shows what takes the space: videos, posters, captions and other files. The estimate says when you will reach your budget.',
+      note: 'The list shows what takes the space: videos, posters and other files. The estimate says when you will reach your budget.',
       run: async (s) => highlight(s, s.page.getByText('Storage used').first(), 2600),
       shot: {
         name: 'storage',

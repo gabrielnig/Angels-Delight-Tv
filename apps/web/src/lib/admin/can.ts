@@ -1,3 +1,4 @@
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { roleAtLeast, type AccountRole } from '@ad/shared';
 
 /**
@@ -56,7 +57,10 @@ const MATRIX = {
 } as const satisfies Record<string, Exclude<AccountRole, 'viewer'>>;
 
 export type AdminAction = keyof typeof MATRIX;
-export const ADMIN_ACTIONS = Object.keys(MATRIX) as AdminAction[];
+/** Every action people can be shown. The caption ones are left out while that feature is off (D-452). */
+export const ADMIN_ACTIONS = (Object.keys(MATRIX) as AdminAction[]).filter(
+  (action) => CAPTIONS_FEATURE || !action.startsWith('caption.'),
+);
 
 export function requiredRole(action: AdminAction): Exclude<AccountRole, 'viewer'> {
   return MATRIX[action];

@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- Uploading and publishing need only a file. The title comes from the file name, every other detail is optional, nothing has a shortest length, and Publish can be pressed on the upload row while the file is still on its way. The video goes live by itself when it is ready. WebM, M4V and 3GP files are accepted. Migration 0063. Decisions D-453 and D-454
+
+### Removed
+- Captions are switched off everywhere with one flag, `CAPTIONS_FEATURE`, because the videos already have captions in the picture. The code and saved data are kept. Decision D-452
+
 ### Added
 - Lane L15a (M45): the Share sheet. One Share control that always opens a bottom sheet (under 600 px) or popover with Copy link, WhatsApp, Facebook, X, Telegram, Email, Messages and More (device menu), a title preview, a link field with Copy, a polite Copied status, swipe down, focus trap and offline handling. Shared from the title page, series page, hero, hover card, Continue menu, watch page and end screens, always with the clean canonical link, hidden for kids. Share channels setting extended with Telegram and Messages (default all six). Anonymous `share` analytics event (place and title kind only). Audit, mockups S200 to S203 and review. Decision D-391, stories M45-S25 to S27.
 - Lane L15b slice 3 (M45): Share card page for every video and series (`/admin/videos/[id]/share`, `/admin/series/[id]/share`). Share title and description with live WhatsApp, Facebook and X cards, limits and plain messages, audit entries, migration 0061 (`share_title`, `share_description`). The words reach the page tags, the share picture overlay and JSON-LD. Custom share picture upload is left for later

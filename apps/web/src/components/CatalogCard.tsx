@@ -1,5 +1,6 @@
 'use client';
 
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { watchHref } from '@/lib/watch-key';
 import { useT } from '../lib/i18n/provider';
 import { useState } from 'react';
@@ -134,7 +135,7 @@ export function CatalogCard({
         href={itemHref(item)}
         thumbnail={item.thumbnail}
         {...seriesCounts(item)}
-        hasCaptions={item.hasCaptions}
+        hasCaptions={CAPTIONS_FEATURE && item.hasCaptions}
         priority={priority}
         inList={inList}
         onToggleList={onToggle}
@@ -157,7 +158,7 @@ export function CatalogCard({
         subject={item.categoryName}
         playHref={watchHref(item)}
         priority={priority}
-        hasCaptions={item.hasCaptions}
+        hasCaptions={CAPTIONS_FEATURE && item.hasCaptions}
         inList={inList}
         onToggleList={onToggle}
         mostLiked={item.mostLiked}

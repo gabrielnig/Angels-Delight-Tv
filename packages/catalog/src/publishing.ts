@@ -11,6 +11,8 @@ import {
   isStaffRole,
   isAdminRole,
 } from '@ad/shared';
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
+import { DEFAULT_PUBLISH_RANK } from '@ad/shared';
 import { rowsOf } from './sql';
 import { refreshSearchTermsSafe } from './search-quality';
 import type { Tx } from './types';
@@ -25,8 +27,7 @@ export interface PublishingContext {
   captionsDefaultAvailable?: boolean;
 }
 
-export type ChecklistKey =
-  'encoding' | 'title' | 'description' | 'poster' | 'category' | 'captions' | 'maturity';
+export type ChecklistKey = 'encoding' | 'title' | 'captions';
 
 export interface ChecklistItem {
   key: ChecklistKey;
@@ -46,6 +47,8 @@ export interface PublishResult {
   publishState: 'draft' | 'scheduled' | 'published' | 'unpublished';
   publishAt: string | null;
   publishedAt: string | null;
+  /** Publish was pressed while the video is still being prepared. It goes live by itself when it is ready. */
+  whenReady?: boolean;
 }
 
 export interface PublishInput {
@@ -60,11 +63,7 @@ const MIN_OVERRIDE_REASON = 5;
 const LABELS: Record<ChecklistKey, string> = {
   encoding: 'Encoding is finished',
   title: 'Add a title',
-  description: 'Add a description',
-  poster: 'Choose a poster',
-  category: 'Put it in at least one category',
   captions: 'Approve captions',
-  maturity: 'Choose a maturity rating',
 };
 
 function assertStaff(actor: Actor): void {
@@ -85,7 +84,10 @@ function resultOf(row: {
   };
 }
 
-/** The server side publish gate (M28-S05). The UI lists the same items, but this is the one that decides. */
+/**
+ * The server side publish gate (M28-S05). The UI lists the same items, but this is the one that decides. Only what
+ * would leave viewers with nothing to play or read blocks: a prepared file and a title (D-453).
+ */
 export async function evaluateChecklist(
   tx: Tx,
   target: PublishTarget,
@@ -96,28 +98,19 @@ export async function evaluateChecklist(
     target === 'video'
       ? await tx.execute(sql`
           SELECT (v.status = 'ready' AND EXISTS (SELECT 1 FROM video_keys k WHERE k.video_id = v.id)) AS encoding, char_length(btrim(v.title)) > 0 AS title,
-            char_length(btrim(coalesce(v.description, ''))) > 0 AS description,
-            EXISTS (SELECT 1 FROM assets a WHERE a.id = v.poster_asset_id AND a.status = 'ready') AS poster,
-            EXISTS (SELECT 1 FROM video_categories vc WHERE vc.video_id = v.id) AS category,
             EXISTS (SELECT 1 FROM caption_tracks ct WHERE ct.video_id = v.id AND ct.approved_caption_id IS NOT NULL
               AND (v.language = 'auto' OR ct.language = v.language)) AS captions,
-            (v.maturity_rank IS NOT NULL) AS maturity,
             v.captions_enabled AS captions_enabled
           FROM videos v WHERE v.id = ${id}::uuid`)
       : await tx.execute(sql`
-          SELECT true AS encoding, char_length(btrim(s.title)) > 0 AS title,
-            char_length(btrim(coalesce(s.description, ''))) > 0 AS description,
-            EXISTS (SELECT 1 FROM assets a WHERE a.id = s.poster_asset_id AND a.status = 'ready') AS poster,
-            EXISTS (SELECT 1 FROM series_categories sc WHERE sc.series_id = s.id) AS category,
-            true AS captions,
-            (s.maturity_rank IS NOT NULL) AS maturity
+          SELECT true AS encoding, char_length(btrim(s.title)) > 0 AS title, true AS captions
           FROM series s WHERE s.id = ${id}::uuid`);
   const row = rowsOf<Record<ChecklistKey, boolean> & { captions_enabled?: boolean | null }>(result)[0];
   if (!row) throw new NotFound('Not found');
   const keys: ChecklistKey[] =
     target === 'video'
-      ? ['encoding', 'title', 'description', 'poster', 'category', 'captions', 'maturity']
-      : ['title', 'description', 'poster', 'category', 'maturity'];
+      ? ['encoding', 'title', ...(CAPTIONS_FEATURE ? (['captions'] as const) : [])]
+      : ['title'];
   // Captions switched off (own choice, or following a site default of off) satisfy the gate (L3, D-184).
   const captionsOff =
     target === 'video' && (row.captions_enabled ?? options.captionsDefaultAvailable ?? true) === false;
@@ -156,10 +149,15 @@ async function applyState(
     publishState: PublishResult['publishState'];
     publishAt: Date | null;
     publishedAt?: Date;
+    publishWhenReady?: boolean;
   },
 ): Promise<PublishResult> {
-  const table = target === 'video' ? videos : series;
-  const [row] = await tx.update(table).set(values).where(eq(table.id, id)).returning();
+  if (target === 'series') {
+    const { publishWhenReady: _videosOnly, ...rest } = values;
+    const [row] = await tx.update(series).set(rest).where(eq(series.id, id)).returning();
+    return resultOf(row!);
+  }
+  const [row] = await tx.update(videos).set(values).where(eq(videos.id, id)).returning();
   return resultOf(row!);
 }
 
@@ -179,7 +177,7 @@ export async function publish(
   if (input.publishAt && input.publishAt.getTime() <= now.getTime()) {
     throw new ValidationFailed({ publishAt: ['Pick a time in the future'] });
   }
-  const override = input.captionOverride;
+  const override = CAPTIONS_FEATURE ? input.captionOverride : undefined;
   if (override) {
     if (!isAdminRole(actor.role)) throw new Forbidden('Only an admin can override captions');
     if (override.reason.trim().length < MIN_OVERRIDE_REASON) {
@@ -189,6 +187,13 @@ export async function publish(
 
   return withAccount(ctx.db, actor, async (tx) => {
     const current = await lockTarget(tx, target, id);
+    if (target === 'video' && 'status' in current && PREPARING.has(current.status)) {
+      if (input.publishAt)
+        throw new ValidationFailed({
+          publishAt: ['Scheduling opens when the video is ready. Publish now works already.'],
+        });
+      return publishWhenReady(tx, actor, current);
+    }
     const checklist = await evaluateChecklist(tx, target, id, {
       requireApprovedCaptions: (ctx.requireApprovedCaptions ?? true) && !override,
       captionsDefaultAvailable: ctx.captionsDefaultAvailable,
@@ -197,10 +202,12 @@ export async function publish(
 
     const scheduling = input.publishAt !== undefined;
     if (!scheduling && current.publishState === 'published') return resultOf(current);
+    await rateIfMissing(tx, target, id);
     const result = await applyState(tx, target, id, {
       publishState: scheduling ? 'scheduled' : 'published',
       publishAt: scheduling ? input.publishAt! : null,
       publishedAt: scheduling ? undefined : (current.publishedAt ?? now),
+      publishWhenReady: false,
     });
     await refreshSearchTermsSafe(tx);
     if (override && target === 'video')
@@ -225,6 +232,40 @@ export async function publish(
   });
 }
 
+const PREPARING: ReadonlySet<string> = new Set(['uploading', 'uploaded', 'validating', 'encoding']);
+
+/** An unrated title would be hidden from guests as if it were 18, so publishing gives it the default (D-453). */
+async function rateIfMissing(tx: Tx, target: PublishTarget, id: string): Promise<void> {
+  const table = target === 'video' ? videos : series;
+  await tx
+    .update(table)
+    .set({
+      maturityRank: sql`CASE WHEN ${table.kidsSafe} THEN 0 ELSE ${sql.raw(String(DEFAULT_PUBLISH_RANK))} END`,
+    })
+    .where(and(eq(table.id, id), sql`${table.maturityRank} IS NULL`));
+}
+
+/** Publish pressed before the file is prepared: remember it, and the encoder publishes when it is ready (D-454). */
+async function publishWhenReady(
+  tx: Tx,
+  actor: Actor,
+  current: typeof videos.$inferSelect,
+): Promise<PublishResult> {
+  if (current.publishWhenReady) return { ...resultOf(current), whenReady: true };
+  await rateIfMissing(tx, 'video', current.id);
+  await tx.update(videos).set({ publishWhenReady: true }).where(eq(videos.id, current.id));
+  await writeAudit(tx, {
+    action: 'video.publish',
+    outcome: 'success',
+    actorAccountId: actor.accountId,
+    actorRole: actor.role,
+    targetType: 'video',
+    targetId: current.id,
+    summary: `Set ${current.title} to go live as soon as it is ready`,
+  });
+  return { ...resultOf(current), whenReady: true };
+}
+
 /** Hides a published or scheduled title. Viewer progress and lists are kept (M28-S03). */
 export async function unpublish(
   ctx: PublishingContext,
@@ -235,12 +276,27 @@ export async function unpublish(
   assertStaff(actor);
   return withAccount(ctx.db, actor, async (tx) => {
     const current = await lockTarget(tx, target, id);
+    const waiting = 'publishWhenReady' in current && current.publishWhenReady;
+    if (waiting && current.publishState !== 'published' && current.publishState !== 'scheduled') {
+      await tx.update(videos).set({ publishWhenReady: false }).where(eq(videos.id, id));
+      await writeAudit(tx, {
+        action: 'video.unpublish',
+        outcome: 'success',
+        actorAccountId: actor.accountId,
+        actorRole: actor.role,
+        targetType: 'video',
+        targetId: id,
+        summary: `${current.title} no longer goes live when it is ready`,
+      });
+      return resultOf(current);
+    }
     if (current.publishState !== 'published' && current.publishState !== 'scheduled') {
       throw new Conflict('Only a published or scheduled title can be unpublished');
     }
     const result = await applyState(tx, target, id, {
       publishState: 'unpublished',
       publishAt: null,
+      publishWhenReady: false,
     });
     await refreshSearchTermsSafe(tx);
     await writeAudit(tx, {

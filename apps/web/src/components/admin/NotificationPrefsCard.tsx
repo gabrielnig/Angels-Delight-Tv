@@ -1,5 +1,6 @@
 'use client';
 
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { useState, useTransition } from 'react';
 import { SelectField, Switch } from './fields';
 
@@ -28,12 +29,18 @@ interface Props {
 }
 
 const ROWS: Array<{ key: SwitchKey; label: string; hint: string }> = [
-  { key: 'failures', label: 'Failures', hint: 'Encoding or caption jobs that could not finish.' },
-  {
-    key: 'captionsReady',
-    label: 'Captions ready to review',
-    hint: 'When new captions are waiting for you.',
-  },
+  { key: 'failures', label: 'Failures', hint: CAPTIONS_FEATURE
+      ? 'Encoding or caption jobs that could not finish.'
+      : 'Videos that could not be prepared.' },
+  ...(CAPTIONS_FEATURE
+    ? ([
+        {
+          key: 'captionsReady',
+          label: 'Captions ready to review',
+          hint: 'When new captions are waiting for you.',
+        },
+      ] as const)
+    : []),
   {
     key: 'dailySummary',
     label: 'Daily summary',
@@ -95,7 +102,7 @@ export function NotificationPrefsCard({ prefs, save }: Props) {
       </ul>
       <SelectField
         label="How often"
-        hint="When failure and caption emails arrive. Summaries list everything new since the last one."
+        hint={`When ${CAPTIONS_FEATURE ? 'failure and caption' : 'failure'} emails arrive. Summaries list everything new since the last one.`}
         value={values.emailFrequency}
         disabled={pending}
         options={FREQUENCIES}

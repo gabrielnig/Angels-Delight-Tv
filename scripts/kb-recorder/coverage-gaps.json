@@ -8,7 +8,6 @@
   "actions": [
     "audit.export",
     "audit.security",
-    "caption.override",
     "i18n.approve",
     "users.bulk"
   ],
@@ -19,7 +18,6 @@
     "seo.share_play_badge",
     "seo.share_title_overlay",
     "seo.twitter_handle",
-    "translation.glossary",
     "trending.max_age_hours",
     "trending.min_site_plays",
     "trending.min_titles",
@@ -30,8 +28,6 @@
   ],
   "statuses": [
     "video:uploaded",
-    "video:validating",
-    "caption:rejected",
-    "caption:superseded"
+    "video:validating"
   ]
 }

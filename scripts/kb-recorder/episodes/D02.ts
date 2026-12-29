@@ -39,7 +39,7 @@ const episode: Episode = {
     },
     {
       caption: 'Choose a file from your computer.',
-      note: 'A box from your computer opens. Pick one MP4, MOV or MKV file.',
+      note: 'A box from your computer opens. Pick one MP4, MOV, MKV or WebM file.',
       holdMs: 2500,
       run: async (s) => {
         await s.page.getByText('demo_lesson.mp4').filter({ visible: true }).first().waitFor();

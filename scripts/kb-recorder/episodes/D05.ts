@@ -79,7 +79,7 @@ const episode: Episode = {
     },
     {
       caption: 'Type "naira, money, counting" in the **Tags** box.',
-      note: 'Separate tags with commas. You can add up to 10.',
+      note: 'Separate tags with commas. Add as many as you like.',
       holdMs: 1800,
       run: async (s) => {
         await typeInto(s, 'Tags', 'naira, money, counting');

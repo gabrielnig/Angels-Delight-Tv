@@ -27,7 +27,7 @@ Find your own [role](glossary:role) and learn what the three staff roles can do.
 - **Who can do this:** every staff member.
 - **Time:** about 3 minutes.
 - There are three staff roles. Each role can do everything the roles below it can do.
-- An [Editor](glossary:editor) looks after content: uploads, details, captions, series, categories, the Home page and analytics.
+- An [Editor](glossary:editor) looks after content: uploads, details, series, categories, the Home page and analytics.
 - An [Admin](glossary:admin) can also change the look and settings of the site, move videos to Trash, manage viewer accounts and read the audit log.
 - A [Super admin](glossary:super-admin) can also invite and manage staff, change features and limits, and run failed jobs again.
 

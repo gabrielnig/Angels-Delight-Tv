@@ -43,7 +43,7 @@ Any staff role can do this. For a password change you need your inbox or your au
    Use this when you left yourself signed in on a shared computer. Sign out only the other devices, not this browser.
    ![The list of places you are signed in, marked 1](../../media/C13/C13-07-devices-desktop.webp)
 8. Check the **Email notifications** card.
-   Choose which emails you get: failures, captions ready to review and a daily summary. Security emails like password resets are always sent.
+   Choose which emails you get: failures and a daily summary. Security emails like password resets are always sent.
 <!-- /kb:steps -->
 
 ## What you should see
@@ -53,7 +53,7 @@ The message **Name saved.** appears. The device you signed out disappears from *
 > To move from an authenticator app to emailed codes, click **Switch to emailed codes** on the **Security** card. First click **Send test code** and enter the code, so we know the email reaches you. Then enter your password and a code from your app, or choose **Confirm with an emailed code instead**. Your app and its recovery codes stop working and your other devices are signed out, and we email you to say the method changed. To go back, click **Switch to an authenticator app**, enter your password, scan the new QR code and save the new recovery codes. The switch is blocked while email is not set up, the site is set to authenticator apps, or your address is not verified. A Super admin can allow emailed codes in Site settings, Security.
 
 > [!NOTE]
-> The **Password** card changes your password: type your **Current password**, a **New password**, **Confirm new password** and a code (choose **Email me a code** or use your app), then click **Change password**. This signs you out on your other devices and forgets remembered devices. **Make new recovery codes** (authenticator only) replaces your old codes, so save the new ones somewhere safe. Under **Email notifications** you choose **Failures**, **Captions ready to review** and **Daily summary**, and **How often** they arrive.
+> The **Password** card changes your password: type your **Current password**, a **New password**, **Confirm new password** and a code (choose **Email me a code** or use your app), then click **Change password**. This signs you out on your other devices and forgets remembered devices. **Make new recovery codes** (authenticator only) replaces your old codes, so save the new ones somewhere safe. Under **Email notifications** you choose **Failures** and **Daily summary**, and **How often** they arrive.
 
 ## If something goes wrong
 - **Change password will not work.** Check the rules under the New password box. The password needs at least 10 characters and must not be common or your email.

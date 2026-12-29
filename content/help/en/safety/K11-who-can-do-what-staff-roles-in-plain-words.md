@@ -30,8 +30,8 @@ Give people the lowest role that lets them do their job.
 
 | Role | Can do | Cannot do |
 |---|---|---|
-| **Editor** | Upload, edit and publish videos. Review captions. Manage series, categories and Home. See analytics. Manage sponsor drafts. | Move a video to Trash or delete it for good. See viewer accounts. Change theme or settings. Read the audit log. |
-| **Admin** | Everything an Editor does, plus Trash, captions overrides, viewer accounts, suspend, theme, site settings, donations, the audit log (content actions) and system health. | Invite people or change roles. Change features and limits. Delete a viewer account. Export the audit log. |
+| **Editor** | Upload, edit and publish videos. Manage series, categories and Home. See analytics. Manage sponsor drafts. | Move a video to Trash or delete it for good. See viewer accounts. Change theme or settings. Read the audit log. |
+| **Admin** | Everything an Editor does, plus Trash, viewer accounts, suspend, theme, site settings, donations, the audit log (content actions) and system health. | Invite people or change roles. Change features and limits. Delete a viewer account. Export the audit log. |
 | **Super admin** | Everything, including Roles and invites, features and limits, deleting a viewer account at the owner's request, security entries in the audit log, exports and failed jobs. | Change their own role. The last Super admin cannot be demoted. |
 
 The fastest way to be sure is the table on the **Roles and invites** screen. It is read only and always matches what the site enforces.

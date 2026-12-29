@@ -1,3 +1,4 @@
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import type { AdminStore } from './store';
 import type { StorageUsage } from './types';
 import type { CommandResult } from './video-commands';
@@ -174,16 +175,20 @@ export function seedSystem(now: number): { jobs: AdminStore['jobs']; storage: St
         lastError: 'The video file ended early.',
         failedAt: ago(3),
       },
-      {
-        id: 'job_2',
-        kind: 'captions',
-        state: 'dead',
-        subject: 'Safe Water at Home',
-        attempts: 5,
-        maxAttempts: 5,
-        lastError: 'The speech service did not answer.',
-        failedAt: ago(26),
-      },
+      ...(CAPTIONS_FEATURE
+        ? ([
+            {
+              id: 'job_2',
+              kind: 'captions',
+              state: 'dead',
+              subject: 'Safe Water at Home',
+              attempts: 5,
+              maxAttempts: 5,
+              lastError: 'The speech service did not answer.',
+              failedAt: ago(26),
+            },
+          ] as const)
+        : []),
       {
         id: 'job_3',
         kind: 'email',
@@ -198,7 +203,9 @@ export function seedSystem(now: number): { jobs: AdminStore['jobs']; storage: St
     storage: [
       { type: 'video', bytes: 412 * 1024 ** 3, files: 186 },
       { type: 'poster', bytes: 3.1 * 1024 ** 3, files: 910 },
-      { type: 'caption', bytes: 0.2 * 1024 ** 3, files: 186 },
+      ...(CAPTIONS_FEATURE
+        ? [{ type: 'caption' as const, bytes: 0.2 * 1024 ** 3, files: 186 }]
+        : []),
       { type: 'other', bytes: 1.4 * 1024 ** 3, files: 52 },
     ],
   };

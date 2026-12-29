@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import type { AccountRole } from '@ad/shared';
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { can } from '@/lib/admin/can';
 import {
   formatCount,
@@ -48,7 +49,7 @@ const STATUS_OPTIONS = [
   ['published', 'Published'],
   ['scheduled', 'Scheduled'],
   ['ready', 'Ready'],
-  ['needs_captions', 'Needs captions'],
+  ...(CAPTIONS_FEATURE ? ([['needs_captions', 'Needs captions']] as const) : []),
   ['processing', 'Processing'],
   ['draft', 'Draft'],
   ['failed', 'Failed'],
@@ -277,13 +278,19 @@ export function VideosList({ page, query, categories, role, bulk, undo, matching
       onClick: () => setPicker('maturity'),
       disabledReason: canEdit ? undefined : 'Your role cannot edit videos.',
     },
-    {
-      id: 'captions',
-      label: 'Captions for viewers',
-      secondary: true,
-      onClick: () => setPicker('captions'),
-      disabledReason: canCaptions ? undefined : 'Only an admin can change captions for viewers.',
-    },
+    ...(CAPTIONS_FEATURE
+      ? [
+          {
+            id: 'captions',
+            label: 'Captions for viewers',
+            secondary: true,
+            onClick: () => setPicker('captions'),
+            disabledReason: canCaptions
+              ? undefined
+              : 'Only an admin can change captions for viewers.',
+          },
+        ]
+      : []),
     {
       id: 'trash',
       label: 'Move to Trash',
@@ -382,14 +389,16 @@ export function VideosList({ page, query, categories, role, bulk, undo, matching
           ]}
           onChange={(e) => setFilter({ categoryId: e.target.value || undefined })}
         />
-        <SelectField
-          label="Captions"
-          value={query.captions ?? ''}
-          options={options(CAPTION_OPTIONS)}
-          onChange={(e) =>
-            setFilter({ captions: (e.target.value || undefined) as VideoQuery['captions'] })
-          }
-        />
+        {CAPTIONS_FEATURE ? (
+          <SelectField
+            label="Captions"
+            value={query.captions ?? ''}
+            options={options(CAPTION_OPTIONS)}
+            onChange={(e) =>
+              setFilter({ captions: (e.target.value || undefined) as VideoQuery['captions'] })
+            }
+          />
+        ) : null}
         <SelectField
           label="Suitability"
           value={query.suitability ?? ''}
@@ -516,7 +525,7 @@ export function VideosList({ page, query, categories, role, bulk, undo, matching
                   <th scope="col" className="adm-num">
                     Length
                   </th>
-                  <th scope="col">Captions</th>
+                  {CAPTIONS_FEATURE ? <th scope="col">Captions</th> : null}
                   <th scope="col">Published</th>
                   <th scope="col" className="adm-num">
                     Views
@@ -568,9 +577,11 @@ export function VideosList({ page, query, categories, role, bulk, undo, matching
                           '-'
                         )}
                       </td>
-                      <td>
-                        <CaptionBadge state={video.captionState} />
-                      </td>
+                      {CAPTIONS_FEATURE ? (
+                        <td>
+                          <CaptionBadge state={video.captionState} />
+                        </td>
+                      ) : null}
                       <td>
                         {video.publishState === 'published' && video.publishedAt ? (
                           formatDate(video.publishedAt)

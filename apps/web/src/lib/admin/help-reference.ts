@@ -1,3 +1,4 @@
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { SHORTCUT_HELP } from '@ad/player';
 import { CAPTION_BADGES, STATUS_BADGES } from '@/components/admin/Badge';
 import { DONATION_STATUS_LABELS } from '@/components/admin/DonationsView';
@@ -90,7 +91,7 @@ export const SCREEN_PURPOSES: Record<string, [name: string, purpose: string]> = 
   '/admin/exports/new': ['New export', 'Choose what to export and start the file.'],
   '/admin/home': ['Home curation', 'Choose the rows on the viewer Home page.'],
   '/admin/invite/[token]': ['Staff invite', 'The page a new staff member opens from an invite email.'],
-  '/admin/languages': ['Languages', 'Turn caption and site languages on or off.'],
+  '/admin/languages': ['Languages', 'Turn site languages on or off.'],
   '/admin/languages/[locale]': ['Language texts', 'Edit the texts of one language.'],
   '/admin/login': ['Staff sign in', 'Sign in with your email and password.'],
   '/admin/login/2fa': ['Enter your code', 'Enter the 6 digit code from your app.'],
@@ -120,12 +121,12 @@ export const SCREEN_PURPOSES: Record<string, [name: string, purpose: string]> = 
 };
 
 /** Plain meaning of every status word. Keys are `group:code`. A new status in the code fails the test until it is explained. */
-export const STATUS_MEANINGS: Record<string, string> = {
+const ALL_STATUS_MEANINGS: Record<string, string> = {
   'video:draft': 'Not visible to viewers yet. You are still preparing it.',
   'video:uploading': 'The file is still travelling to the site. Keep the page open.',
-  'video:processing': 'The site is getting the video ready. This takes a few minutes.',
+  'video:processing': 'The site is getting the video ready. You can press Publish already.',
   'video:needs_captions': 'The video is ready but its captions are not approved yet.',
-  'video:ready': 'Everything is done. You can publish it.',
+  'video:ready': 'The video is ready. You can publish it.',
   'video:scheduled': 'It will go live by itself at the time you chose.',
   'video:published': 'Viewers can watch it now.',
   'video:failed': 'Getting the video ready did not finish. Use Retry on Encoding.',
@@ -151,6 +152,13 @@ export const STATUS_MEANINGS: Record<string, string> = {
   'encode:Final checks': 'The last tests before the video is ready.',
 };
 
+/** The caption words are left out while the captions feature is off (D-452). */
+export const STATUS_MEANINGS: Record<string, string> = Object.fromEntries(
+  Object.entries(ALL_STATUS_MEANINGS).filter(
+    ([key]) => CAPTIONS_FEATURE || !/^caption:|^video:needs_captions$/.test(key),
+  ),
+);
+
 const sentence = (text: string) => (/[.]$/.test(text) ? text : `${text}.`);
 
 interface Row {
@@ -159,9 +167,11 @@ interface Row {
 }
 
 const videoRows = (): Row[] =>
-  Object.entries(STATUS_BADGES).map(([code, b]) => ({ key: `video:${code}`, label: b.label }));
+  Object.entries(STATUS_BADGES)
+    .filter(([code]) => CAPTIONS_FEATURE || code !== 'needs_captions')
+    .map(([code, b]) => ({ key: `video:${code}`, label: b.label }));
 const captionRows = (): Row[] =>
-  Object.entries(CAPTION_BADGES).map(([code, b]) => ({ key: `caption:${code}`, label: b.label }));
+  Object.entries(CAPTIONS_FEATURE ? CAPTION_BADGES : {}).map(([code, b]) => ({ key: `caption:${code}`, label: b.label }));
 const previewRows = (): Row[] =>
   Object.entries(PREVIEW_STATES).map(([code, s]) => ({ key: `preview:${code}`, label: s.word }));
 const donationRows = (): Row[] =>
@@ -199,7 +209,8 @@ const navByHref = new Map(NAV_ITEMS.map((n) => [n.href, n]));
 
 /** R03: every admin screen, menu items first with their group, then the screens you reach from inside another. */
 export function renderScreens(routes: string[]): string {
-  const lines = routes.map((route) => {
+  const shown = routes.filter((r) => CAPTIONS_FEATURE || !r.startsWith('/admin/captions'));
+  const lines = shown.map((route) => {
     const [name, purpose] = SCREEN_PURPOSES[route] ?? [route, ''];
     const nav = navByHref.get(route);
     const where = nav ? ` (side menu, ${nav.group})` : '';

@@ -5,7 +5,7 @@ path: daily
 summary: See which videos are getting ready and retry one that failed.
 role: editor
 needs: [D02]
-related: [D02, D07]
+related: [D02]
 readMinutes: 3
 watchSeconds: 63
 video:

@@ -100,7 +100,7 @@ describe('AccountOverview state 1: default', () => {
     render(<AccountOverview {...props} />);
     const rows: [string, string, string][] = [
       ['Security', '/account/security', 'Password, email and signed in devices'],
-      ['Playback settings', '/settings/playback', 'Autoplay, video quality and captions'],
+      ['Playback settings', '/settings/playback', 'Autoplay, video quality and speed'],
       ['Data and privacy', '/account/data', 'Export your data or delete your account'],
     ];
     for (const [label, href, hint] of rows) {

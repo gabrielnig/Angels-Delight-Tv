@@ -19,8 +19,8 @@ const SUITABILITY: Array<{ value: UploadSuitability; label: string }> = [
 ];
 
 /**
- * Details applied to every file in the batch (M42-S18). Open before files are added, a one line summary
- * with Edit afterwards. Changing it affects only files added after the change.
+ * Details applied to every file in the batch (M42-S18). Optional, so it starts as one line under the file picker.
+ * A change also reaches files that are still uploading.
  */
 export function UploadDetailsForm({
   details,
@@ -48,7 +48,7 @@ export function UploadDetailsForm({
       <div className="adm-card adm-row" style={{ justifyContent: 'space-between' }}>
         <p style={{ margin: 0 }}>{summarizeDetails(details, fileCount, categories, series)}</p>
         <Button variant="ghost" onClick={onOpen}>
-          Edit details
+          {fileCount > 0 || details !== EMPTY_DETAILS ? 'Edit details' : 'Add details'}
         </Button>
       </div>
     );
@@ -64,7 +64,7 @@ export function UploadDetailsForm({
     <fieldset className="adm-card adm-fieldset adm-stack">
       <legend className="adm-h3">Details for every file</legend>
       <p className="adm-muted" style={{ margin: 0 }}>
-        These apply to each file you add next. Leave a field blank to set it later.
+        All optional. They apply to files still uploading and to each file you add next.
       </p>
       <div role="group" aria-label="Categories" className="adm-row">
         {categories.map((c) => (
@@ -107,12 +107,11 @@ export function UploadDetailsForm({
         label="Suitability"
         value={details.suitability}
         options={SUITABILITY}
-        hint="Left blank, the publish checklist asks for it."
         onChange={(e) => onChange({ ...details, suitability: e.target.value as UploadSuitability })}
       />
       <TextField
         label="Tags"
-        hint="Optional. Separate with commas. Up to 10."
+        hint="Optional. Separate with commas."
         value={tagsText}
         onChange={(e) => {
           setTagsText(e.target.value);
@@ -122,7 +121,7 @@ export function UploadDetailsForm({
               .split(',')
               .map((t) => t.trim())
               .filter(Boolean)
-              .slice(0, 10),
+              .slice(0, 50),
           });
         }}
       />
@@ -136,7 +135,7 @@ export function UploadDetailsForm({
         >
           Clear
         </Button>
-        {fileCount > 0 ? <Button onClick={onClose}>Done</Button> : null}
+        <Button onClick={onClose}>Done</Button>
       </div>
     </fieldset>
   );

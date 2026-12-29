@@ -1,4 +1,5 @@
 import 'server-only';
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { writeAudit } from '@ad/audit';
 import { QUEUE_DEFINITIONS, type QueueName } from '@ad/queue';
 import { schema, withAccount } from '@ad/db';
@@ -91,6 +92,7 @@ export const realSystemService: SystemService = {
         SELECT j.id, j.queue, j.status, j.attempts, j.error_message, j.finished_at, j.created_at, v.title
         FROM jobs j LEFT JOIN videos v ON v.id = j.video_id
         WHERE j.status IN ('failed', 'failed_permanent')
+          AND (${CAPTIONS_FEATURE} OR j.queue NOT LIKE 'caption.%')
         ORDER BY coalesce(j.finished_at, j.created_at) DESC, j.id LIMIT 200`);
     return rows.rows.map((r) => {
       const row = r as Record<string, unknown>;
@@ -192,8 +194,18 @@ export const realSystemService: SystemService = {
         files: t.originalFiles + t.streamingFiles,
       },
       { type: 'poster', bytes: t.posterBytes, files: t.posterFiles },
-      { type: 'caption', bytes: t.captionBytes, files: t.captionFiles },
-      { type: 'other', bytes: t.otherBytes, files: t.otherFiles },
+      ...(CAPTIONS_FEATURE
+        ? [
+            { type: 'caption' as const, bytes: t.captionBytes, files: t.captionFiles },
+            { type: 'other' as const, bytes: t.otherBytes, files: t.otherFiles },
+          ]
+        : [
+            {
+              type: 'other' as const,
+              bytes: t.otherBytes + t.captionBytes,
+              files: t.otherFiles + t.captionFiles,
+            },
+          ]),
     ] satisfies StorageUsage[];
   },
 

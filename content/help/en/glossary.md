@@ -10,10 +10,6 @@ Aliases: administrator, role
 Numbers about how people watch your videos, such as views and watch time.
 Aliases: statistics, stats, numbers
 
-## Approved
-Captions that a person checked, so viewers can see them.
-Guides: D07
-
 ## Authenticator app
 An app on your phone that shows a new 6 digit code every 30 seconds. You type that code when you sign in.
 Aliases: two step app, code app
@@ -22,11 +18,6 @@ Aliases: two step app, code app
 A safe copy of the site data, made every night and kept in a separate place. ARKDEV can restore from it if something is lost.
 Guides: R11
 Aliases: restore, copy
-
-## Caption
-The words shown on screen while a video plays. Some people call them subtitles.
-Guides: D07
-Aliases: subtitle, subtitles, cc
 
 ## Category
 A group of videos on the site, such as Farming. People use categories to browse.
@@ -41,10 +32,6 @@ Aliases: cdn, media host
 One sponsor message with its headline, text, link, pictures and the places it shows.
 Aliases: sponsor message, advert
 Guides: M03
-
-## Cue
-One line of a caption with its start and end time.
-Aliases: caption line, subtitle line
 
 ## Dashboard
 The first screen after you sign in. It shows what needs your attention.
@@ -66,7 +53,7 @@ A video that is not visible to viewers yet.
 Aliases: unpublished
 
 ## Editor
-A staff role. Editors look after videos, captions and Home.
+A staff role. Editors look after videos and Home.
 Aliases: role
 
 ## Encoding
@@ -112,7 +99,7 @@ One video inside a group of a series, such as Lesson 3 or Chapter 3. The owner c
 Guides: W20
 
 ## Job
-A task the site does in the background, such as getting a video ready, making captions or sending an email.
+A task the site does in the background, such as getting a video ready or sending an email.
 Guides: T15
 Aliases: queue, background task
 
@@ -133,12 +120,6 @@ Aliases: rating, age rating, kids rating
 The words a series uses for its groups and items, such as Part and Lesson or Season and Episode.
 Aliases: series names, labels
 Guides: W21, W22
-
-## Needs review
-A caption state that means the captions are written but nobody has approved them yet.
-Guides: T03
-Aliases: review
-Guides: M09
 
 ## Paystack
 The payment company that takes gifts on its own secure page. Its keys are kept on the server, never in the admin area.
@@ -236,10 +217,6 @@ Guides: M10, M11
 ## Theme
 The colours, fonts and look of the viewer site.
 Aliases: look, colours, brand
-
-## Transcript
-The captions of a video written out as plain text, so you can read them without playing it.
-Aliases: script, text
 
 ## Trash
 Where deleted videos wait for 30 days before they are gone for good.
