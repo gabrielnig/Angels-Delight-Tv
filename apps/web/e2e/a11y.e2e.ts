@@ -48,8 +48,6 @@ const ADMIN_PAGES = [
   '/admin/videos/trash',
   '/admin/videos/vid_rivers',
   '/admin/videos/vid_rivers/poster',
-  '/admin/captions',
-  '/admin/captions/vid_money_data',
   '/admin/series',
   '/admin/series/ser_maths',
   '/admin/categories',

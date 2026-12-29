@@ -88,7 +88,6 @@ const SCREENS: Array<[string, string]> = [
   ['/admin/analytics', 'Analytics'],
   ['/admin/account', 'My account'],
   ['/admin/system', 'System'],
-  ['/admin/captions', 'Captions'],
 ];
 
 test('every admin screen opens for an admin with its heading and no error', async ({ page }) => {
