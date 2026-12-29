@@ -16,7 +16,9 @@ import {
   type SignUpResult,
   type TwoStepResult,
   type Suggestion,
+  type ViewerContext,
 } from '../lib/data';
+import { guestContext } from '../lib/data/types';
 import { currentAccountId, getSession, sessionCookieNames } from '../lib/session';
 import { ACCOUNT_HINT_COOKIE } from '../lib/profiles/picker-cache';
 import {
@@ -24,7 +26,7 @@ import {
   ALWAYS_ASK_MAX_AGE,
   alwaysAskFromCookie,
 } from '../lib/profiles/always-ask';
-import { guestCookiesSecure } from '../server/guest/guest-view';
+import { currentGuestAudience, guestCookiesSecure } from '../server/guest/guest-view';
 import { setGuestAudience } from '../server/guest/set-guest-audience';
 import { realDataEnabled } from '../server/data/mode';
 import { cookieProfileIo } from '../server/data/profile-io';
@@ -45,6 +47,15 @@ async function context() {
       audience: session.profile.kids ? ('kids' as const) : ('adult' as const),
     },
   };
+}
+
+/**
+ * For the public pages (Home, Browse, lists, Search): a visitor without an account reads the catalog as a guest
+ * with the device audience, the same as the first page they loaded (M40-S01). Personal actions use `context`.
+ */
+async function catalogContext(): Promise<ViewerContext> {
+  if (await getSession()) return (await context()).ctx;
+  return guestContext(await currentGuestAudience());
 }
 
 const cookieOptions = { path: '/', httpOnly: true, sameSite: 'lax' as const };
@@ -243,8 +254,7 @@ export async function removeFromListAction(itemKey: string) {
 }
 
 export async function loadMoreHomeRowsAction(cursor: string) {
-  const { ctx } = await context();
-  return getCatalog().homeRows(ctx, cursor);
+  return getCatalog().homeRows(await catalogContext(), cursor);
 }
 
 /** Per row retry for the Home rows that load on the server (M05-S02). */
@@ -282,8 +292,7 @@ export async function restoreContinueAction(videoId: string) {
 // ---- Catalog ----
 
 export async function suggestAction(q: string): Promise<Suggestion[]> {
-  const { ctx } = await context();
-  return getCatalog().suggest(ctx, q);
+  return getCatalog().suggest(await catalogContext(), q);
 }
 
 export async function loadMoreBrowseAction(query: {
@@ -292,20 +301,17 @@ export async function loadMoreBrowseAction(query: {
   sort?: 'newest' | 'shortest' | 'longest' | 'az';
   cursor?: string;
 }) {
-  const { ctx } = await context();
-  return getCatalog().browse(ctx, query);
+  return getCatalog().browse(await catalogContext(), query);
 }
 
 export async function loadMoreListAction(query: { list: ListKind; slug?: string; cursor: string }) {
-  const { ctx } = await context();
-  const page = await getCatalog().browseList(ctx, query);
+  const page = await getCatalog().browseList(await catalogContext(), query);
   if (!page) throw new Error('List not found');
   return page;
 }
 
 export async function loadMoreSearchAction(q: string, cursor: string) {
-  const { ctx } = await context();
-  return getCatalog().search(ctx, q, cursor);
+  return getCatalog().search(await catalogContext(), q, cursor);
 }
 
 // ---- Account ----
