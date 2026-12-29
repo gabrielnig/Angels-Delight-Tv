@@ -299,7 +299,7 @@ describe('uploader engine: validation', () => {
     uploader.add(fakeFile('movie.avi', PART));
     const [lane] = uploader.getLanes();
     expect(lane!.status).toBe('rejected');
-    expect(lane!.message).toBe('movie.avi is not supported. Use MP4, MOV or MKV.');
+    expect(lane!.message).toBe('movie.avi is not supported. Use MP4, MOV, MKV or WebM.');
     await settled(uploader);
     expect(transport.started).toHaveLength(0);
   });

@@ -13,6 +13,7 @@ import {
   isStaffRole,
   isAdminRole,
 } from '@ad/shared';
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { rowsOf } from '../sql';
 import type { Tx } from '../types';
 import { publish, unpublish } from '../publishing';
@@ -60,6 +61,7 @@ interface Row {
   deleted_at: Date | string | null;
   failure_code: string | null;
   failure_message: string | null;
+  publish_when_ready: boolean;
   caption_override_reason: string | null;
   captions_enabled: boolean | null;
   captions_off_reason: string | null;
@@ -131,6 +133,7 @@ function toVideo(row: Row): AdminVideo {
           }
         : null,
     progress: row.status === 'ready' ? 100 : (row.job_progress ?? 0),
+    publishWhenReady: row.publish_when_ready,
     captionOverrideReason: row.caption_override_reason,
     captionsEnabled: row.captions_enabled,
     captionsOffReason: row.captions_off_reason,
@@ -152,7 +155,7 @@ const SELECT = sql`
         WHERE r.cut_from = coalesce(pa.cut_from, v.poster_asset_id) AND r.purpose = 'thumbnail'
           AND r.cut_focus = v.poster_focus ORDER BY r.created_at DESC LIMIT 1) END AS poster_recut,
     v.suitability, v.maturity_rank, v.language, v.kids_safe, v.created_by, v.created_at, v.updated_at, v.deleted_at,
-    v.failure_code, v.failure_message, v.caption_override_reason, v.captions_enabled, v.captions_off_reason,
+    v.failure_code, v.failure_message, v.publish_when_ready, v.caption_override_reason, v.captions_enabled, v.captions_off_reason,
     v.preview_state, v.preview_mode, v.preview_start_ms, v.preview_note,
     coalesce((SELECT array_agg(vc.category_id::text ORDER BY c.position)
       FROM video_categories vc JOIN categories c ON c.id = vc.category_id WHERE vc.video_id = v.id), '{}') AS category_ids,
@@ -266,7 +269,7 @@ const ADMIN_STATUS_SQL = sql`CASE
   WHEN s.publish_state = 'published' THEN 'published'
   WHEN s.publish_state = 'scheduled' THEN 'scheduled'
   WHEN btrim(s.title) = '' THEN 'draft'
-  WHEN s.caption_state <> 'approved' AND s.caption_override_reason IS NULL
+  WHEN ${CAPTIONS_FEATURE ? sql`true` : sql`false`} AND s.caption_state <> 'approved' AND s.caption_override_reason IS NULL
     AND s.captions_enabled IS DISTINCT FROM false THEN
     CASE WHEN s.publish_state = 'draft' AND s.caption_state = 'none' AND coalesce(s.description, '') = ''
       THEN 'draft' ELSE 'needs_captions' END
@@ -681,7 +684,7 @@ export async function trashVideos(
     const moved = await withAccount(ctx.db, actor, async (tx) => {
       const [row] = await tx
         .update(videos)
-        .set({ deletedAt: ctx.now?.() ?? new Date() })
+        .set({ deletedAt: ctx.now?.() ?? new Date(), publishWhenReady: false })
         .where(and(eq(videos.id, id), sql`${videos.deletedAt} IS NULL`))
         .returning({ title: videos.title });
       if (!row) return false;
@@ -840,6 +843,8 @@ export async function bulkAdminVideos(
     return setSuitabilityAll(ctx, actor, ids, { rank: action.value });
   }
   if (action.type === 'captions_available') {
+    if (!CAPTIONS_FEATURE)
+      return { succeeded: [], failed: ids.map((id) => ({ id, reason: 'Captions are switched off.' })) };
     if (!isAdminRole(actor.role))
       return { succeeded: [], failed: ids.map((id) => ({ id, reason: 'Only an Admin can change this.' })) };
     const done = await setCaptionsAvailabilityMany(ctx, actor, ids, action.value, action.reason, bulkId);
@@ -1089,6 +1094,6 @@ export async function adminNavCounts(
           WHERE v.deleted_at IS NULL AND v.status = 'ready' AND c.status IN ('draft', 'in_review')
             AND NOT EXISTS (SELECT 1 FROM captions n WHERE n.track_id = c.track_id AND n.revision > c.revision)) AS captions`);
     const row = rowsOf<{ encoding: string; captions: string }>(result)[0]!;
-    return { encoding: Number(row.encoding), captions: Number(row.captions) };
+    return { encoding: Number(row.encoding), captions: CAPTIONS_FEATURE ? Number(row.captions) : 0 };
   });
 }

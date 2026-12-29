@@ -11,7 +11,7 @@ export const HELP_PATHS = [
     key: 'weekly',
     letter: 'W',
     title: 'Weekly tasks',
-    lead: 'Series, Home rows, captions in depth and the numbers.',
+    lead: 'Series, Home rows and the numbers.',
   },
   {
     key: 'setup',

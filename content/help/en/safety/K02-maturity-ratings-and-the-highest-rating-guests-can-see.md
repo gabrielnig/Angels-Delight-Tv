@@ -21,7 +21,7 @@ locale: en
 status: draft
 ---
 ## What you will do
-Learn the five maturity ratings and where Publish asks for one. You end by choosing a rating in the Publish box.
+Learn the five maturity ratings and where Publish shows one. You end by choosing a rating in the Publish box.
 
 ## Before you start
 You need to be an Editor, Admin or Super admin. Read [Find your way around](help:S04) if you have not yet.
@@ -42,7 +42,7 @@ Who sees what:
 - A profile sees only videos at or below its own limit. The default limit for a new adult profile is **12**.
 - A Kids profile and Kids mode see **G** only.
 - Visitors without an account see up to **12** unless the developer has set a different limit. There is no screen for this yet, so ask the developer to change it.
-- A video with no rating counts as **18** until you choose one, so it stays hidden from most people.
+- A video with no rating is set to **PG** when you publish it. A video published before this change with no rating counts as **18** until you choose one.
 - A site can rename the five labels. This guide uses the standard ones.
 
 What viewers see: the rating shows as a small label on the title page. **G** shows no label on cards. Viewers with an account can mark a title **Not for me**, **I like this** or **Love this**. Kids profiles cannot rate. After enough people rate a title it can get a **Most liked** label.
@@ -56,10 +56,9 @@ What viewers see: the rating shows as a small label on the title page. **G** sho
    The five ratings run from G, for everyone, up to 18, for adults only.
    ![The Maturity rating list on the video screen, marked 1](../../media/K02/K02-04-rating-list-desktop.webp)
 5. Click **Publish**.
-   A video cannot go live without a rating. Publish asks for one if it is missing.
-   ![The Publish this video box with the Maturity rating (required) list marked 1](../../media/K02/K02-05-publish-dialog-desktop.webp)
-6. Check that **Maturity rating (required)** is in the box.
-7. Select **PG** from **Maturity rating (required)**.
+   A video with no rating is set to PG when you publish it. The box shows this, and you can change it.
+6. Check that **Maturity rating** is in the box.
+7. Select **PG** from **Maturity rating**.
    PG means parental guidance. Kids profiles cannot see it.
 8. Click **Cancel**.
    Cancel so that this video stays a draft. The other steps still need doing.
@@ -68,8 +67,8 @@ What viewers see: the rating shows as a small label on the title page. **G** sho
 <!-- /kb:steps -->
 
 ## What you should see
-The Publish box has the rating list filled in and the **Maturity rating** step in the checklist is done. Press **Publish now** once the other steps are done to make the video live.
+The Publish box has the rating list filled in. Press **Publish now** to make the video live with that rating.
 
 ## If something goes wrong
-- **Publish says Choose a maturity rating.** The video has no rating yet. Pick one in the Publish box or in **Maturity rating** on the video screen, then publish again.
+- **The video does not show in Kids profiles.** It was published as PG. Set **Maturity rating** to G on the video screen.
 - **Publish is grey.** Another step is still open. Read the list in the box and finish each step. Still stuck? [What to send ARKDEV](help:T11)

@@ -26,10 +26,18 @@ import {
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { guestCookieName, guestSetCookie, signGuest } from '../guest/guest-cookie';
 import { resolveGuest } from '../guest/resolve-guest';
 import { createVideoApi, type VideoApi } from './api';
+
+/** Captions are switched off (D-452). The tests of the parked feature switch it on for themselves. */
+const feature = vi.hoisted(() => ({ on: false }));
+vi.mock('@ad/shared/features', () => ({
+  get CAPTIONS_FEATURE() {
+    return feature.on;
+  },
+}));
 
 const ORIGIN = 'https://app.test';
 const MIB = 1024 * 1024;
@@ -577,6 +585,7 @@ describe.skipIf(!integrationEnabled())('video api routes', () => {
 
   describe('captions and publish', () => {
     it('lists tracks, approves a revision, and the session then carries the track', async () => {
+      feature.on = true;
       current = { kind: 'staff', actor: editor };
       const vtt = 'WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nHello there\n';
       const captions = new CaptionService({
@@ -625,9 +634,19 @@ describe.skipIf(!integrationEnabled())('video api routes', () => {
       );
       expect(vttRes.status).toBe(200);
       expect(await vttRes.text()).toContain('Hello there');
+      feature.on = false;
     });
 
-    it('publishes only when the checklist passes, and is staff only', async () => {
+    it('answers not found for the caption routes while captions are off (D-452)', async () => {
+      current = { kind: 'staff', actor: editor };
+      const res = await api.admin.captions.list(
+        req(`/api/admin/videos/${video.id}/captions`),
+        video.id,
+      );
+      expect(res.status).toBe(404);
+    });
+
+    it('publishes only with a prepared file, and is staff only', async () => {
       const id = video.id;
       current = { kind: 'viewer' };
       expect((await api.admin.publish(post(`/api/admin/videos/${id}/publish`), id)).status).toBe(
@@ -636,8 +655,9 @@ describe.skipIf(!integrationEnabled())('video api routes', () => {
       current = { kind: 'staff', actor: editor };
       const draft = await seedVideo(h.db.setup, {
         publishState: 'draft',
-        title: 'Incomplete',
+        title: 'Failed file',
         description: null,
+        status: 'failed',
       });
       const res = await api.admin.publish(post(`/api/admin/videos/${draft.id}/publish`), draft.id);
       expect(res.status).toBe(422);

@@ -1,3 +1,4 @@
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { effectiveSeriesLabels, type SeriesLabelSetting } from '@ad/shared';
 import { viewerTrackSql } from './caption-visibility';
 import { sql } from 'drizzle-orm';
@@ -68,7 +69,7 @@ function toVideoCard(row: VideoRow, mediaOrigin: string): VideoCard {
     description: row.description,
     durationMs: row.duration_ms,
     kidsSafe: row.kids_safe,
-    hasCaptions: row.has_captions,
+    hasCaptions: CAPTIONS_FEATURE && row.has_captions,
     poster: artworkFromRow(row, mediaOrigin),
     episode:
       row.series_id === null

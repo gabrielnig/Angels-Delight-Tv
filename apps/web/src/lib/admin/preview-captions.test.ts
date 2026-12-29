@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { previewCaptionTracks } from './preview-captions';
+
+/** Captions are switched off (D-452). These tests keep the parked feature working, so they switch it on. */
+vi.mock('@ad/shared/features', () => ({ CAPTIONS_FEATURE: true }));
 
 describe('previewCaptionTracks', () => {
   it('lists approved tracks on the media origin, the way viewers get them', async () => {

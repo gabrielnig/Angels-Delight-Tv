@@ -23,7 +23,7 @@ Try the matching troubleshooting guide first. Many problems end with a **Retry**
 2. Write the reference text. This is the exact words of the red message you saw, copied or typed as you read them.
 3. For a viewer problem, add the [reference code](glossary:reference-code) the viewer saw under the message. It looks like AD-7K4Q.
 4. Write the time and date it happened, with the time zone. Say Lagos time if you are in Nigeria.
-5. Name the screen, for example **Encoding** or **Captions**, and the video or person it was about.
+5. Name the screen, for example **Encoding** or **Videos**, and the video or person it was about.
 6. Say what you were doing just before, in one or two short sentences.
 7. Say how many people are affected: only you, a few viewers or everyone.
 8. Add a picture of the screen if you can, with no passwords, codes or personal details in it.

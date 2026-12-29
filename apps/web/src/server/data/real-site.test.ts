@@ -118,8 +118,9 @@ describe('RealSite content', () => {
     expect(asked).toEqual(['help']);
     const questions = (await site.helpArticles()).map((a) => a.id);
     expect(questions).toEqual(
-      expect.arrayContaining(['verify-email', 'reset-password', 'data-use', 'captions', 'install']),
+      expect.arrayContaining(['verify-email', 'reset-password', 'data-use', 'install']),
     );
+    expect(questions).not.toContain('captions');
   });
 
   it('keeps footer links to the four pages and the value lines from defaults', async () => {

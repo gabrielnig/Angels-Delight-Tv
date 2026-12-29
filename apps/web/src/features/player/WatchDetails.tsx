@@ -1,10 +1,11 @@
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { formatClock } from '@ad/player/format';
 import type { WatchData } from '@/lib/data/playback';
 
 /** Title, category, caption badge and description under the player. */
 export function WatchDetails({ data }: { data: WatchData }) {
   const { video } = data;
-  const hasCaptions = data.captions.some((c) => c.status === 'approved');
+  const hasCaptions = CAPTIONS_FEATURE && data.captions.some((c) => c.status === 'approved');
   return (
     <section className="watch__details" aria-labelledby="watch-title">
       <p className="watch__meta">

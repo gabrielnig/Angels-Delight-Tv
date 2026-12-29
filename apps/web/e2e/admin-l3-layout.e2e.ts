@@ -17,7 +17,6 @@ async function signIn(page: Page) {
 const SCREENS = [
   '/admin/videos',
   '/admin/encoding',
-  '/admin/captions',
   '/admin/videos/trash',
   '/admin/series',
   '/admin/users',

@@ -57,7 +57,9 @@ function checkArticle(id: string, body: string) {
 
 describe('generated reference guides', () => {
   it('names every permission action in plain words', () => {
-    expect(Object.keys(ACTION_NAMES).sort()).toEqual([...ADMIN_ACTIONS].sort());
+    // The names of the parked caption actions are kept (D-452) and are not in the shown list.
+    const named = Object.keys(ACTION_NAMES).filter((a) => !a.startsWith('caption.'));
+    expect(named.sort()).toEqual([...ADMIN_ACTIONS].sort());
     for (const text of Object.values(ACTION_NAMES)) expect(text).not.toMatch(DASH);
   });
 

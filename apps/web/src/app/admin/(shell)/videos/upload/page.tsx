@@ -5,7 +5,7 @@ import { UploadScreen } from '@/components/admin/UploadScreen';
 import { can } from '@/lib/admin/can';
 import { uploadTransportMode, videoService } from '@/lib/data/admin/services';
 import { requireActor } from '@/lib/data/admin/session-next';
-import { applyUploadDetailsAction, registerUploadAction } from '../actions';
+import { applyUploadDetailsAction, publishUploadAction, registerUploadAction } from '../actions';
 
 export const metadata: Metadata = { title: 'Upload videos' };
 
@@ -29,12 +29,13 @@ export default async function UploadPage({
           { label: 'Upload' },
         ]}
         title="Upload videos"
-        lead="Many at once is fine. A lost connection never loses your progress."
+        lead="Pick your videos and press Publish. Everything else is optional."
       />
       <UploadScreen
         categories={categories.map((c) => ({ id: c.id, name: c.name }))}
         series={series.map((s) => ({ id: s.id, title: s.title, labels: s.labels }))}
         applyDetails={applyUploadDetailsAction}
+        publish={can(actor.role, 'video.publish') ? publishUploadAction : undefined}
         registerUpload={uploadTransportMode() === 'fixture' ? registerUploadAction : undefined}
         {...(target ? { replace: { videoId: target.id, title: target.title } } : {})}
       />

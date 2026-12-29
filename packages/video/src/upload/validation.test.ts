@@ -38,6 +38,16 @@ describe('validateUploadRequest', () => {
     ).toBe('mov');
   });
 
+  it('takes phone and web formats, whatever type the browser declares (D-453)', () => {
+    for (const name of ['a.m4v', 'a.webm', 'a.3gp', 'a.MOV'])
+      expect(validateUploadRequest({ ...base, name, type: 'video/x-m4v' }, limits).filename).toBe(
+        name,
+      );
+    expect(validateUploadRequest({ ...base, type: 'image/png' }, limits).mime).toBe(
+      'application/octet-stream',
+    );
+  });
+
   function failure(input: Partial<typeof base>) {
     try {
       validateUploadRequest({ ...base, ...input }, limits);
@@ -55,10 +65,9 @@ describe('validateUploadRequest', () => {
     expect(failure({ size: 0 }).size).toBeDefined();
     expect(failure({ size: 1.5 }).size).toBeDefined();
   });
-  it('rejects a wrong extension or MIME (M13-S07 AC2)', () => {
+  it('rejects a wrong extension (M13-S07 AC2)', () => {
     expect(failure({ name: 'virus.exe' }).name?.[0]).toMatch(/MP4, MOV, MKV or WebM/);
     expect(failure({ name: 'noextension' }).name).toBeDefined();
-    expect(failure({ type: 'image/png' }).type).toBeDefined();
   });
   it('rejects a bad fingerprint', () => {
     expect(failure({ fingerprint: 'x' }).fingerprint).toBeDefined();

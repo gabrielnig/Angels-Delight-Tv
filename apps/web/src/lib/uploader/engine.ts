@@ -12,7 +12,9 @@ const MIB = 1024 * 1024;
 const GIB = 1024 * MIB;
 const SPEED_WINDOW_MS = 5000;
 
-export const DEFAULT_EXTENSIONS = ['mp4', 'mov', 'mkv'] as const;
+export const DEFAULT_EXTENSIONS = ['mp4', 'm4v', 'mov', 'mkv', 'webm', '3gp'] as const;
+/** For the file picker. `video/*` opens the gallery on phones, and the server checks the real contents. */
+export const VIDEO_ACCEPT = 'video/*,.mp4,.m4v,.mov,.mkv,.webm,.3gp';
 export const DEFAULT_MAX_FILE_BYTES = 5 * GIB;
 
 /** 53-bit string hash (cyrb53). Synchronous, so it needs no crypto.subtle and works on any page. */
@@ -347,7 +349,7 @@ export function createUploader(options: UploaderOptions) {
     add(file: UploadSource, options?: { replaceVideoId?: string }): Lane {
       const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
       if (!extensions.includes(extension)) {
-        return reject(file, `${file.name} is not supported. Use MP4, MOV or MKV.`);
+        return reject(file, `${file.name} is not supported. Use MP4, MOV, MKV or WebM.`);
       }
       if (file.size <= 0) return reject(file, `${file.name} is empty.`);
       if (file.size > maxFileBytes) {

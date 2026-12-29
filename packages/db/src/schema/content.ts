@@ -154,6 +154,8 @@ export const videos = pgTable(
     maturityRank: smallint('maturity_rank'),
     /** Set by the notices fanout when viewers were told about this video. Null means not yet announced (L5, M44-S12). */
     announcedAt: timestamptz('announced_at'),
+    /** Publish was pressed while the file was still being prepared: the encoder publishes it when it is ready (D-454). */
+    publishWhenReady: boolean('publish_when_ready').notNull().default(false),
     /** Set when an admin published without approved captions. Audited at the same time. */
     captionOverrideReason: text('caption_override_reason'),
     /** Captions for viewers: null follows the site default, true offers them, false offers none (L3, D-184). */
@@ -191,7 +193,7 @@ export const videos = pgTable(
       sql`(${t.previewStartMs} IS NULL OR ${t.previewStartMs} >= 0) AND (${t.previewBytes} IS NULL OR ${t.previewBytes} >= 0)`,
     ),
     check('videos_preview_length', sql`${t.previewLengthMs} IS NULL OR ${t.previewLengthMs} > 0`),
-    check('videos_tags_count', sql`cardinality(${t.tags}) <= 10`),
+    check('videos_tags_count', sql`cardinality(${t.tags}) <= 50`),
     check('videos_title_length', sql`char_length(${t.title}) BETWEEN 1 AND 200`),
     check(
       'videos_description_length',

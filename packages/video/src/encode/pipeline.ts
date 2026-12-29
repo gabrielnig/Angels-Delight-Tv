@@ -5,8 +5,9 @@ import { join } from 'node:path';
 import { schema, type Database } from '@ad/db';
 import type { ClassifiedFailure, JobProducer } from '@ad/queue';
 import { Conflict, LOW_FRAME_SCORE, NotFound, createLogger, uuidv7, type Logger } from '@ad/shared';
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import type { StorageAdapter } from '@ad/storage';
-import { and, asc, eq, like, sql } from 'drizzle-orm';
+import { and, asc, eq, isNull, like, sql } from 'drizzle-orm';
 import { PipelineError, toPipelineError } from '../failure';
 import { generateHlsKey, unwrapHlsKey, wrapHlsKey, type Keyring } from '../hls-key';
 import { DEFAULT_LADDER, codecsFor, planLadder, type PlannedRung, type RungSpec } from '../ladder';
@@ -182,7 +183,7 @@ export class VideoPipeline {
     return { video, path, container, probe, warnings: verdict.warnings };
   }
 
-  /** `video.probe`: SECURITY section 8 step 4, then queue encoding and captions. */
+  /** `video.probe`: SECURITY section 8 step 4, then queue encoding (and captions when that feature is on). */
   async probe(videoId: string, progress: ProgressFn): Promise<void> {
     const video = await this.mustLoad(videoId);
     await this.deps.db
@@ -211,7 +212,7 @@ export class VideoPipeline {
       .where(eq(videos.id, videoId));
 
     await this.deps.producer.enqueue('video.encode', { videoId });
-    if (found.probe.hasAudio) {
+    if (CAPTIONS_FEATURE && found.probe.hasAudio) {
       // A script stored next to the video (bulk import, M15) keeps the author's wording and borrows the timing.
       const hasScript = await this.deps.originals.head(`scripts/${videoId}.txt`).then(
         (info) => info !== null,
@@ -462,18 +463,33 @@ export class VideoPipeline {
           { contentType: 'application/vnd.apple.mpegurl', cacheControl: PLAYLIST_CACHE },
         );
 
-        await this.deps.db
-          .update(videos)
-          .set({
-            status: 'ready',
-            durationMs: probe.durationMs,
-            width: probe.width,
-            height: probe.height,
-            failureCode: null,
-            failureMessage: null,
-            updatedAt: new Date(),
-          })
-          .where(eq(videos.id, videoId));
+        await this.deps.db.transaction(async (tx) => {
+          const now = new Date();
+          await tx
+            .update(videos)
+            .set({
+              status: 'ready',
+              durationMs: probe.durationMs,
+              width: probe.width,
+              height: probe.height,
+              failureCode: null,
+              failureMessage: null,
+              updatedAt: now,
+            })
+            .where(eq(videos.id, videoId));
+          // Publish was pressed while this was still being prepared, so it goes live in the same step (D-454).
+          await tx
+            .update(videos)
+            .set({
+              publishState: 'published',
+              publishAt: null,
+              publishedAt: sql`coalesce(${videos.publishedAt}, ${now.toISOString()}::timestamptz)`,
+              publishWhenReady: false,
+            })
+            .where(
+              and(eq(videos.id, videoId), eq(videos.publishWhenReady, true), isNull(videos.deletedAt)),
+            );
+        });
       },
     );
 

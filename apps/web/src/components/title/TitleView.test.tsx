@@ -6,6 +6,9 @@ import type { TitleDetail, VideoSummary } from '../../lib/data';
 import { MaturityLabelsProvider } from '../../lib/maturity-context';
 import { PublicSeries, PublicTitle, TitleView } from './TitleView';
 
+/** Captions are switched off (D-452). These tests keep the parked feature working, so they switch it on. */
+vi.mock('@ad/shared/features', () => ({ CAPTIONS_FEATURE: true }));
+
 vi.mock('../../app/actions', () => ({ toggleListAction: vi.fn() }));
 
 const video: VideoSummary = {

@@ -8,7 +8,7 @@ export const MAIL_MESSAGES = {
   'mail.welcome.intro1': 'Your email is confirmed and your account on {appName} is ready.',
   'mail.welcome.intro2': 'Pick a profile and start watching.',
   'mail.welcome.outro1':
-    'You can change your playback and caption settings any time from your account.',
+    'You can change your playback settings any time from your account.',
   'mail.welcome.action': 'Start watching',
   'mail.verify_email.subject': 'Confirm your email for {appName}',
   'mail.verify_email.intro1':

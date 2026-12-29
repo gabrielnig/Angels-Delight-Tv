@@ -36,7 +36,7 @@ async function expectPlaying(page: Page, minSeconds = 1.5) {
   await expect.poll(() => currentTime(page), { timeout: 25_000 }).toBeGreaterThan(minSeconds);
 }
 
-test('plays the unencrypted sample with controls, captions, quality and progress', async ({
+test('plays the unencrypted sample with controls, quality and progress', async ({
   page,
 }) => {
   await page.goto('/watch/v-plants');
@@ -57,13 +57,9 @@ test('plays the unencrypted sample with controls, captions, quality and progress
   await expect(page.getByRole('menuitem', { name: 'Quality, 360p' })).toBeVisible();
   await page.keyboard.press('Escape');
 
-  // Captions toggle, with only the approved track attached.
-  await expect(page.locator('video track')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Captions' }).click();
-  await expect(page.getByRole('button', { name: 'Captions' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  // Captions are switched off (D-452): no track is attached and there is no button.
+  await expect(page.locator('video track')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Captions/ })).toHaveCount(0);
 
   // Pause saves progress at once.
   await page.getByRole('button', { name: 'Pause' }).click();

@@ -162,7 +162,7 @@ export class FixtureCatalog implements CatalogRepository {
     return {
       video,
       longDescription: `${video.description} Watch at your own pace, pause any time and come back where you stopped.`,
-      credits: video.series ? undefined : 'Presented by the Angels Delight team. Captions in English.',
+      credits: video.series ? undefined : 'Presented by the Angels Delight team.',
       related,
       progress: progressFor(ctx.profileId, video.id),
       play: fixturePlay(progressFor(ctx.profileId, video.id)),

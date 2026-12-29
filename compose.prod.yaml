@@ -120,7 +120,9 @@ services:
         condition: service_healthy
     networks: [backend, edge]
 
+  # Only the captions feature uses this and it is switched off (D-452), so it does not start and its 3 GB stay free.
   whisper:
+    profiles: ['captions']
     <<: *hardening
     image: ${IMAGE_PREFIX:-ghcr.io/gabrielnig/angels-delight-tv}-whisper:${TAG:?set TAG to the release tag}
     environment:

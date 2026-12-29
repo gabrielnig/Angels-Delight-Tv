@@ -7,6 +7,9 @@ import type { InviteCodeDto, PageDto, SiteSettingsDto } from '@/lib/data/admin/s
 import { ToastProvider } from '../Toast';
 import { SiteSettingsView, type SiteActions } from './SiteSettingsView';
 
+/** Captions are switched off (D-452). These tests keep the parked feature working, so they switch it on. */
+vi.mock('@ad/shared/features', () => ({ CAPTIONS_FEATURE: true }));
+
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) {
     this.setAttribute('open', '');

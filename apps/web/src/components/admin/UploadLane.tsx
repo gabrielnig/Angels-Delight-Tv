@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRef } from 'react';
+import { VIDEO_ACCEPT } from '@/lib/uploader/engine';
 import { formatBytes, formatEta, formatSpeed } from '@/lib/uploader/format';
 import type { Lane } from '@/lib/uploader/types';
 import { Badge } from './Badge';
@@ -18,6 +19,13 @@ export interface LaneActions {
   remove(id: string): void;
   replace(id: string, file: File): void;
 }
+
+/** Where the Publish button of a lane is. Failures carry the reason, and pressing Publish tries again. */
+export type LanePublish =
+  | { state: 'busy' }
+  | { state: 'live' }
+  | { state: 'when_ready' }
+  | { state: 'failed'; error: string };
 
 /** One line of status text per state (DESIGN-SYSTEM 11.17). */
 export function laneStatusText(lane: Lane): string {
@@ -56,12 +64,17 @@ export function UploadLane({
   actions,
   videoId,
   note,
+  publish,
+  onPublish,
 }: {
   lane: Lane;
   actions: LaneActions;
   videoId?: string;
   /** A short line under the status, for example that details were saved. */
   note?: string;
+  publish?: LanePublish;
+  /** Offered as soon as the draft exists, even while the file is still going up (D-454). */
+  onPublish?: () => void;
 }) {
   const replaceInput = useRef<HTMLInputElement>(null);
   const tone =
@@ -74,6 +87,35 @@ export function UploadLane({
           : 'primary';
   const text = laneStatusText(lane);
   const step = Math.floor(lane.percent / 10) * 10;
+  const settled = publish?.state === 'live' || publish?.state === 'when_ready';
+  const publishButton =
+    onPublish && videoId && !settled && lane.status !== 'failed' ? (
+      <Button
+        variant="primary"
+        loading={publish?.state === 'busy'}
+        onClick={onPublish}
+        aria-label={`Publish ${lane.name}`}
+      >
+        Publish
+      </Button>
+    ) : null;
+  const publishNote = (
+    <p
+      className={publish?.state === 'failed' ? 'adm-field__error' : 'adm-muted'}
+      role="status"
+      hidden={!publish || publish.state === 'busy'}
+    >
+      {publish?.state === 'live'
+        ? 'It is live. Viewers can watch it now.'
+        : publish?.state === 'when_ready'
+          ? lane.status === 'done'
+            ? 'It goes live by itself when it is ready. You can leave this page.'
+            : 'It goes live by itself when it is ready. Keep this page open until the upload is done.'
+          : publish?.state === 'failed'
+            ? publish.error
+            : ''}
+    </p>
+  );
 
   if (lane.status === 'done') {
     return (
@@ -91,10 +133,12 @@ export function UploadLane({
             {text}
           </Badge>
           {note ? <p className="adm-muted">{note}</p> : null}
+          {publishNote}
         </div>
         <div className="adm-lane__actions">
+          {publishButton}
           <Link
-            className="adm-btn adm-btn--primary"
+            className={`adm-btn ${publishButton ? 'adm-btn--secondary' : 'adm-btn--primary'}`}
             href={videoId ? `/admin/videos/${videoId}` : '/admin/videos'}
             aria-label={`Edit details for ${lane.name}`}
           >
@@ -104,7 +148,7 @@ export function UploadLane({
             ref={replaceInput}
             type="file"
             hidden
-            accept=".mp4,.mov,.mkv,video/mp4,video/quicktime,video/x-matroska"
+            accept={VIDEO_ACCEPT}
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) actions.replace(lane.id, file);
@@ -169,8 +213,10 @@ export function UploadLane({
         <span className="adm-sr" aria-live="polite" data-step={step}>
           {announcement(lane)}
         </span>
+        {publishNote}
       </div>
       <div className="adm-lane__actions">
+        {publishButton}
         {lane.status === 'uploading' ? (
           <Button
             onClick={() => actions.pause(lane.id)}

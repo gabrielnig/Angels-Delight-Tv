@@ -272,7 +272,7 @@ Each module lists: purpose, responsibilities, data owned, dependencies, client i
 
 ### M11 Captions (viewer side) [READY]
 
-**Purpose.** Show approved captions in the player, with viewer controls.
+**Purpose.** Show approved captions in the player, with viewer controls. Switched off for the whole platform (D-452).
 
 **Responsibilities.**
 - Load only approved WebVTT tracks for the video.
@@ -596,7 +596,7 @@ Each module lists: purpose, responsibilities, data owned, dependencies, client i
 **Responsibilities.**
 - Status model: draft, processing, ready, scheduled, published, unpublished, archived.
 - Publish now, schedule for a date and time (Africa/Lagos default zone), unpublish, republish.
-- Publish checklist: encoding done, poster chosen, caption approved (configurable), title and description present, category set.
+- Publish checklist: only a prepared file and a title are required (D-453). Publish can be pressed early and the video goes live when it is ready (D-454).
 - Scheduler job promotes scheduled items at their time.
 - Series rule: series is visible only when at least one episode is published.
 

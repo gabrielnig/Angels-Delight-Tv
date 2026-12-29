@@ -55,7 +55,7 @@ export default async function VideoEditPage({ params }: { params: Promise<{ id: 
         }
       />
       <VideoEditor
-        key={video.updatedAt}
+        key={video.id}
         video={video}
         categories={categories}
         series={series}

@@ -7,7 +7,8 @@
  *
  * Run `pnpm help:settings` to rewrite the article, `pnpm help:settings --check` to compare only.
  */
-import { SETTING_DEFS, SETTING_KEYS, type SettingKey } from '../../packages/theme/src/settings-registry';
+import { CAPTIONS_FEATURE } from '../../packages/shared/src/features';
+import { CAPTION_SETTING_KEYS, SETTING_DEFS, SETTING_KEYS, type SettingKey } from '../../packages/theme/src/settings-registry';
 
 export const R04_PATH = 'content/help/en/reference/R04-settings-dictionary.md';
 
@@ -173,7 +174,8 @@ const GROUP_ORDER = [
 
 export function orderedKeys(): SettingKey[] {
   const rank = (k: SettingKey) => GROUP_ORDER.indexOf(SETTING_DEFS[k].group);
-  return [...SETTING_KEYS].sort((a, b) => rank(a) - rank(b) || SETTING_KEYS.indexOf(a) - SETTING_KEYS.indexOf(b));
+  const parked: readonly SettingKey[] = CAPTIONS_FEATURE ? [] : CAPTION_SETTING_KEYS;
+  return SETTING_KEYS.filter((k) => !parked.includes(k)).sort((a, b) => rank(a) - rank(b) || SETTING_KEYS.indexOf(a) - SETTING_KEYS.indexOf(b));
 }
 
 const noDash = (s: string) => s.replace(new RegExp(`[${String.fromCharCode(0x2013, 0x2014)}]`, 'g'), ', ');

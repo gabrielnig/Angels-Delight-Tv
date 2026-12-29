@@ -61,6 +61,8 @@ export interface VideoRecord {
   failure: { stage: string; reason: string } | null;
   /** 0 to 100 while encoding. */
   progress: number;
+  /** Publish was pressed while it was still being prepared. It goes live by itself when ready (D-454). */
+  publishWhenReady?: boolean;
   captionOverrideReason: string | null;
   /** Captions for viewers: null or missing follows the site default, true offers them, false offers none. */
   captionsEnabled?: boolean | null;
@@ -108,9 +110,11 @@ export interface Page<T> {
 }
 
 export interface ChecklistItem {
-  key: 'uploaded' | 'encoded' | 'poster' | 'captions' | 'details' | 'maturity';
+  key: 'uploaded' | 'encoded' | 'captions' | 'details';
   label: string;
   done: boolean;
+  /** Not done yet, but it finishes by itself, so it does not stop publishing. */
+  waiting?: boolean;
   /** Plain words: what is missing, or what is done. */
   detail: string;
   /** Where to fix it. */

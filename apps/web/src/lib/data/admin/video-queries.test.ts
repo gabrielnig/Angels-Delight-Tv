@@ -76,6 +76,7 @@ describe('applyBulk', () => {
 
   it('publishes what is ready and reports the rest with a reason (partial failure)', () => {
     const store = fresh();
+    store.videos.find((v) => v.id === 'vid_naira')!.title = '';
     const result = applyBulk(
       store.videos,
       ['vid_safe_online', 'vid_naira'],
@@ -195,8 +196,10 @@ describe('applyBulk remove_category (L3-04)', () => {
   });
 
   it('publish reports Not ready with the first blocker per failed id', () => {
-    const result = applyBulk(fresh().videos, ['vid_naira'], { type: 'publish' }, 'editor', rules, NOW);
-    expect(result.failed[0]!.reason).toMatch(/^Not ready: .+ needs attention first\.$/);
+    const { videos } = fresh();
+    videos.find((v) => v.id === 'vid_naira')!.title = '';
+    const result = applyBulk(videos, ['vid_naira'], { type: 'publish' }, 'editor', rules, NOW);
+    expect(result.failed[0]!.reason).toMatch(/^Not ready: Title/);
   });
 });
 

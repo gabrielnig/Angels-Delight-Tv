@@ -28,7 +28,7 @@ const episode: Episode = {
       },
     },
     lookStep(
-      'Check that **Before you publish** shows every step done.',
+      'Check **Before you publish**.',
       (s) => s.page.getByText('Before you publish').first(),
       { shot: { name: 'checklist', alt: 'The Before you publish checklist marked 1', label: 'Checklist' } },
     ),

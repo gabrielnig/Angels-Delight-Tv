@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+- Uploading and publishing need only a file. The title comes from the file name, every other detail is optional, nothing has a shortest length, and Publish can be pressed on the upload row while the file is still on its way. The video goes live by itself when it is ready. WebM, M4V and 3GP files are accepted. Migration 0063. Decisions D-453 and D-454
+
+### Removed
+- Captions are switched off everywhere with one flag, `CAPTIONS_FEATURE`, because the videos already have captions in the picture. The code and saved data are kept. Decision D-452
+
 ### Fixed
 - Shared links show the video. Watch links carry the title, words and picture of the video or episode, the default picture is the published logo on white instead of a bundled picture that read Placeholder TV, videos rated G are no longer treated as kids only (generic card, no Share button, hidden from search), the play badge is a triangle again, and Telegram and Viber get the tags in the head. Decision D-451
 

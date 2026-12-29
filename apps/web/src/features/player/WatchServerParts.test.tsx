@@ -1,9 +1,12 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createFixturePlaybackData } from '@/lib/data/playback.fixture';
 import { UpNextList } from './UpNextList';
 import { WatchBack } from './WatchBack';
 import { WatchDetails } from './WatchDetails';
+
+/** Captions are switched off (D-452). These tests keep the parked feature working, so they switch it on. */
+vi.mock('@ad/shared/features', () => ({ CAPTIONS_FEATURE: true }));
 
 async function data(id: string) {
   const r = await createFixturePlaybackData().getWatchData(id, { profileId: 'p', kids: false });

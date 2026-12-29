@@ -1,6 +1,7 @@
-import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 import { adminNotices, staffNotificationPrefs, withAccount } from '@ad/db';
 import { Forbidden, ValidationFailed, isUuid, type Actor, isStaffRole } from '@ad/shared';
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import type { AdminContext } from './types';
 
 function assertStaff(actor: Actor): void {
@@ -24,6 +25,12 @@ export interface NoticeList {
 
 export const NOTICE_LIST_MAX = 50;
 
+/** Notices written while captions were on stay stored but are not shown or counted (D-452). */
+const shown = () =>
+  CAPTIONS_FEATURE
+    ? undefined
+    : notInArray(adminNotices.kind, ['captions_ready', 'captions_failed']);
+
 /** The caller's own notices, newest first, and how many are unread (the bell badge). */
 export async function listAdminNotices(
   ctx: AdminContext,
@@ -36,13 +43,13 @@ export async function listAdminNotices(
     const rows = await tx
       .select()
       .from(adminNotices)
-      .where(eq(adminNotices.recipientId, actor.accountId))
+      .where(and(eq(adminNotices.recipientId, actor.accountId), shown()))
       .orderBy(desc(adminNotices.createdAt), desc(adminNotices.id))
       .limit(limit);
     const [count] = await tx
       .select({ n: sql<number>`count(*)::int` })
       .from(adminNotices)
-      .where(and(eq(adminNotices.recipientId, actor.accountId), isNull(adminNotices.readAt)));
+      .where(and(eq(adminNotices.recipientId, actor.accountId), isNull(adminNotices.readAt), shown()));
     return {
       unread: count?.n ?? 0,
       items: rows.map((row) => ({

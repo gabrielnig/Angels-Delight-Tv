@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { isEditableTarget, resolveShortcut, SHORTCUT_HELP } from './keyboard';
+
+/** Captions are switched off (D-452). These tests keep the parked feature working, so they switch it on. */
+vi.mock('@ad/shared/features', () => ({ CAPTIONS_FEATURE: true }));
 
 const key = (k: string, extra: Partial<Parameters<typeof resolveShortcut>[0]> = {}) =>
   resolveShortcut({ key: k, ...extra }, { hasNext: true });

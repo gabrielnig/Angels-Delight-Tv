@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { loadLibrary } from '@ad/help/node';
 import { bestScreenMatch } from '@ad/help';
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { describe, expect, it } from 'vitest';
 import { NAV_ITEMS } from '@/components/admin/nav';
 import { ADMIN_ACTIONS, requiredRole } from './can';
@@ -32,7 +33,11 @@ function pageRoutes(dir: string, base = '/admin'): string[] {
 
 /** Routes that are not screens a person is taught: the help centre itself. */
 const isHelp = (route: string) => route === '/admin/help' || route.startsWith('/admin/help/');
-const routes = [...new Set(pageRoutes(adminApp))].filter((r) => !isHelp(r)).sort();
+/** Captions are switched off (D-452): the pages answer not found and their guides are in content/help/parked. */
+const isParked = (route: string) => !CAPTIONS_FEATURE && route.startsWith('/admin/captions');
+const routes = [...new Set(pageRoutes(adminApp))]
+  .filter((r) => !isHelp(r) && !isParked(r))
+  .sort();
 const patterns = Object.keys(lib.screenMap());
 const covered = (route: string) => bestScreenMatch(patterns, route) === route;
 

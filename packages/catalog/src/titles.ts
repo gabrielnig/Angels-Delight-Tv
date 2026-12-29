@@ -1,3 +1,4 @@
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { effectiveSeriesLabels, type SeriesLabelSetting } from '@ad/shared';
 import { viewerTrackSql } from './caption-visibility';
 import { sql, type SQL } from 'drizzle-orm';
@@ -154,7 +155,7 @@ function toCard(row: CardRow, mediaOrigin: string): TitleCard {
     episodeCount: row.episode_count,
     kidsSafe: row.kids_safe,
     maturityRank: row.maturity_rank ?? null,
-    hasCaptions: row.has_captions,
+    hasCaptions: CAPTIONS_FEATURE && row.has_captions,
     poster: artworkFromRow(row, mediaOrigin),
     categorySlug: row.category_slug,
     categoryName: row.category_name,

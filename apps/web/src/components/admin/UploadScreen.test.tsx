@@ -69,9 +69,20 @@ const file = (name: string) => new File(['x'], name, { type: 'video/mp4' });
 const addFiles = (...names: string[]) =>
   userEvent.upload(screen.getByTestId('file-input'), names.map(file));
 
+const openDetails = () => userEvent.click(screen.getByRole('button', { name: 'Add details' }));
+
 describe('UploadScreen shared details', () => {
-  it('shows the form before files are added and a one line summary after', async () => {
+  it('starts with the file picker and keeps the optional details closed under it (D-453)', () => {
     setup();
+    expect(screen.queryByRole('group', { name: 'Details for every file' })).toBeNull();
+    const pick = screen.getByRole('button', { name: 'Choose videos' });
+    const details = screen.getByRole('button', { name: 'Add details' });
+    expect(pick.compareDocumentPosition(details)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('shows the form on request and a one line summary after', async () => {
+    setup();
+    await openDetails();
     const form = screen.getByRole('group', { name: 'Details for every file' });
     await userEvent.click(within(form).getByRole('checkbox', { name: 'Science' }));
     await userEvent.selectOptions(within(form).getByLabelText('Suitability'), 'everyone');
@@ -84,6 +95,7 @@ describe('UploadScreen shared details', () => {
 
   it('files added after a change use the new details and episodes follow file order', async () => {
     const { applyDetails, rerender } = setup();
+    await openDetails();
     await userEvent.click(screen.getByRole('checkbox', { name: 'Science' }));
     await userEvent.selectOptions(screen.getByLabelText('Series'), 's1');
     await userEvent.click(screen.getByRole('checkbox', { name: 'Number episodes in file order' }));
@@ -104,6 +116,7 @@ describe('UploadScreen shared details', () => {
 
   it('a file not yet registered follows a later change to the shared form', async () => {
     const { applyDetails, rerender } = setup();
+    await openDetails();
     await userEvent.click(screen.getByRole('checkbox', { name: 'Science' }));
     await addFiles('a.mp4');
     await userEvent.click(screen.getByRole('button', { name: 'Edit details' }));
@@ -117,6 +130,7 @@ describe('UploadScreen shared details', () => {
 
   it('a per file override wins over the shared form and is saved with the draft', async () => {
     const { applyDetails, rerender } = setup();
+    await openDetails();
     await userEvent.selectOptions(screen.getByLabelText('Suitability'), 'everyone');
     await addFiles('a.mp4', 'b.mp4');
     await userEvent.selectOptions(screen.getAllByLabelText('Suitability for a.mp4')[0]!, 'kids');
@@ -134,6 +148,41 @@ describe('UploadScreen shared details', () => {
     lanes.forEach((l) => Object.assign(l, { videoId: 'v0', status: 'done' }));
     rerender();
     expect(applyDetails).not.toHaveBeenCalled();
+  });
+
+  it('keeps saving a title typed after the draft exists, once the typing stops', async () => {
+    const { applyDetails, rerender } = setup();
+    await addFiles('a.mp4');
+    Object.assign(lanes[0]!, { videoId: 'v0', status: 'done' });
+    rerender();
+    await userEvent.type(screen.getAllByLabelText('Title for a.mp4')[0]!, 'Maths');
+    await waitFor(() => expect(applyDetails).toHaveBeenCalledWith('v0', { title: 'Maths' }), {
+      timeout: 2000,
+    });
+    await userEvent.type(screen.getAllByLabelText('Title for a.mp4')[0]!, ' two');
+    await waitFor(() => expect(applyDetails).toHaveBeenLastCalledWith('v0', { title: 'Maths two' }), {
+      timeout: 2000,
+    });
+  });
+
+  it('publishes from the queue after saving the details that were still waiting', async () => {
+    const calls: string[] = [];
+    const publish = vi.fn(async () => (calls.push('publish'), { ok: true as const, whenReady: true }));
+    const { rerender } = setup({
+      publish,
+      applyDetails: vi.fn(async (_id: string, patch: { title?: string }) => {
+        calls.push(patch.title ?? '');
+        return { ok: true };
+      }),
+    });
+    await addFiles('a.mp4');
+    Object.assign(lanes[0]!, { videoId: 'v0', status: 'done' });
+    rerender();
+    await userEvent.type(screen.getAllByLabelText('Title for a.mp4')[0]!, 'Maths');
+    await userEvent.click(screen.getByRole('button', { name: 'Publish a.mp4' }));
+    expect(await screen.findByText(/It goes live by itself when it is ready/)).toBeInTheDocument();
+    expect(publish).toHaveBeenCalledWith('v0');
+    expect(calls.slice(-2)).toEqual(['Maths', 'publish']);
   });
 
   it('replace mode hides the form', () => {

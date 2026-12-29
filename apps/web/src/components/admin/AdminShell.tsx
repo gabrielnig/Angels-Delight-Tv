@@ -153,9 +153,16 @@ export function AdminShell({
           )}
           <span className="adm-top__space" />
           {uploads.count > 0 ? (
-            <Link href="/admin/videos/upload" className="adm-chip">
+            <Link
+              href="/admin/videos/upload"
+              className="adm-chip"
+              aria-label={`${uploads.count} uploading, ${uploads.percent}%`}
+            >
               <Icon name="upload" size={16} />
-              {uploads.count} uploading, {uploads.percent}%
+              <span>
+                <span className="adm-chip__words">{uploads.count} uploading, </span>
+                {uploads.percent}%
+              </span>
             </Link>
           ) : null}
           <HelpLink placement="top" />

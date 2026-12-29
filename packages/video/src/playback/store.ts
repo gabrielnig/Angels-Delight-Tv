@@ -1,4 +1,5 @@
 import { schema, withAccount, type Database } from '@ad/db';
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { and, eq } from 'drizzle-orm';
 import type { PlayableVideo, PlaybackStore, PublicCaption } from './service';
 
@@ -61,6 +62,7 @@ export class DrizzlePlaybackStore implements PlaybackStore {
 
   /** Captions offered to viewers. Empty when the video's switch, or the site default it follows, is off (D-184). */
   async captions(videoId: string): Promise<PublicCaption[]> {
+    if (!CAPTIONS_FEATURE) return [];
     const [own] = await this.db
       .select({ enabled: videos.captionsEnabled })
       .from(videos)

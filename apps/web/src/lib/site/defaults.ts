@@ -1,3 +1,5 @@
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
+
 /**
  * Site copy that is not client content: the footer links to the four pages and the three lines on the sign in
  * panel. The platform name, tagline, support email and the page texts come from settings, not from here.
@@ -12,7 +14,7 @@ export const FOOTER_LINKS = [
 export const VALUE_LINES = [
   'Free to watch, always',
   'Short lessons you can finish in minutes',
-  'Captions on every video',
+  'A safe Kids mode for children',
 ] as const;
 
 /** Common questions under the Help page text (M26-S03 AC2). They describe how the product works, not client content. */
@@ -35,12 +37,16 @@ export const HELP_ARTICLES = [
     answer:
       'Open Account, then Playback, and turn on Data saver. Video stays at a lower quality and pictures load smaller.',
   },
-  {
-    id: 'captions',
-    question: 'How do I turn captions on?',
-    answer:
-      'Use the CC button in the player, or press C. In Playback settings you can choose the size and background and have captions on by default.',
-  },
+  ...(CAPTIONS_FEATURE
+    ? ([
+        {
+          id: 'captions',
+          question: 'How do I turn captions on?',
+          answer:
+            'Use the CC button in the player, or press C. In Playback settings you can choose the size and background and have captions on by default.',
+        },
+      ] as const)
+    : []),
   {
     id: 'install',
     question: 'Can I add the site to my phone?',

@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { CAPTION_STATUSES, PUBLISH_STATES, VIDEO_STATUSES } from '@ad/shared';
-import { SETTING_KEYS } from '@ad/theme/client';
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
+import { CAPTION_SETTING_KEYS, SETTING_KEYS } from '@ad/theme/client';
 import { describe, expect, it } from 'vitest';
 import { NAV_ITEMS } from '@/components/admin/nav';
 import { evaluateCoverage, type Inventory } from '../../../../../scripts/kb-recorder/coverage';
@@ -32,17 +33,21 @@ function pageRoutes(dir: string, base = '/admin'): string[] {
 /** The help centre teaches itself (articles S08), so its own pages are not screens to record. */
 const isHelp = (route: string) => route === '/admin/help' || route.startsWith('/admin/help/');
 
+/** Captions are switched off (D-452): their episodes are in scripts/kb-recorder/episodes-parked. */
+const isParked = (route: string) => !CAPTIONS_FEATURE && route.startsWith('/admin/captions');
+const parkedSettings: readonly string[] = CAPTIONS_FEATURE ? [] : CAPTION_SETTING_KEYS;
+
 const inventory: Inventory = {
   routes: [...new Set(pageRoutes(join(repo, 'apps/web/src/app/admin')))]
-    .filter((r) => !isHelp(r))
+    .filter((r) => !isHelp(r) && !isParked(r))
     .sort(),
   nav: NAV_ITEMS.map((n) => n.label).filter((l) => l !== 'Help'),
   actions: [...ADMIN_ACTIONS].sort(),
-  settings: [...SETTING_KEYS].sort(),
+  settings: SETTING_KEYS.filter((k) => !parkedSettings.includes(k)).sort(),
   statuses: [
     ...VIDEO_STATUSES.map((s) => `video:${s}`),
     ...PUBLISH_STATES.map((s) => `publish:${s}`),
-    ...CAPTION_STATUSES.map((s) => `caption:${s}`),
+    ...(CAPTIONS_FEATURE ? CAPTION_STATUSES.map((s) => `caption:${s}`) : []),
   ],
 };
 

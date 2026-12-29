@@ -10,7 +10,7 @@ const episode: Episode = {
   covers: {
     settings: [
       'features.signups_open', 'features.kids_profiles', 'features.my_list', 'features.autoplay_hero', 'features.data_saver_default',
-      'features.require_approved_captions', 'features.captions_default_available', 'features.guest_play', 'features.airplay',
+       'features.guest_play', 'features.airplay',
       'features.signin_with_google', 'limits.max_profiles', 'limits.max_sessions', 'limits.upload_max_bytes', 'limits.guest_segment_minutes',
       'limits.lockout_attempts', 'limits.lockout_minutes', 'playback.finish_percent', 'playback.start_threshold_seconds',
       'playback.rewind_seconds', 'playback.countdown_seconds', 'analytics.raw_retention_days', 'audit.retention_months',

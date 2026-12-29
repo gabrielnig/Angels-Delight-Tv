@@ -110,10 +110,9 @@ describe.skipIf(!integrationEnabled())('real system and dashboard services', () 
 
     const jobs = await realSystemService.jobs(admin);
     expect(jobs.map((j) => [j.kind, j.state, j.subject])).toEqual([
-      ['captions', 'failed', 'Plants'],
       ['encode', 'dead', 'Rivers of Africa'],
     ]);
-    expect(jobs[1]).toMatchObject({
+    expect(jobs[0]).toMatchObject({
       id: dead!.id,
       attempts: 4,
       maxAttempts: 4,
@@ -229,8 +228,7 @@ describe.skipIf(!integrationEnabled())('real system and dashboard services', () 
         bytes: 9000 + 24000 + 52000,
         files: 3,
       });
-      expect(byType.caption).toEqual({ type: 'caption', bytes: 0, files: 0 });
-      expect(usage.map((u) => u.type)).toEqual(['video', 'poster', 'caption', 'other']);
+      expect(usage.map((u) => u.type)).toEqual(['video', 'poster', 'other']);
     } finally {
       setAdminRuntime({
         db: () => t.app,

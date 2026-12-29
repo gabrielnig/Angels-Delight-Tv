@@ -1,5 +1,6 @@
 'use client';
 
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { useT } from '../../lib/i18n/provider';
 import {
   useCallback,
@@ -330,122 +331,126 @@ export function PlaybackSettingsForm({
             </Choice>
           )}
         </Row>
-        <Row
-          id={id('captions')}
-          label="Captions on by default"
-          hint={
-            values.captionsDefault
-              ? msg('account.captionsAreOnYou')
-              : msg('account.captionsAreOffYou')
-          }
-        >
-          {(ids) => (
-            <Toggle
-              ids={ids}
-              checked={values.captionsDefault}
-              onChange={(v) => void apply({ captionsDefault: v })}
-            />
-          )}
-        </Row>
-        <Row id={id('size')} label="Caption size" hint="Applies to all videos.">
-          {(ids) => (
-            <Choice
-              ids={ids}
-              value={values.captionSize}
-              onChange={(v) => void apply({ captionSize: v as PlaybackSettings['captionSize'] })}
-            >
-              <option value="small">{msg('account.small')}</option>
-              <option value="medium">{msg('account.medium')}</option>
-              <option value="large">{msg('account.large')}</option>
-              <option value="xlarge">{msg('account.extraLarge')}</option>
-            </Choice>
-          )}
-        </Row>
-        <Row id={id('bg')} label="Caption background" hint="The box behind the words.">
-          {(ids) => (
-            <Choice
-              ids={ids}
-              value={values.captionBackground}
-              onChange={(v) =>
-                void apply({ captionBackground: v as PlaybackSettings['captionBackground'] })
+        {CAPTIONS_FEATURE ? (
+          <>
+            <Row
+              id={id('captions')}
+              label="Captions on by default"
+              hint={
+                values.captionsDefault
+                  ? msg('account.captionsAreOnYou')
+                  : msg('account.captionsAreOffYou')
               }
             >
-              <option value="none">{msg('account.none')}</option>
-              <option value="dark">{msg('account.dark')}</option>
-              <option value="solid">{msg('account.solid')}</option>
-            </Choice>
-          )}
-        </Row>
-        <Row
-          id={id('edge')}
-          label="Caption edge"
-          hint="An outline or shadow keeps words readable on bright pictures."
-        >
-          {(ids) => (
-            <Choice
-              ids={ids}
-              value={values.captionEdge}
-              onChange={(v) => void apply({ captionEdge: v as PlaybackSettings['captionEdge'] })}
+              {(ids) => (
+                <Toggle
+                  ids={ids}
+                  checked={values.captionsDefault}
+                  onChange={(v) => void apply({ captionsDefault: v })}
+                />
+              )}
+            </Row>
+            <Row id={id('size')} label="Caption size" hint="Applies to all videos.">
+              {(ids) => (
+                <Choice
+                  ids={ids}
+                  value={values.captionSize}
+                  onChange={(v) => void apply({ captionSize: v as PlaybackSettings['captionSize'] })}
+                >
+                  <option value="small">{msg('account.small')}</option>
+                  <option value="medium">{msg('account.medium')}</option>
+                  <option value="large">{msg('account.large')}</option>
+                  <option value="xlarge">{msg('account.extraLarge')}</option>
+                </Choice>
+              )}
+            </Row>
+            <Row id={id('bg')} label="Caption background" hint="The box behind the words.">
+              {(ids) => (
+                <Choice
+                  ids={ids}
+                  value={values.captionBackground}
+                  onChange={(v) =>
+                    void apply({ captionBackground: v as PlaybackSettings['captionBackground'] })
+                  }
+                >
+                  <option value="none">{msg('account.none')}</option>
+                  <option value="dark">{msg('account.dark')}</option>
+                  <option value="solid">{msg('account.solid')}</option>
+                </Choice>
+              )}
+            </Row>
+            <Row
+              id={id('edge')}
+              label="Caption edge"
+              hint="An outline or shadow keeps words readable on bright pictures."
             >
-              <option value="none">{msg('account.none')}</option>
-              <option value="shadow">{msg('account.shadow')}</option>
-              <option value="outline">{msg('account.outline')}</option>
-            </Choice>
-          )}
-        </Row>
-        <Row
-          id={id('colour')}
-          label={msg('account.playback.colour')}
-          hint={
-            yellowRefused
-              ? msg('account.playback.yellowRefused')
-              : msg('account.playback.colourHint')
-          }
-        >
-          {(ids) => (
-            <Choice
-              ids={ids}
-              value={values.captionColor}
-              onChange={(v) => void apply({ captionColor: v as PlaybackSettings['captionColor'] })}
+              {(ids) => (
+                <Choice
+                  ids={ids}
+                  value={values.captionEdge}
+                  onChange={(v) => void apply({ captionEdge: v as PlaybackSettings['captionEdge'] })}
+                >
+                  <option value="none">{msg('account.none')}</option>
+                  <option value="shadow">{msg('account.shadow')}</option>
+                  <option value="outline">{msg('account.outline')}</option>
+                </Choice>
+              )}
+            </Row>
+            <Row
+              id={id('colour')}
+              label={msg('account.playback.colour')}
+              hint={
+                yellowRefused
+                  ? msg('account.playback.yellowRefused')
+                  : msg('account.playback.colourHint')
+              }
             >
-              <option value="white">{msg('account.playback.colourWhite')}</option>
-              <option value="yellow" disabled={yellowRefused}>
-                {msg('account.playback.colourYellow')}
-              </option>
-            </Choice>
-          )}
-        </Row>
-        <Row
-          id={id('contrast')}
-          label="High contrast captions"
-          hint="Yellow or white text on black, easier to read."
-        >
-          {(ids) => (
-            <Toggle
-              ids={ids}
-              checked={values.captionContrast === 'high'}
-              onChange={(v) => void apply({ captionContrast: v ? 'high' : 'standard' })}
-            />
-          )}
-        </Row>
-        <div className="acct-setting" data-block>
-          <span className="acct-setting__label">{msg('account.captionPreview')}</span>
-          <div
-            ref={previewRef}
-            className="web-caption-preview acct-preview"
-            data-testid="caption-preview"
-            style={captionStyleVars(preview) as CSSProperties}
-            role="img"
-            aria-label={msg('account.captionPreview')}
-          >
-            <span className="web-caption-preview__text">{msg('account.plantsMakeFoodUsing')}</span>
-          </div>
-        </div>
-        <div className="acct-setting" data-block>
-          <Button variant="secondary" onClick={() => setResetOpen(true)}>
-            {msg('account.playback.reset')}
-          </Button>
-        </div>
+              {(ids) => (
+                <Choice
+                  ids={ids}
+                  value={values.captionColor}
+                  onChange={(v) => void apply({ captionColor: v as PlaybackSettings['captionColor'] })}
+                >
+                  <option value="white">{msg('account.playback.colourWhite')}</option>
+                  <option value="yellow" disabled={yellowRefused}>
+                    {msg('account.playback.colourYellow')}
+                  </option>
+                </Choice>
+              )}
+            </Row>
+            <Row
+              id={id('contrast')}
+              label="High contrast captions"
+              hint="Yellow or white text on black, easier to read."
+            >
+              {(ids) => (
+                <Toggle
+                  ids={ids}
+                  checked={values.captionContrast === 'high'}
+                  onChange={(v) => void apply({ captionContrast: v ? 'high' : 'standard' })}
+                />
+              )}
+            </Row>
+            <div className="acct-setting" data-block>
+              <span className="acct-setting__label">{msg('account.captionPreview')}</span>
+              <div
+                ref={previewRef}
+                className="web-caption-preview acct-preview"
+                data-testid="caption-preview"
+                style={captionStyleVars(preview) as CSSProperties}
+                role="img"
+                aria-label={msg('account.captionPreview')}
+              >
+                <span className="web-caption-preview__text">{msg('account.plantsMakeFoodUsing')}</span>
+              </div>
+            </div>
+            <div className="acct-setting" data-block>
+              <Button variant="secondary" onClick={() => setResetOpen(true)}>
+                {msg('account.playback.reset')}
+              </Button>
+            </div>
+          </>
+        ) : null}
         <h2 className="acct-h2">{msg('account.thisDevice')}</h2>
         <Row
           id={id('tv')}
@@ -469,30 +474,32 @@ export function PlaybackSettingsForm({
           )}
         </Row>
       </form>
-      <Modal
-        open={resetOpen}
-        onClose={() => setResetOpen(false)}
-        title={msg('account.playback.resetTitle')}
-        className="acct-dialog"
-        hideClose
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setResetOpen(false)}>
-              {msg('account.playback.resetCancel')}
-            </Button>
-            <Button
-              onClick={() => {
-                setResetOpen(false);
-                void apply(resetPatch);
-              }}
-            >
-              {msg('account.playback.resetConfirm')}
-            </Button>
-          </>
-        }
-      >
-        <p className="acct-muted">{msg('account.playback.resetLead')}</p>
-      </Modal>
+      {CAPTIONS_FEATURE ? (
+        <Modal
+          open={resetOpen}
+          onClose={() => setResetOpen(false)}
+          title={msg('account.playback.resetTitle')}
+          className="acct-dialog"
+          hideClose
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setResetOpen(false)}>
+                {msg('account.playback.resetCancel')}
+              </Button>
+              <Button
+                onClick={() => {
+                  setResetOpen(false);
+                  void apply(resetPatch);
+                }}
+              >
+                {msg('account.playback.resetConfirm')}
+              </Button>
+            </>
+          }
+        >
+          <p className="acct-muted">{msg('account.playback.resetLead')}</p>
+        </Modal>
+      ) : null}
     </>
   );
 }

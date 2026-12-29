@@ -4,7 +4,7 @@ const CONTENT: SiteContent = {
   platformName: 'Angels Delight TV',
   tagline: 'Learn something new, free.',
   supportEmail: 'support@angelsdelight.tv',
-  valueLines: ['Free to watch, always', 'Short lessons you can finish in minutes', 'Captions on every video'],
+  valueLines: ['Free to watch, always', 'Short lessons you can finish in minutes', 'A safe Kids mode for children'],
   signUpOpen: process.env.FIXTURE_SIGNUP_OPEN !== 'off',
   footerLinks: [
     { label: 'Terms', href: '/terms' },
@@ -53,7 +53,7 @@ const LEGAL: Record<string, LegalPage> = {
     sections: [
       { id: 'free', heading: 'Free to watch', body: ['No fees and no adverts. Create an account to keep your list and progress.'] },
       { id: 'data', heading: 'Light on data', body: ['Video adapts to your network. Turn on Data saver to use less.'] },
-      { id: 'everyone', heading: 'Made for everyone', body: ['Captions on every video and a safe Kids mode for children.'] },
+      { id: 'everyone', heading: 'Made for everyone', body: ['Short lessons for every age and a safe Kids mode for children.'] },
     ],
   },
   help: { slug: 'help', title: 'Help', updated: '1 Nov 2026', readingMinutes: 2, draft: false, sections: [] },

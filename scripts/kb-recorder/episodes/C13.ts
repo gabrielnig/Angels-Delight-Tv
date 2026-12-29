@@ -64,7 +64,7 @@ const episode: Episode = {
     },
     {
       caption: 'Check the **Email notifications** card.',
-      note: 'Choose which emails you get: failures, captions ready to review and a daily summary. Security emails like password resets are always sent.',
+      note: 'Choose which emails you get: failures and a daily summary. Security emails like password resets are always sent.',
       run: async (s) => highlight(s, s.page.getByText('Email notifications', { exact: true }).first(), 2600),
     },
   ]),

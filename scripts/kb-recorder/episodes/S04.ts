@@ -45,10 +45,10 @@ const episode: Episode = {
     }),
     navStep('Dashboard', 'Choose **Dashboard** in the side menu to go back.'),
     {
-      caption: 'Check that a number beside **Captions** shows how many videos wait.',
+      caption: 'Check that a number beside **Encoding** shows how many videos wait.',
       holdMs: 3400,
       run: async (s) => {
-        const link = s.page.getByRole('link', { name: /^Captions/ }).first();
+        const link = s.page.getByRole('link', { name: /^Encoding/ }).first();
         if (s.profile.mobile) {
           await s.click(s.page.getByRole('button', { name: 'Open menu' }));
           await s.point(link);

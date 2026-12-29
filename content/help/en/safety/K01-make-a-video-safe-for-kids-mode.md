@@ -48,7 +48,7 @@ What a child sees in Kids mode:
 6. Click **Save changes**.
    ![The message Changes saved, with the Save changes button marked 1](../../media/K01/K01-06-saved-desktop.webp)
 7. Scroll to **Before you publish**.
-   A rating is one of the steps a video needs before it can be published.
+   Only G is shown in Kids profiles.
 8. Scroll to **How viewers see it**.
 <!-- /kb:steps -->
 

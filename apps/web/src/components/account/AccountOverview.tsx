@@ -25,7 +25,7 @@ const ROWS: { href: string; label: string; hint: string; icon: AcctIconName }[] 
   {
     href: '/settings/playback',
     label: 'Playback settings',
-    hint: 'Autoplay, video quality and captions',
+    hint: 'Autoplay, video quality and speed',
     icon: 'play',
   },
   {

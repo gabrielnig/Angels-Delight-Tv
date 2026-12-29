@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { LOCALES, type AccountRole } from '@ad/shared';
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { itemWord, resolveSeriesLabels } from '@ad/shared/series-labels';
 import { can } from '@/lib/admin/can';
 import { formatDuration } from '@/lib/admin/format';
@@ -17,6 +18,7 @@ import type {
   PublishRequest,
   VideoPatch,
 } from '@/lib/data/admin/video-commands';
+import { MAX_TITLE } from '@/lib/data/admin/video-commands';
 import { adminStatusOf, effectiveMaturityRank, publishChecklist } from '@/lib/data/admin/video-rules';
 import { StatusBadge } from './Badge';
 import { Button, LinkButton } from './Button';
@@ -125,10 +127,19 @@ export function VideoEditor({
         : undefined;
 
   const dirty = !same(form, saved);
+  // Fresh server data replaces the form, but never something the person is still typing or saving. The editor is not
+  // remounted for it, so an open Publish dialog stays open after the save that came before it.
+  const [version, setVersion] = useState(video.updatedAt);
+  if (version !== video.updatedAt && !dirty && !saving) {
+    setVersion(video.updatedAt);
+    setSaved(toForm(video));
+    setForm(toForm(video));
+  }
   const status = adminStatusOf(video);
   const checklist = useMemo(() => publishChecklist(video), [video]);
   const done = checklist.filter((item) => item.done).length;
   const processing = status === 'processing' || status === 'uploading';
+  const waitingToGoLive = processing && video.publishWhenReady === true;
 
   useEffect(() => {
     if (!dirty) return;
@@ -140,7 +151,7 @@ export function VideoEditor({
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
 
-  async function save() {
+  async function save(): Promise<boolean> {
     setSaving(true);
     setErrors({});
     const episode = Number.parseInt(form.episodeNumber, 10);
@@ -163,14 +174,20 @@ export function VideoEditor({
         setSaved(form);
         toast.show({ tone: 'success', message: 'Changes saved.' });
         router.refresh();
-      } else {
-        setErrors(result.errors);
+        return true;
       }
+      setErrors(result.errors);
+      toast.show({
+        tone: 'danger',
+        message: Object.values(result.errors)[0] ?? 'Could not save. Check the details.',
+      });
+      return false;
     } catch {
       toast.show({
         tone: 'danger',
         message: 'Could not save. Your changes are still here. Try again.',
       });
+      return false;
     } finally {
       setSaving(false);
     }
@@ -179,13 +196,7 @@ export function VideoEditor({
   const categoryNames = form.categoryIds
     .map((id) => categories.find((c) => c.id === id)?.name)
     .filter(Boolean);
-  const publishReason = processing
-    ? 'Wait until the video has finished preparing.'
-    : status === 'failed'
-      ? 'Retry encoding first.'
-      : dirty
-        ? 'Save your changes first.'
-        : undefined;
+  const publishReason = status === 'failed' ? 'Retry encoding first.' : undefined;
   const canPublish = can(role, 'video.publish');
   const isPublished = video.publishState === 'published';
 
@@ -221,8 +232,9 @@ export function VideoEditor({
         ) : null}
         {processing ? (
           <Banner tone="info">
-            This video is still being prepared. You can edit its details now. Publishing waits until
-            it is ready.
+            {waitingToGoLive
+              ? 'This video is still being prepared. It goes live by itself as soon as it is ready.'
+              : 'This video is still being prepared. You can press Publish now, and it goes live by itself as soon as it is ready.'}
           </Banner>
         ) : null}
         {dirty ? <Banner tone="warning">You have unsaved changes.</Banner> : null}
@@ -241,12 +253,12 @@ export function VideoEditor({
             value={form.title}
             onChange={(e) => set('title', e.target.value)}
             error={errors.title}
-            maxLength={140}
+            maxLength={MAX_TITLE}
             required
           />
           <TextField
             label="Address"
-            hint="Shown in the link to this video. If you change it, the old address keeps working."
+            hint="Shown in the link to this video. You can leave it as it is. If you change it, the old address keeps working."
             value={form.slug}
             onChange={(e) => set('slug', e.target.value)}
             error={errors.slug}
@@ -256,8 +268,7 @@ export function VideoEditor({
           />
           <TextArea
             label="Description"
-            hint="Start with what viewers will learn."
-            aside={`${form.description.length} / 500`}
+            hint="Optional. Start with what viewers will learn."
             value={form.description}
             onChange={(e) => set('description', e.target.value)}
             error={errors.description}
@@ -289,7 +300,7 @@ export function VideoEditor({
           </fieldset>
           <TextField
             label="Tags"
-            hint="Separate with commas. Up to 10."
+            hint="Optional. Separate with commas."
             value={form.tags}
             onChange={(e) => set('tags', e.target.value)}
             error={errors.tags}
@@ -300,19 +311,25 @@ export function VideoEditor({
             value={form.maturityRank}
             error={errors.maturityRank}
             options={[
-              { value: '', label: 'Choose a rating' },
+              ...(saved.maturityRank === '' ? [{ value: '', label: 'Not set, PG when published' }] : []),
               ...maturityLabels.map((label, rank) => ({ value: String(rank), label })),
             ]}
             onChange={(e) => set('maturityRank', e.target.value)}
           />
           <SelectField
             label="Spoken language"
-            hint="Captions are made in this language. Detect automatically works out the language when captions are made."
+            hint={
+              CAPTIONS_FEATURE
+                ? 'Captions are made in this language. Detect automatically works out the language when captions are made.'
+                : 'The language people speak in this video.'
+            }
             value={form.language}
             error={errors.language}
             options={[
               ...LOCALES.map((l) => ({ value: l.code, label: l.endonym === l.englishName ? l.englishName : `${l.englishName} (${l.endonym})` })),
-              { value: 'auto', label: 'Detect automatically' },
+              ...(CAPTIONS_FEATURE || form.language === 'auto'
+                ? [{ value: 'auto', label: CAPTIONS_FEATURE ? 'Detect automatically' : 'Not sure' }]
+                : []),
             ]}
             onChange={(e) => set('language', e.target.value)}
           />
@@ -400,7 +417,7 @@ export function VideoEditor({
             }}
           />
         ) : null}
-        {actions.setCaptions ? (
+        {CAPTIONS_FEATURE && actions.setCaptions ? (
           <Card title="Captions for viewers">
             <fieldset className="adm-fieldset" disabled={!canSwitchCaptions}>
               <legend className="adm-sr">Captions for viewers</legend>
@@ -468,7 +485,7 @@ export function VideoEditor({
             <span className="adm-preview__len">
               {video.durationSeconds ? formatDuration(video.durationSeconds) : ''}
             </span>
-            {video.captionState === 'approved' ? <span className="adm-preview__cc">CC</span> : null}
+            {CAPTIONS_FEATURE && video.captionState === 'approved' ? <span className="adm-preview__cc">CC</span> : null}
           </div>
           <p className="adm-list__title">{form.title || 'Untitled video'}</p>
           <p className="adm-list__sub">
@@ -485,11 +502,30 @@ export function VideoEditor({
             >
               Unpublish
             </Button>
+          ) : waitingToGoLive ? (
+            <Button
+              disabledReason={canPublish ? undefined : 'Your role cannot unpublish.'}
+              onClick={async () => {
+                const result = await actions.unpublish();
+                toast.show(
+                  result.ok
+                    ? { tone: 'success', message: `${video.title} stays a draft.` }
+                    : { tone: 'danger', message: result.error },
+                );
+                router.refresh();
+              }}
+            >
+              Do not publish yet
+            </Button>
           ) : (
             <Button
               variant="primary"
+              loading={saving}
               disabledReason={!canPublish ? 'Your role cannot publish.' : publishReason}
-              onClick={() => setPublishOpen(true)}
+              onClick={async () => {
+                // Unsaved details are saved on the way, so nobody has to do it first (D-453).
+                if (!dirty || (await save())) setPublishOpen(true);
+              }}
             >
               {video.publishState === 'scheduled' ? 'Change schedule' : 'Publish'}
             </Button>
@@ -517,11 +553,12 @@ export function VideoEditor({
       <PublishDialog
         open={publishOpen}
         onClose={() => setPublishOpen(false)}
-        title={video.title}
+        title={form.title || video.title}
         checklist={checklist}
         role={role}
         publish={actions.publish}
-        maturity={{
+        preparing={processing}
+        maturity={effectiveMaturityRank(video) !== null || form.maturityRank !== '' ? undefined : {
           labels: maturityLabels,
           save: async (rank) => {
             const result = await actions.update({ maturityRank: rank });
@@ -533,11 +570,16 @@ export function VideoEditor({
                 };
           },
         }}
-        onDone={(mode) => {
+        onDone={(mode, whenReady) => {
           setPublishOpen(false);
           toast.show({
             tone: 'success',
-            message: mode === 'now' ? `${video.title} is live.` : `${video.title} is scheduled.`,
+            message:
+              mode === 'schedule'
+                ? `${video.title} is scheduled.`
+                : whenReady
+                  ? `${video.title} goes live as soon as it is ready.`
+                  : `${video.title} is live.`,
           });
           router.refresh();
         }}

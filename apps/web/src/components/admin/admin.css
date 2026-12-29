@@ -296,6 +296,14 @@
   text-decoration: none;
   white-space: nowrap;
 }
+.adm-chip__words {
+  display: none;
+}
+@media (min-width: 600px) {
+  .adm-chip__words {
+    display: inline;
+  }
+}
 .adm-menu {
   position: relative;
 }
@@ -1730,6 +1738,9 @@
 }
 .adm-checklist .is-open > svg {
   color: var(--color-warning);
+}
+.adm-checklist .is-waiting > svg {
+  color: var(--color-info);
 }
 .adm-preview {
   position: relative;

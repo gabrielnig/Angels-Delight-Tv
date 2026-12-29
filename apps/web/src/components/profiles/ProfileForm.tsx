@@ -330,7 +330,7 @@ export function ProfileForm({
             label="Language"
             value={language}
             onChange={(event) => setLanguage(event.target.value)}
-            hint="Captions and menus use this language for this profile."
+            hint="Menus use this language for this profile."
           >
             {LOCALES.filter((l) => languages.includes(l.code) || l.code === language).map(
               (item) => (

@@ -38,7 +38,7 @@ Learn where things are in the admin. You open a screen from the [side menu](glos
 2. Choose **Videos** in the side menu to open a screen.
    ![The Videos screen with its heading marked 1](../../media/S04/S04-02-videos-desktop.webp)
 3. Choose **Dashboard** in the side menu to go back.
-4. Check that a number beside **Captions** shows how many videos wait.
+4. Check that a number beside **Encoding** shows how many videos wait.
 5. Click **Account menu for Demo Editor** at the top right.
    Your own name is on the button.
    ![The account menu open with Preview site marked 1](../../media/S04/S04-05-account-desktop.webp)
@@ -48,7 +48,7 @@ Learn where things are in the admin. You open a screen from the [side menu](glos
 <!-- /kb:steps -->
 
 ## What you should see
-You end on the Dashboard with your account menu open. The side menu groups screens by job: **Overview**, **Content**, **Site**, **Insight and control** and **Monetization**. Numbers beside **Encoding** and **Captions** show how many videos wait.
+You end on the Dashboard with your account menu open. The side menu groups screens by job: **Overview**, **Content**, **Site**, **Insight and control** and **Monetization**. The number beside **Encoding** shows how many videos wait.
 
 The top bar has a search box for videos, a **Help** link, the notice bell and your account menu. While a video uploads, a small chip shows its progress.
 

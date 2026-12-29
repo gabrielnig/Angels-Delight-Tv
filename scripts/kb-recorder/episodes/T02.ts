@@ -53,7 +53,7 @@ const episode: Episode = {
         alt: 'The Before you publish list with the open item marked 1',
         marks: [
           {
-            target: (s) => s.page.getByText('Captions approved').first(),
+            target: (s) => s.page.getByText('Poster').first(),
             label: 'Needs attention',
           },
         ],
@@ -61,7 +61,7 @@ const episode: Episode = {
     },
     {
       caption: 'Check the **Needs attention** items.',
-      note: 'Each item says in plain words what is missing. The count shows how many are done.',
+      note: 'Each item says in plain words what is missing. Items marked optional do not stop you.',
       run: async (s) => {
         await highlight(s, s.page.getByText('Choose a poster image.').first());
       },

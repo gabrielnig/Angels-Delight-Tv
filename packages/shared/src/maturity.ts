@@ -3,6 +3,12 @@ import { MATURITY_DEFAULT_LABELS, MATURITY_RANKS, type MaturityRank } from './en
 /** The highest rank. An unrated title counts as this one, so every filter fails closed. */
 export const MATURITY_MAX_RANK: MaturityRank = 4;
 
+/**
+ * The rating a title gets when staff publish it without choosing one (D-453): the second step, PG. Everyone sees it
+ * except Kids profiles, so an unrated title is never shown to children by accident.
+ */
+export const DEFAULT_PUBLISH_RANK: MaturityRank = 1;
+
 /** Rounds to an integer from 0 to 4. Anything that is not a number gives `fallback`. */
 export function clampMaturityRank(value: unknown, fallback: MaturityRank = MATURITY_MAX_RANK): MaturityRank {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;

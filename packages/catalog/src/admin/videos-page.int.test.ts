@@ -1,7 +1,7 @@
 import { makeVideo } from '@ad/db/testing';
 import { videos } from '@ad/db';
 import type { Actor } from '@ad/shared';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   categorize,
   createViewerTestDb,
@@ -13,6 +13,9 @@ import {
 } from '../testing';
 import { listAdminVideosPage } from './videos';
 import type { AdminContext } from './types';
+
+// These are the caption rules, kept working while the feature is parked (D-452).
+vi.mock('@ad/shared/features', () => ({ CAPTIONS_FEATURE: true }));
 
 describe.skipIf(!integrationEnabled())('admin video pages', () => {
   let t: ViewerTestDb;

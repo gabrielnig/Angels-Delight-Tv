@@ -27,7 +27,7 @@ Filter the [Videos](/admin/videos) list, select the rows you want and add them a
 - **Who can do this:** Editors, Admins and Super admins. Only Admins can move videos to Trash in bulk.
 - **Time:** about 4 minutes.
 - Read [Find your way around](help:S04) if you have not yet.
-- You can also search by title or tag with the **Search** box, and narrow the list by **Category**, **Captions** and **Suitability**.
+- You can also search by title or tag with the **Search** box, and narrow the list by **Category** and **Suitability**.
 
 ## Steps
 <!-- kb:steps D10 -->

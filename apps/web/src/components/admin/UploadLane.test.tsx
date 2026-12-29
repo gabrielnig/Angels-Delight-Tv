@@ -107,14 +107,57 @@ describe('UploadLane', () => {
         <UploadLane
           lane={lane({
             status: 'rejected',
-            message: 'movie.avi is not supported. Use MP4, MOV or MKV.',
+            message: 'movie.avi is not supported. Use MP4, MOV, MKV or WebM.',
           })}
           actions={actions()}
         />
       </ul>,
     );
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'movie.avi is not supported. Use MP4, MOV or MKV.',
+      'movie.avi is not supported. Use MP4, MOV, MKV or WebM.',
     );
+  });
+});
+
+describe('UploadLane Publish (D-454)', () => {
+  const show = (props: Partial<Parameters<typeof UploadLane>[0]> = {}) => {
+    const onPublish = vi.fn();
+    render(
+      <ul>
+        <UploadLane
+          lane={lane({ status: 'done', percent: 100 })}
+          actions={actions()}
+          videoId="v1"
+          onPublish={onPublish}
+          {...props}
+        />
+      </ul>,
+    );
+    return onPublish;
+  };
+
+  it('is offered once the upload is done, and while it is still going up', async () => {
+    const onPublish = show();
+    await userEvent.click(screen.getByRole('button', { name: 'Publish lesson one.mp4' }));
+    expect(onPublish).toHaveBeenCalledOnce();
+    show({ lane: lane({ name: 'two.mp4' }) });
+    expect(screen.getByRole('button', { name: 'Publish two.mp4' })).toBeInTheDocument();
+  });
+
+  it('says it goes live by itself, and does not ask twice', () => {
+    show({ publish: { state: 'when_ready' } });
+    expect(screen.getByText(/It goes live by itself when it is ready/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Publish/ })).toBeNull();
+  });
+
+  it('shows why it did not work and keeps the button', () => {
+    show({ publish: { state: 'failed', error: 'You do not have permission to publish.' } });
+    expect(screen.getByText('You do not have permission to publish.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Publish/ })).toBeInTheDocument();
+  });
+
+  it('is not there before the draft exists', () => {
+    show({ videoId: undefined });
+    expect(screen.queryByRole('button', { name: /^Publish/ })).toBeNull();
   });
 });

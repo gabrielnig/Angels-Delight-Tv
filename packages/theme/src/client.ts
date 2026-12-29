@@ -11,6 +11,7 @@ export * from './model';
 export * from './presets';
 export * from './html-sanitize';
 export {
+  CAPTION_SETTING_KEYS,
   SETTING_DEFS,
   SETTING_KEYS,
   type SettingKey,

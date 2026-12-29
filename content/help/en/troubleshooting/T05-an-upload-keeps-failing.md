@@ -21,13 +21,13 @@ status: draft
 Find out why a file will not upload and fix it. You end with a good file uploading, or a clear message to send to the developer.
 
 ## Before you start
-You need the Editor role or above. Have the file on your device. Only MP4, MOV and MKV files are accepted, and the size limit is shown under the upload box. Every file in a batch uploads on its own, so one bad file does not stop the others.
+You need the Editor role or above. Have the file on your device. Only MP4, MOV, MKV and WebM files are accepted, and the size limit is shown under the upload box. Every file in a batch uploads on its own, so one bad file does not stop the others.
 
 ## Steps
 <!-- kb:steps T05 -->
 1. Choose **Upload** in the side menu.
 2. Check the **Files at once** line.
-   The limit is shown under the box. Only MP4, MOV and MKV files are accepted.
+   The limit is shown under the box. Only MP4, MOV, MKV and WebM files are accepted.
    ![The upload box with the accepted file types and the size limit marked 1](../../media/T05/T05-02-limits-desktop.webp)
 3. Click **Choose videos** and pick a file.
 4. Check the **Upload queue** for the message under the file name.

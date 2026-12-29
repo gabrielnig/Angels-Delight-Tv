@@ -16,7 +16,7 @@ const row = (id: string, over: Partial<OverrideRow> = {}): OverrideRow => ({
   id,
   name: `${id}_clip-one.mp4`,
   size: 5_242_880,
-  locked: false,
+  saved: false,
   override: {},
   ...over,
 });
@@ -81,11 +81,10 @@ describe('UploadOverrides', () => {
     expect(onChange).toHaveBeenLastCalledWith('a', { title: 'X' });
   });
 
-  it('cells become read only after registration', () => {
-    setup([row('a', { locked: true })]);
-    expect(screen.getAllByLabelText('Title for a_clip-one.mp4')[0]).toBeDisabled();
-    expect(screen.getAllByLabelText('Suitability for a_clip-one.mp4')[0]!).toBeDisabled();
-    expect(screen.queryByRole('button', { name: 'Reset a_clip-one.mp4' })).toBeNull();
+  it('says when a file is saved and still lets it be changed', () => {
+    setup([row('a', { saved: true })]);
+    expect(screen.getByText('Saved')).toBeInTheDocument();
+    expect(screen.getAllByLabelText('Title for a_clip-one.mp4')[0]).toBeEnabled();
   });
 
   it('header and size cells follow the alignment rule and cards exist for phones', () => {

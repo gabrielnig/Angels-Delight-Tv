@@ -25,7 +25,7 @@ const episode: Episode = {
     },
     {
       caption: 'Check the **Files at once** line.',
-      note: 'The limit is shown under the box. Only MP4, MOV and MKV files are accepted.',
+      note: 'The limit is shown under the box. Only MP4, MOV, MKV and WebM files are accepted.',
       run: async (s) => {
         await highlight(s, s.page.getByText(/MP4, MOV or MKV\. Up to/).first());
       },

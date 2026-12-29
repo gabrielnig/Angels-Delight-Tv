@@ -9,7 +9,7 @@ import {
 } from '@ad/db/testing';
 import { eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   buildDigests,
   isDailySummaryHour,
@@ -17,6 +17,9 @@ import {
   sealPrefsAddress,
 } from './digest';
 import { openAddress } from './outbox';
+
+// These are the caption rules, kept working while the feature is parked (D-452).
+vi.mock('@ad/shared/features', () => ({ CAPTIONS_FEATURE: true }));
 
 const kek = new Uint8Array(randomBytes(32));
 const HOURLY = new Date('2026-06-01T10:05:00Z');

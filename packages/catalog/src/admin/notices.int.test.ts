@@ -1,7 +1,7 @@
 import { adminNotices, staffNotificationPrefs } from '@ad/db';
 import type { Actor } from '@ad/shared';
 import { eq } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createViewerTestDb, integrationEnabled, seedAccount, type ViewerTestDb } from '../testing';
 import {
   DEFAULT_NOTIFICATION_PREFS,
@@ -13,6 +13,9 @@ import {
   setNotificationPrefs,
 } from './notices';
 import type { AdminContext } from './types';
+
+// These are the caption rules, kept working while the feature is parked (D-452).
+vi.mock('@ad/shared/features', () => ({ CAPTIONS_FEATURE: true }));
 
 describe.skipIf(!integrationEnabled())('admin notices and preferences', () => {
   let t: ViewerTestDb;

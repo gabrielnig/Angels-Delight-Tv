@@ -18,10 +18,10 @@ locale: en
 status: draft
 ---
 ## What you will do
-Open the **Before you publish** list for a video and fix what is missing. You end with every item ticked and the video ready to [publish](glossary:publish).
+Open the **Before you publish** list for a video and see what stops it. You end with a video that is ready to [publish](glossary:publish).
 
 ## Before you start
-You need the Editor role or above. A video has six things to finish before it can go live: uploaded, encoded, poster, approved captions, details and a maturity rating.
+You need the Editor role or above. Only two things can stop a video: it has no title, or its file could not be prepared. The poster, description and maturity rating are optional.
 
 ## Steps
 <!-- kb:steps T02 -->
@@ -29,20 +29,17 @@ You need the Editor role or above. A video has six things to finish before it ca
 2. Type "Naira" in the **Search** box.
 3. Click **Edit Counting Money in Naira**.
 4. Check the **Before you publish** list on the right.
-   ![The Before you publish list with the open item marked 1](../../media/T02/T02-04-checklist-desktop.webp)
 5. Check the **Needs attention** items.
-   Each item says in plain words what is missing. The count shows how many are done.
+   Each item says in plain words what is missing. Items marked optional do not stop you.
 6. Click **Fix this** under Poster.
    ![The screen that opens to fix the missing item](../../media/T02/T02-06-fix-desktop.webp)
 <!-- /kb:steps -->
 
 ## What you should see
-Each item you fix changes from needing attention to done, and the count in **Before you publish** goes up. When all six are done, **Publish** opens the publish choices.
+Each item you fix changes to done, and the count in **Before you publish** goes up. **Publish** opens the publish choices as soon as the video has a title.
 
 > [!NOTE]
-> **Publish** is also grey while the video is still preparing, after a failed encode, or while you have unsaved changes. The button explains why when you point at it.
+> You can press **Publish** while the video is still preparing. It goes live by itself as soon as it is ready. Unsaved changes are saved for you.
 
 ## If something goes wrong
-- **Encoded needs attention.** The video is still preparing or failed. Wait for it, or use **Retry** on the Encoding screen. [Stuck on Encoding](help:T01)
-- **Captions approved needs attention.** The captions are missing, still being made or not approved. [Captions are missing or wrong](help:T03)
-- **You are an Editor and need to publish without captions.** Only an Admin can publish without approved captions, and must give a reason. [Roles and permissions](help:R02)
+- **Encoded needs attention.** The video failed to prepare. Use **Retry** on the Encoding screen. [Stuck on Encoding](help:T01)

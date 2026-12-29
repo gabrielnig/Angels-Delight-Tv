@@ -6,8 +6,8 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import { ACCOUNTS } from './support/accounts';
 
 /**
- * The real pipeline, no fixtures: upload through the admin API, the worker encodes with ffmpeg, the fake transcriber
- * writes captions, staff approve and publish, then a viewer plays the result in the browser.
+ * The real pipeline, no fixtures: upload through the admin API, the worker encodes with ffmpeg,
+ * staff publish, then a viewer plays the result in the browser.
  *
  * Needs the stack from scripts/e2e-video-up.sh (web with PLAYBACK_TRANSPORT=http, the worker, Postgres) and
  * `E2E_VIDEO=1`. The video is H.264, so run with E2E_CHROMIUM_PATH=/opt/google/chrome/chrome.
@@ -47,7 +47,7 @@ async function adminSignIn(page: Page) {
   await expect(page).toHaveURL(/\/admin(?!\/login)/, { timeout: 30_000 });
 }
 
-test('upload, encode, caption, approve, publish and play', async ({ browser }) => {
+test('upload, encode, publish and play', async ({ browser }) => {
   const work = mkdtempSync(join(tmpdir(), 'ad-e2e-'));
   const file = join(work, 'sample-lesson.mp4');
   execFileSync('ffmpeg', [
@@ -115,7 +115,7 @@ test('upload, encode, caption, approve, publish and play', async ({ browser }) =
     }),
   );
 
-  // The worker probes, encodes and thumbnails, then queues captions.
+  // The worker probes, encodes and thumbnails. No caption job follows (D-452).
   type Encoding = {
     video: { status: string; failureMessage: string | null };
     jobs: { queue: string; status: string }[];
@@ -137,26 +137,7 @@ test('upload, encode, caption, approve, publish and play', async ({ browser }) =
   expect(done.renditions.length).toBeGreaterThan(0);
   expect(done.renditions.every((r) => r.status === 'ready')).toBe(true);
 
-  // Captions from the fake transcriber wait for review, then staff approve.
-  type Tracks = { tracks: { language: string; state: string; latestRevisionId: string | null }[] };
-  await expect
-    .poll(
-      async () =>
-        (await json<Tracks>(await api.get(`/api/admin/videos/${created.videoId}/captions`)))
-          .tracks[0]?.state,
-      { timeout: 90_000, intervals: [2000] },
-    )
-    .toBe('needs_review');
-  const track = (await json<Tracks>(await api.get(`/api/admin/videos/${created.videoId}/captions`)))
-    .tracks[0]!;
-  await json(
-    await api.post(`/api/admin/captions/${track.latestRevisionId}/approve`, {
-      headers: sameOrigin,
-      data: { confirmWarnings: true },
-    }),
-  );
-
-  // The metadata screens are still fixtures (lane F), so the checklist items other than captions are set directly.
+  // The metadata screens are still fixtures (lane F), so the details are set directly.
   const category = psql(
     "insert into categories (id, slug, name) values (gen_random_uuid(), 'e2e-' || extract(epoch from now())::bigint, 'Science ' || extract(epoch from now())::bigint) returning id",
   );
@@ -209,13 +190,13 @@ test('upload, encode, caption, approve, publish and play', async ({ browser }) =
     viewer.evaluate(() => document.querySelector('video')?.currentTime ?? 0);
   await expect.poll(currentTime, { timeout: 40_000 }).toBeGreaterThan(1.5);
 
-  // Captions are attached from the approved track.
+  // Captions are switched off (D-452), so the video has no text track.
   const cues = await viewer.evaluate(() =>
     Array.from(document.querySelector('video')?.textTracks ?? []).map(
       (t) => `${t.kind}:${t.language}`,
     ),
   );
-  expect(cues.join(',')).toContain('en');
+  expect(cues).toEqual([]);
 
   // Progress reaches the server through the player's sink. Pause past the minimum position the service keeps.
   await expect.poll(currentTime, { timeout: 40_000 }).toBeGreaterThan(6);

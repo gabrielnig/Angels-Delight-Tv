@@ -17,12 +17,20 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setAdminRuntime } from '@/server/admin/runtime';
 import type { AdminActor } from '../types';
 import { realCollectionService } from './collections';
 import { realHomeService } from './home';
 import { realVideoService } from './videos';
+
+/** Captions are switched off (D-452). The tests of the parked feature switch it on for themselves. */
+const feature = vi.hoisted(() => ({ on: false }));
+vi.mock('@ad/shared/features', () => ({
+  get CAPTIONS_FEATURE() {
+    return feature.on;
+  },
+}));
 
 const failedRoot = mkdtempSync(join(tmpdir(), 'ad-failed-web-'));
 const failedStorage = (bucket: string) =>
@@ -143,13 +151,12 @@ describe.skipIf(!integrationEnabled())('real admin services over the catalog', (
     it('explains what blocks publishing, checks the schedule time and the override rights', async () => {
       const video = await seedVideo(t.setup, {
         publishState: 'draft',
-        description: 'A lesson about rivers.',
+        description: null,
+        status: 'failed',
       });
       const blocked = await realVideoService.publish(editor, video.id, { mode: 'now' });
       expect(blocked.ok).toBe(false);
-      expect(!blocked.ok && blocked.error).toMatch(
-        /^Not ready: .*Choose a poster.* still need attention\.$/,
-      );
+      expect(!blocked.ok && blocked.error).not.toMatch(/poster|description|rating|caption/i);
 
       expect(
         await realVideoService.publish(editor, video.id, {
@@ -157,6 +164,7 @@ describe.skipIf(!integrationEnabled())('real admin services over the catalog', (
           at: new Date(Date.now() - 1000).toISOString(),
         }),
       ).toEqual({ ok: false, error: 'Pick a time in the future.' });
+      feature.on = true;
       expect(
         await realVideoService.publish(editor, video.id, {
           mode: 'now',
@@ -166,9 +174,11 @@ describe.skipIf(!integrationEnabled())('real admin services over the catalog', (
       expect(
         await realVideoService.publish(admin, video.id, { mode: 'now', overrideReason: 'no' }),
       ).toEqual({ ok: false, error: 'Say why captions are being skipped, in a few words.' });
+      feature.on = false;
     });
 
     it('publishes with a reason, schedules, and unpublishes', async () => {
+      feature.on = true;
       const cat = await seedCategory(t.setup, 'Publishing');
       const poster = await seedAsset(t.setup);
       const video = await seedVideo(t.setup, {
@@ -201,6 +211,7 @@ describe.skipIf(!integrationEnabled())('real admin services over the catalog', (
         }),
       ).toEqual({ ok: true });
       expect((await realVideoService.get(admin, video.id)).publishState).toBe('scheduled');
+      feature.on = false;
     });
 
     it('sets a poster', async () => {

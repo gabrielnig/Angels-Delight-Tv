@@ -1,3 +1,4 @@
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import type { CaptionTrack } from '@ad/player';
 
 interface ApprovedCaptions {
@@ -10,6 +11,7 @@ export async function previewCaptionTracks(
   mediaOrigin: string,
   videoId: string,
 ): Promise<CaptionTrack[]> {
+  if (!CAPTIONS_FEATURE) return [];
   const origin = mediaOrigin.replace(/\/+$/, '');
   return (await store.captions(videoId)).map((track) => ({
     id: track.language,

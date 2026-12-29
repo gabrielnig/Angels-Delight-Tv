@@ -21,13 +21,13 @@ locale: en
 status: draft
 ---
 ## What you will do
-Upload several videos together and give every file the same category and suitability before you add them. You end with all files uploaded as drafts.
+Upload several videos together and give every file the same category and suitability. You end with all files uploaded as drafts.
 
 ## Before you start
 - **Who can do this:** Editors, Admins and Super admins.
 - **Time:** about 4 minutes, plus the time your connection needs.
 - Have your video files ready in one folder. Read [Upload one video](help:D02) first.
-- Details you set before adding files apply to every file you add after. Files you added earlier keep what they had.
+- Details are optional. Open **Details for every file** to set them. They apply to every file you add after. Files you added earlier keep what they had.
 
 ## Steps
 <!-- kb:steps D03 -->
@@ -56,5 +56,5 @@ Every file has its own row and its own progress bar. When a row is done, the not
 
 ## If something goes wrong
 - **One file fails and the others carry on.** Each file is its own lane. Choose **Retry** on the failed row. See [Fix an upload that stopped or failed](help:D04).
-- **A file is not added.** It is not an MP4, MOV or MKV file, or it is larger than the limit shown on the page.
+- **A file is not added.** It is not an MP4, MOV, MKV or WebM file, or it is larger than the limit shown on the page.
 - **Everything goes slowly.** Choose **1 at a time** in the **Files at once** list. Many files at once can slow a weak connection. Still stuck? [What to send ARKDEV](help:T11)

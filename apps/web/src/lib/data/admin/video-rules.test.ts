@@ -1,5 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { adminStatusOf, canPublish, publishChecklist, videoStub } from './video-rules';
+
+// Off as shipped (D-452). The caption tests switch it on, so the parked feature stays tested.
+const feature = vi.hoisted(() => ({ captions: false }));
+vi.mock('@ad/shared/features', () => ({
+  get CAPTIONS_FEATURE() {
+    return feature.captions;
+  },
+}));
 
 const base = videoStub({
   id: 'v1',
@@ -17,8 +25,8 @@ describe('adminStatusOf', () => {
     expect(adminStatusOf({ ...base, publishState: 'scheduled' })).toBe('scheduled');
     expect(adminStatusOf(base)).toBe('ready');
     expect(adminStatusOf({ ...base, publishState: 'unpublished' })).toBe('ready');
-    expect(adminStatusOf({ ...base, captionState: 'needs_review' })).toBe('needs_captions');
-    expect(adminStatusOf({ ...base, captionState: 'none' })).toBe('needs_captions');
+    expect(adminStatusOf({ ...base, captionState: 'needs_review' })).toBe('ready');
+    expect(adminStatusOf({ ...base, captionState: 'none', description: '' })).toBe('ready');
     expect(adminStatusOf({ ...base, status: 'uploading' })).toBe('uploading');
     for (const status of ['uploaded', 'validating', 'encoding'] as const) {
       expect(adminStatusOf({ ...base, status })).toBe('processing');
@@ -37,64 +45,55 @@ describe('adminStatusOf', () => {
   });
 });
 
-describe('publishChecklist and canPublish', () => {
-  it('passes when everything is done', () => {
-    const items = publishChecklist(base);
-    expect(items.map((i) => i.key)).toEqual([
-      'uploaded',
+describe('publishChecklist and canPublish (D-453)', () => {
+  const bare = {
+    ...base,
+    description: '',
+    posterId: null,
+    captionState: 'none' as const,
+    suitability: null,
+    maturityRank: null,
+  };
+
+  it('needs only the file, prepared, and a title', () => {
+    expect(publishChecklist(bare).map((i) => i.key)).toEqual(['uploaded', 'encoded', 'details']);
+    expect(canPublish(bare)).toEqual({ ok: true, blockers: [] });
+  });
+
+  it('asks for a title when there is none', () => {
+    const result = canPublish({ ...bare, title: '  ' });
+    expect(result.blockers.map((b) => b.detail)).toEqual(['Add a title.']);
+  });
+
+  it('lets a video that is still being prepared through, and stops one that failed', () => {
+    for (const status of ['uploading', 'uploaded', 'validating', 'encoding'] as const)
+      expect(canPublish({ ...bare, status }).ok).toBe(true);
+    expect(canPublish({ ...bare, status: 'failed' }).blockers.map((b) => b.key)).toEqual([
       'encoded',
-      'poster',
-      'captions',
-      'details',
-      'maturity',
     ]);
-    expect(items.every((i) => i.done)).toBe(true);
-    expect(canPublish(base, { requireApprovedCaptions: true })).toEqual({ ok: true, blockers: [] });
-  });
-
-  it('names what is missing in plain words', () => {
-    const video = {
-      ...base,
-      posterId: null,
-      captionState: 'needs_review' as const,
-      suitability: null,
-      maturityRank: null,
-    };
-    const result = canPublish(video, { requireApprovedCaptions: true });
-    expect(result.ok).toBe(false);
-    expect(result.blockers.map((b) => b.key)).toEqual(['poster', 'captions', 'maturity']);
-    expect(result.blockers[2]!.detail).toBe('Choose a maturity rating.');
-    expect(result.blockers[1]!.detail).toBe('Captions need review before this can go live.');
-  });
-
-  it('can relax the captions rule from settings', () => {
-    const video = { ...base, captionState: 'none' as const };
-    expect(canPublish(video, { requireApprovedCaptions: false }).ok).toBe(true);
-  });
-
-  it('an approved override reason satisfies the captions step', () => {
-    const video = { ...base, captionState: 'none' as const, captionOverrideReason: 'Music only' };
-    expect(canPublish(video, { requireApprovedCaptions: true }).ok).toBe(true);
-  });
-
-  it('blocks while the video is still processing', () => {
-    const result = canPublish({ ...base, status: 'encoding' }, { requireApprovedCaptions: true });
-    expect(result.ok).toBe(false);
-    expect(result.blockers[0]!.key).toBe('encoded');
-  });
-
-  it('requires a title and a description of at least 20 characters', () => {
-    const result = canPublish({ ...base, description: 'Short' }, { requireApprovedCaptions: true });
-    expect(result.blockers.map((b) => b.key)).toEqual(['details']);
   });
 });
 
-describe('maturity on the checklist (M44-S13)', () => {
-  it('counts a rank of 0 as set, and derives one from a legacy suitability', () => {
-    const rated = { ...base, suitability: null, maturityRank: 0 };
-    expect(canPublish(rated).ok).toBe(true);
-    const legacy = { ...base, suitability: 'older' as const, maturityRank: undefined };
-    expect(canPublish(legacy).ok).toBe(true);
-    expect(canPublish({ ...base, suitability: null, maturityRank: undefined }).ok).toBe(false);
+describe('with the captions feature on (parked, D-452)', () => {
+  beforeAll(() => {
+    feature.captions = true;
+  });
+  afterAll(() => {
+    feature.captions = false;
+  });
+
+  it('badges and blocks until captions are approved', () => {
+    const video = { ...base, captionState: 'needs_review' as const };
+    expect(adminStatusOf(video)).toBe('needs_captions');
+    const result = canPublish(video, { requireApprovedCaptions: true });
+    expect(result.blockers.map((b) => b.detail)).toEqual([
+      'Captions need review before this can go live.',
+    ]);
+  });
+
+  it('can relax the captions rule from settings or with a reason', () => {
+    const video = { ...base, captionState: 'none' as const };
+    expect(canPublish(video, { requireApprovedCaptions: false }).ok).toBe(true);
+    expect(canPublish({ ...video, captionOverrideReason: 'Music only' }).ok).toBe(true);
   });
 });

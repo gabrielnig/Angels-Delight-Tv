@@ -181,7 +181,7 @@ export function HelpVideo({
         ) : (
           <Button onClick={() => void markWatched()}>Mark as watched</Button>
         )}
-        <span className="hlp-videonote">No sound is needed. Captions are on.</span>
+        <span className="hlp-videonote">No sound is needed. The words are on screen.</span>
       </div>
       <details className="hlp-transcript" open={failed || undefined}>
         <summary>Read this video</summary>

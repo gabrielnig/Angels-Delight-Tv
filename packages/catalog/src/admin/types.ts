@@ -52,6 +52,8 @@ export interface AdminVideo {
   deletedAt: string | null;
   failure: { stage: string; reason: string } | null;
   progress: number;
+  /** Publish was pressed while it was still being prepared. It goes live by itself when ready. */
+  publishWhenReady: boolean;
   captionOverrideReason: string | null;
   /** Captions for viewers: null follows the site default, true offers them, false offers none. */
   captionsEnabled: boolean | null;

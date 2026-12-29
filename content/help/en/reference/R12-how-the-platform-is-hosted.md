@@ -20,8 +20,8 @@ Think of the platform as a small TV station with four rooms. Each room has one j
 
 ## Steps
 1. The front door is your [domain](glossary:domain), the web address people type. It is rented from a registrar and points visitors to the site.
-2. The control room is a rented server. It runs the website, the admin area and the tools that prepare videos and captions.
-3. The filing room is a database on that server. It holds accounts, settings, titles, captions and what each person has watched.
+2. The control room is a rented server. It runs the website, the admin area and the tools that prepare videos.
+3. The filing room is a database on that server. It holds accounts, settings, titles and what each person has watched.
 4. The store room is Cloudflare storage. Your original video files, the prepared copies and the backups sit there, in separate boxes with separate keys.
 5. The delivery van is [Cloudflare](glossary:cloudflare) again. It sends each video from a place near the viewer. Video never passes through the server.
 6. The safe is the nightly [backup](glossary:backup). Its key is kept away from the server, so a thief cannot read it.

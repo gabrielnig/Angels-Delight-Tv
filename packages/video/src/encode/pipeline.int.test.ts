@@ -14,11 +14,18 @@ import { eq } from 'drizzle-orm';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PipelineError } from '../failure';
 import { keyring, unwrapHlsKey } from '../hls-key';
 import { FakeRunner, fakeMp4Bytes, fakeProbeJson } from '../testing';
 import { VideoPipeline, classifyPipelineError } from './pipeline';
+
+const feature = vi.hoisted(() => ({ captions: false }));
+vi.mock('@ad/shared/features', () => ({
+  get CAPTIONS_FEATURE() {
+    return feature.captions;
+  },
+}));
 
 async function collect(stream: AsyncIterable<unknown>): Promise<Buffer[]> {
   const out: Buffer[] = [];
@@ -93,7 +100,7 @@ describe.skipIf(!integrationEnabled())('VideoPipeline against Postgres and local
   });
 
   describe('probe', () => {
-    it('stores size and duration, then queues encoding and captions', async () => {
+    it('stores size and duration, then queues encoding and no captions (D-452)', async () => {
       const video = await newVideo();
       await pipeline.probe(video.id, progress);
       expect(await row(video.id)).toMatchObject({
@@ -103,26 +110,35 @@ describe.skipIf(!integrationEnabled())('VideoPipeline against Postgres and local
         height: 720,
       });
       const jobs = await t.db.select().from(schema.jobs).where(eq(schema.jobs.videoId, video.id));
-      expect(jobs.map((job) => job.queue).sort()).toEqual(['caption.generate', 'video.encode']);
+      expect(jobs.map((job) => job.queue).sort()).toEqual(['video.encode']);
     });
 
-    it('asks for script alignment when a script was uploaded with the video', async () => {
-      const video = await newVideo();
-      await originals.put(`scripts/${video.id}.txt`, new TextEncoder().encode('Hello there'));
-      await pipeline.probe(video.id, progress);
-      const sent = boss.jobs.find(
-        (job) => job.name === 'caption.generate' && job.data.videoId === video.id,
-      );
-      expect(sent?.data.mode).toBe('align');
-    });
+    describe('with the captions feature on', () => {
+      beforeAll(() => {
+        feature.captions = true;
+      });
+      afterAll(() => {
+        feature.captions = false;
+      });
 
-    it('transcribes when there is no script', async () => {
-      const video = await newVideo();
-      await pipeline.probe(video.id, progress);
-      const sent = boss.jobs.find(
-        (job) => job.name === 'caption.generate' && job.data.videoId === video.id,
-      );
-      expect(sent?.data.mode).toBe('transcribe');
+      it('asks for script alignment when a script was uploaded with the video', async () => {
+        const video = await newVideo();
+        await originals.put(`scripts/${video.id}.txt`, new TextEncoder().encode('Hello there'));
+        await pipeline.probe(video.id, progress);
+        const sent = boss.jobs.find(
+          (job) => job.name === 'caption.generate' && job.data.videoId === video.id,
+        );
+        expect(sent?.data.mode).toBe('align');
+      });
+
+      it('transcribes when there is no script', async () => {
+        const video = await newVideo();
+        await pipeline.probe(video.id, progress);
+        const sent = boss.jobs.find(
+          (job) => job.name === 'caption.generate' && job.data.videoId === video.id,
+        );
+        expect(sent?.data.mode).toBe('transcribe');
+      });
     });
 
     it('does not queue captions for a silent source', async () => {
@@ -176,6 +192,21 @@ describe.skipIf(!integrationEnabled())('VideoPipeline against Postgres and local
   });
 
   describe('encode', () => {
+    it('publishes a video that was waiting to be ready, and leaves the others as drafts (D-454)', async () => {
+      const waiting = await newVideo({ status: 'encoding', publishWhenReady: true });
+      const plain = await newVideo({ status: 'encoding' });
+      await pipeline.encode(waiting.id, progress);
+      await pipeline.encode(plain.id, progress);
+      const live = await row(waiting.id);
+      expect(live).toMatchObject({
+        status: 'ready',
+        publishState: 'published',
+        publishWhenReady: false,
+      });
+      expect(live.publishedAt).toBeInstanceOf(Date);
+      expect(await row(plain.id)).toMatchObject({ publishState: 'draft', publishedAt: null });
+    });
+
     it('never upscales: a 720p source gets 360, 480 and 720 and becomes ready', async () => {
       const video = await newVideo({ durationMs: 14000 });
       await pipeline.encode(video.id, progress);

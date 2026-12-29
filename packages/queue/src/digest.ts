@@ -1,6 +1,7 @@
 import { adminNotices, type Database } from '@ad/db';
 import { inArray, sql } from 'drizzle-orm';
 import { enqueueEmail, openAddress, sealAddress } from './outbox';
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 
 /**
  * Notification email for staff (M21-S03). Each person picks when it arrives: at once, in an hourly summary or in
@@ -14,7 +15,8 @@ export const DAILY_SUMMARY_HOUR = 7;
 export const PENDING_KEEP_DAYS = 7;
 export const MAX_SUMMARY_LINES = 50;
 
-const FAILURE_KINDS = ['encode_failed', 'captions_failed'] as const;
+const CAPTION_KINDS = ['captions_ready', 'captions_failed'] as const;
+const FAILURE_KINDS = ['encode_failed', ...(CAPTIONS_FEATURE ? (['captions_failed'] as const) : [])] as const;
 const READY_KINDS = ['captions_ready'] as const;
 
 export function sealPrefsAddress(kek: Uint8Array, accountId: string, address: string): Buffer {
@@ -63,6 +65,12 @@ const failureKinds = sql.join(
   FAILURE_KINDS.map((k) => sql`${k}`),
   sql`, `,
 );
+const captionKinds = sql.join(
+  CAPTION_KINDS.map((k) => sql`${k}`),
+  sql`, `,
+);
+/** Notices written while captions were on are not emailed once the feature is off (D-452). */
+const shownKinds = CAPTIONS_FEATURE ? sql`` : sql`AND n.kind NOT IN (${captionKinds})`;
 const readyKinds = sql.join(
   READY_KINDS.map((k) => sql`${k}`),
   sql`, `,
@@ -81,6 +89,7 @@ async function pendingNotices(db: Database, now: Date): Promise<NoticeRow[]> {
         AND n.created_at <= ${stamp}::timestamptz
         AND n.created_at > ${stamp}::timestamptz - make_interval(days => ${PENDING_KEEP_DAYS})
         AND ((p.failures AND n.kind IN (${failureKinds})) OR (p.captions_ready AND n.kind IN (${readyKinds})))
+        ${shownKinds}
       ORDER BY n.created_at, n.id`),
   );
 }
@@ -185,6 +194,7 @@ export async function buildDigests(deps: DigestDeps): Promise<DigestResult> {
         WHERE p.daily_summary
           AND n.created_at <= ${stamp}::timestamptz
           AND n.created_at > ${stamp}::timestamptz - interval '24 hours'
+          ${shownKinds}
         ORDER BY n.created_at, n.id`),
     );
     for (const row of everything) {

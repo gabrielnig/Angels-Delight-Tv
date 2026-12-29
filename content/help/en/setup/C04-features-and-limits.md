@@ -13,7 +13,7 @@ video:
   id: VC04
 screens: ["/admin/site-settings"]
 actions: [settings.flags]
-aliases: [feature flags, switches, limits, guests, sign up, kids profiles, my list, captions default, require approved captions]
+aliases: [feature flags, switches, limits, guests, sign up, kids profiles, my list]
 flow: C04
 dependsOn: [apps/web/src/components/admin/site/SiteSettingsView.tsx, packages/theme/src/settings-registry.ts]
 updated: 2026-11-25
@@ -51,7 +51,7 @@ The message Features and limits saved appears for a few seconds, then goes. The 
 > **Open sign up**, **Guests can watch** and **Maintenance mode** change what every viewer can do. Check the hint first. You can turn any of them back on or off at any time.
 
 > [!NOTE]
-> Switches on this tab: **Open sign up**, **Kids profiles**, **My List**, **Auto rotate hero**, **Data saver by default**, **Require approved captions**, **Captions are available to viewers by default**, **Guests can watch**, **AirPlay button** and **Sign in with Google**. **Require approved captions** means a video cannot be published until its captions are approved. **Captions are available to viewers by default** is the site default that each video can follow or override, see [Turn captions on or off for one video](help:W09). The limits are explained one by one in the [settings dictionary](help:R04).
+> Switches on this tab: **Open sign up**, **Kids profiles**, **My List**, **Auto rotate hero**, **Data saver by default**, **Guests can watch**, **AirPlay button** and **Sign in with Google**. The limits are explained one by one in the [settings dictionary](help:R04).
 
 ## If something goes wrong
 - **The switches are greyed out.** Your role is Admin. Ask a Super admin to make the change.

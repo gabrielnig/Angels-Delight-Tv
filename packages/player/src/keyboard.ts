@@ -1,3 +1,5 @@
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
+
 export type ShortcutAction =
   | { type: 'toggle-play' }
   | { type: 'seek-by'; seconds: number }
@@ -79,7 +81,7 @@ export function resolveShortcut(input: KeyInput, ctx: ShortcutContext): Shortcut
       return { type: 'toggle-mute' };
     case 'c':
     case 'C':
-      return { type: 'toggle-captions' };
+      return CAPTIONS_FEATURE ? { type: 'toggle-captions' } : null;
     case 'f':
     case 'F':
       return { type: 'toggle-fullscreen' };
@@ -115,7 +117,7 @@ export const SHORTCUT_HELP: readonly ShortcutHelpRow[] = [
   { id: 'back10', keys: ['J', 'L'], action: 'Back or forward 10 seconds' },
   { id: 'volume', keys: ['Up', 'Down'], action: 'Volume up or down' },
   { id: 'mute', keys: ['M'], action: 'Mute or unmute' },
-  { id: 'captions', keys: ['C'], action: 'Captions on or off' },
+  ...(CAPTIONS_FEATURE ? [{ id: 'captions', keys: ['C'], action: 'Captions on or off' }] : []),
   { id: 'fullscreen', keys: ['F'], action: 'Full screen' },
   { id: 'jump', keys: ['0 to 9'], action: 'Jump to 0 to 90 percent' },
   { id: 'speed', keys: ['Shift ,', 'Shift .'], action: 'Slower or faster' },

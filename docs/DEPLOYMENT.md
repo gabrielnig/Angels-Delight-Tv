@@ -117,7 +117,7 @@ Turnstile (optional): create a widget for `<APP_DOMAIN>` and set the two env var
 | `caddy` | Official image, ports 80 and 443, Caddyfile and Origin CA cert mounted read-only, restarts unless stopped |
 | `web` | Image `ghcr.io/<owner>/angels-delight-web:<git-sha>`, non-root, read-only root filesystem with tmpfs `/tmp`, `env_file: .env`, healthcheck on `/api/health`, not published to the host (Caddy reaches it on the internal network) |
 | `worker` | Image `...-worker:<git-sha>`, non-root, read-only root filesystem, tmpfs and a named volume for scratch, CPU limit (for example 3 of 4 cores), `nice`, no published ports, egress only to Postgres, R2 and whisper |
-| `whisper` | Image `...-whisper:<git-sha>`, model volume, memory limit, CPU limit, internal network only |
+| `whisper` | Not started while captions are off (D-452, Compose profile `captions`). On a server where it already runs, stop it once with `docker ps -q --filter name=whisper | xargs -r docker stop`. Image `...-whisper:<git-sha>`, model volume, memory limit, CPU limit, internal network only |
 | `postgres` | `postgres:17-alpine`, named volume, internal network only, tuned `shared_buffers` (about 25 percent of RAM), `max_connections` 50 |
 | `migrate` | One-shot, runs with `DATABASE_URL_MIGRATE`, profile `ops`, exits after migrations |
 

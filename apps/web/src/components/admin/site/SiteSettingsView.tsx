@@ -1,5 +1,6 @@
 'use client';
 
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { useState } from 'react';
 import { SETTING_DEFS, type SettingKey } from '@ad/theme/client';
 import type { PageSlug } from '@ad/theme/client';
@@ -55,8 +56,9 @@ const FLAG_KEYS: SettingKey[] = [
   'features.my_list',
   'features.autoplay_hero',
   'features.data_saver_default',
-  'features.require_approved_captions',
-  'features.captions_default_available',
+  ...(CAPTIONS_FEATURE
+    ? (['features.require_approved_captions', 'features.captions_default_available'] as const)
+    : []),
   'features.guest_play',
   'features.airplay',
   'features.signin_with_google',

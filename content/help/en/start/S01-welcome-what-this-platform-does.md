@@ -21,7 +21,7 @@ locale: en
 status: draft
 ---
 ## What you will do
-Take a short tour of the admin. You visit each main area once, so you know where videos, captions, the Home page and your numbers live.
+Take a short tour of the admin. You visit each main area once, so you know where videos, the Home page and your numbers live.
 
 ## Before you start
 - **Who can do this:** every staff member. Editors, Admins and Super admins all see this tour.
@@ -39,15 +39,13 @@ Take a short tour of the admin. You visit each main area once, so you know where
    ![The Upload page with the drop box marked 1](../../media/S01/S01-03-upload-desktop.webp)
 4. Choose **Encoding** in the side menu to watch videos get ready.
    ![The Encoding queue with its heading marked 1](../../media/S01/S01-04-encoding-desktop.webp)
-5. Choose **Captions** in the side menu to check the words on screen.
-   ![The Captions list with its heading marked 1](../../media/S01/S01-05-captions-desktop.webp)
-6. Choose **Home curation** in the side menu to arrange the Home page.
+5. Choose **Home curation** in the side menu to arrange the Home page.
    ![The Home curation screen with its heading marked 1](../../media/S01/S01-06-home-desktop.webp)
-7. Choose **Analytics** in the side menu to read your numbers.
+6. Choose **Analytics** in the side menu to read your numbers.
    ![The Analytics screen with its heading marked 1](../../media/S01/S01-07-analytics-desktop.webp)
-8. Choose **Help centre** in the side menu when you need a guide.
+7. Choose **Help centre** in the side menu when you need a guide.
    ![The Help centre home with its heading marked 1](../../media/S01/S01-08-help-desktop.webp)
-9. Choose **Dashboard** in the side menu to come back home.
+8. Choose **Dashboard** in the side menu to come back home.
 <!-- /kb:steps -->
 
 ## What you should see
@@ -55,7 +53,6 @@ You end on the [Dashboard](glossary:dashboard) again. You now know the areas you
 
 - **Videos** and **Upload** hold your videos.
 - **Encoding** shows videos that are getting ready to play.
-- **Captions** is where you check the words shown on screen.
 - **Home curation** controls what viewers see first.
 - **Analytics** shows how many people watch.
 - **Help centre** has a guide for every task.

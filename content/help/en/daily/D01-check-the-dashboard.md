@@ -5,7 +5,7 @@ path: daily
 summary: Read the Dashboard to see what needs you today.
 role: editor
 needs: [S04]
-related: [D02, D07]
+related: [D02]
 readMinutes: 2
 watchSeconds: 63
 video:
@@ -50,7 +50,7 @@ Read the [Dashboard](glossary:dashboard) from top to bottom. You end knowing whi
 You are back on the Dashboard. Each part tells you something:
 
 - **Published**, **Drafts**, **Processing** and **Failed** count your videos. Each tile has a link that opens the matching list.
-- **Needs attention** lists what waits for you, such as a failed video or captions to review. When it is empty it says "All clear."
+- **Needs attention** lists what waits for you, such as a failed video. When it is empty it says "All clear."
 - **Recent uploads** shows the newest videos and their status.
 - **Storage used** shows how much space is used. Editors see a note that says to ask an Admin.
 - **Views, last 7 days** shows how many people watched each day.

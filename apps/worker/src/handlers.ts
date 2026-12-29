@@ -8,6 +8,7 @@ import {
   type JobMirror,
 } from '@ad/queue';
 import type { Logger } from '@ad/shared';
+import { CAPTIONS_FEATURE } from '@ad/shared/features';
 import { classifyPipelineError } from '@ad/video';
 import type {
   CaptionGenerator,
@@ -87,10 +88,14 @@ export async function registerVideoHandlers(boss: BossLike, deps: VideoHandlerDe
     ...base,
     queue: QUEUES.captionGenerate,
     async handle(p, job) {
+      // Jobs queued before captions were switched off finish quietly without making any (D-452).
+      if (!CAPTIONS_FEATURE) return;
       await captions.generate(p.videoId, p.mode, job.progress, job.signal);
       await tell((n) => n.captionsReady(p.videoId));
     },
-    onFailed: (p) => tell((n) => n.captionsFailed(p.videoId)),
+    onFailed: async (p) => {
+      if (CAPTIONS_FEATURE) await tell((n) => n.captionsFailed(p.videoId));
+    },
   });
   await registerWorker(boss, {
     ...base,

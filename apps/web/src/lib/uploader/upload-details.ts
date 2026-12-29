@@ -108,8 +108,29 @@ export function summarizeDetails(
   if (title) parts.push(title);
   if (details.suitability) parts.push(SUITABILITY_WORDS[details.suitability]);
   if (details.tags.length) parts.push(`${details.tags.length} ${details.tags.length === 1 ? 'tag' : 'tags'}`);
-  const who = count === 1 ? 'this file' : `all ${count} files`;
+  if (count === 0 && parts.length === 0)
+    return 'Want to set a category, series or tags? You can, but you do not have to.';
+  const who = count === 0 ? 'the files you add' : count === 1 ? 'this file' : `all ${count} files`;
   return `Details for ${who}: ${parts.length ? parts.join(', ') : 'none set'}.`;
+}
+
+/**
+ * What to send when a file's details changed after they were saved: the new values, plus a blank for each detail
+ * that was sent before and has been taken away again.
+ */
+export function changedPatch(before: VideoPatch, after: VideoPatch): VideoPatch {
+  const patch: VideoPatch = {};
+  const differs = (key: keyof VideoPatch) =>
+    JSON.stringify(before[key]) !== JSON.stringify(after[key]);
+  if (after.title !== undefined && differs('title')) patch.title = after.title;
+  if (differs('categoryIds')) patch.categoryIds = after.categoryIds ?? [];
+  if (differs('suitability')) patch.suitability = after.suitability ?? null;
+  if (differs('tags')) patch.tags = after.tags ?? [];
+  if (differs('seriesId') || differs('episodeNumber')) {
+    patch.seriesId = after.seriesId ?? null;
+    if (after.seriesId && after.episodeNumber !== undefined) patch.episodeNumber = after.episodeNumber;
+  }
+  return patch;
 }
 
 /** The patch to send once the draft exists. Blank values are left out so they never overwrite the draft. */

@@ -37,7 +37,7 @@ interface Service {
 
 function load(
   extra: Record<string, string> = {},
-  profiles = ['ops'],
+  profiles = ['ops', 'captions'],
 ): {
   services: Record<string, Service>;
   networks: Record<string, { internal?: boolean }>;
@@ -57,6 +57,10 @@ function load(
 }
 
 describe.skipIf(!hasCompose)('compose.prod.yaml', () => {
+  it('does not start whisper while captions are off (D-452)', () => {
+    expect(Object.keys(load({}, ['ops']).services)).not.toContain('whisper');
+  });
+
   it('is valid and has every service the launch needs', () => {
     const { services } = load();
     expect(Object.keys(services).sort()).toEqual(

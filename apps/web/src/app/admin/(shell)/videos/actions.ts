@@ -198,6 +198,16 @@ export async function bulkPurgeVideosAction(
   return outcome;
 }
 
+/** Publish straight from the upload page. A video that is still being prepared goes live when it is ready. */
+export async function publishUploadAction(
+  videoId: string,
+): Promise<CommandResult & { whenReady?: boolean }> {
+  const actor = await requireActionActor('/admin/videos/upload');
+  const result = await videoService.publish(actor, String(videoId), { mode: 'now' });
+  revalidatePath('/admin', 'layout');
+  return result;
+}
+
 /**
  * Saves the shared upload details onto a new draft (M42-S18). Same validation as the video editor, so a
  * category that vanished or a bad episode number comes back as a plain message.
@@ -208,11 +218,11 @@ export async function applyUploadDetailsAction(
 ): Promise<{ ok: boolean; error?: string }> {
   const actor = await requireActionActor('/admin/videos/upload');
   const clean: VideoPatch = {
-    ...(typeof patch.title === 'string' ? { title: patch.title.slice(0, 120) } : {}),
+    ...(typeof patch.title === 'string' ? { title: patch.title.slice(0, 200) } : {}),
     ...(Array.isArray(patch.categoryIds) ? { categoryIds: patch.categoryIds.map(String).slice(0, 50) } : {}),
-    ...(patch.suitability ? { suitability: patch.suitability } : {}),
-    ...(Array.isArray(patch.tags) ? { tags: patch.tags.map(String).slice(0, 10) } : {}),
-    ...(typeof patch.seriesId === 'string' ? { seriesId: patch.seriesId } : {}),
+    ...(patch.suitability !== undefined ? { suitability: patch.suitability } : {}),
+    ...(Array.isArray(patch.tags) ? { tags: patch.tags.map(String).slice(0, 50) } : {}),
+    ...(typeof patch.seriesId === 'string' || patch.seriesId === null ? { seriesId: patch.seriesId } : {}),
     ...(typeof patch.episodeNumber === 'number' ? { episodeNumber: patch.episodeNumber } : {}),
   };
   try {

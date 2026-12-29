@@ -38,7 +38,7 @@ export const COLOR_LABELS: Record<ThemeColorKey, { label: string; hint: string }
   ink: { label: 'Text', hint: 'on page background' },
   bg: { label: 'Page background', hint: 'also used for cards' },
   surface: { label: 'Card surface', hint: 'cards, menus and inputs' },
-  muted: { label: 'Muted text', hint: 'captions and secondary text' },
+  muted: { label: 'Muted text', hint: 'small labels and secondary text' },
   border: { label: 'Borders', hint: 'dividers and card edges' },
   primary: { label: 'Primary', hint: 'white text on buttons' },
   accent: { label: 'Accent', hint: 'ink text on accent' },

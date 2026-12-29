@@ -224,7 +224,7 @@ export const MONETIZATION_DEFS = {
   }),
   'donate.intro_body': def({
     schema: text(600),
-    default: 'Gifts pay for hosting, captions and new lessons. Give what you wish.',
+    default: 'Gifts pay for hosting and new lessons. Give what you wish.',
     isPublic: true,
     label: 'Donate page text',
     description: 'Draft wording, change it',
