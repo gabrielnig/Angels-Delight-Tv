@@ -1,5 +1,6 @@
-import type { PublicPreview } from '../../lib/data/types';
+import type { PublicPreview, VideoSummary } from '../../lib/data/types';
 import { pickPosterUrl } from '../../lib/seo/og-image';
+import { shareOf } from '../../lib/seo/share-overrides';
 import type { OgRenderInput } from './og-render';
 
 export interface OgOptions {
@@ -11,8 +12,12 @@ export interface OgOptions {
   accent: string;
 }
 
+export type OgEpisode = Pick<VideoSummary, 'title' | 'thumbnail'>;
+
 export interface OgDeps {
   preview(slug: string, kind: 'video' | 'series'): Promise<PublicPreview | null>;
+  /** A public episode by its own address, null for anything else. An episode has no title page, only a watch page. */
+  episode?(slug: string): Promise<OgEpisode | null>;
   siteName(): Promise<string>;
   freeLine(): string;
   options(): Promise<OgOptions>;
@@ -40,6 +45,17 @@ function image(bytes: Buffer, cacheControl: string, extra: Record<string, string
   });
 }
 
+/** The platform card at its own address. A short cache, because the address carries the version, not the content. */
+export function createSiteCardHandler(card: () => Promise<Buffer>) {
+  return async (): Promise<Response> => {
+    try {
+      return image(await card(), SHORT);
+    } catch {
+      return new Response('Not found', { status: 404 });
+    }
+  };
+}
+
 /**
  * Share picture for a title or series (M45-S03, L15b). Chain: the generated card from the poster, then the
  * generic platform card. It always answers 200 with image bytes (chat apps do not follow redirects on og:image),
@@ -56,9 +72,13 @@ export function createOgHandler(deps: OgDeps) {
 
   return async (request: Request, kind: 'video' | 'series', slug: string): Promise<Response> => {
     const found = await deps.preview(slug, kind);
-    if (!found || found.type === 'redirect' || found.type !== kind) {
-      return new Response('Not found', { status: 404 });
-    }
+    const item =
+      found?.type === kind
+        ? found.item
+        : found?.type === 'redirect' && kind === 'video'
+          ? await deps.episode?.(slug)
+          : null;
+    if (!item) return new Response('Not found', { status: 404 });
     const listed = deps.indexable ? await deps.indexable(slug, kind).catch(() => false) : true;
     const robots: Record<string, string> = listed ? {} : { 'x-robots-tag': 'noindex' };
     const generic = async (): Promise<Response> => {
@@ -75,7 +95,7 @@ export function createOgHandler(deps: OgDeps) {
     const kept = version ? store.get(key) : undefined;
     if (kept) return image(kept, VERSIONED, robots);
 
-    const posterUrl = pickPosterUrl(found.item.thumbnail);
+    const posterUrl = pickPosterUrl(item.thumbnail);
     if (!posterUrl) return generic();
     try {
       const [options, siteName, poster] = await Promise.all([
@@ -83,16 +103,15 @@ export function createOgHandler(deps: OgDeps) {
         deps.siteName(),
         deps.fetchPoster(posterUrl),
       ]);
+      if (!poster) return generic();
       const jpeg = await deps.render({
         kind,
-        title: found.share?.title?.trim() || found.item.title,
+        title: shareOf(found)?.title?.trim() || item.title,
         siteName,
         freeLine: deps.freeLine(),
         poster,
         ...options,
       });
-      // Without its poster the card is a stand in: do not keep it or let caches hold it for a year.
-      if (!poster) return image(jpeg, SHORT, robots);
       if (version) remember(key, jpeg);
       return image(jpeg, version ? VERSIONED : UNVERSIONED, robots);
     } catch {

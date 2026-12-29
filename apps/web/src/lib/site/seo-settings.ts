@@ -1,9 +1,9 @@
 import type { ResolvedSettings } from '@ad/theme/settings';
+import { PLATFORM_CARD } from '../seo/og-image';
 
 type ShareChannel = ResolvedSettings['seo.share_channels'][number];
 
 export const FALLBACK_DESCRIPTION = 'Free learning videos for everyone.';
-export const PLACEHOLDER_SOCIAL_IMAGE = '/brand-icons/placeholder-og.png';
 
 export interface SeoSettings {
   description: string;
@@ -21,14 +21,14 @@ export interface SeoSettings {
   playBadge: boolean;
 }
 
-/** Description: the Discovery tab text, then the tagline, then a neutral line. Image: the setting, then the placeholder. */
+/** Description: the Discovery tab text, then the tagline, then a neutral line. Image: the setting, then the platform card. */
 export function resolveSeoSettings(values: ResolvedSettings): SeoSettings {
   return {
     description:
       values['seo.site_description'].trim() ||
       values['platform.tagline'].trim() ||
       FALLBACK_DESCRIPTION,
-    socialImageUrl: values['seo.default_social_image_url'].trim() || PLACEHOLDER_SOCIAL_IMAGE,
+    socialImageUrl: values['seo.default_social_image_url'].trim() || PLATFORM_CARD,
     shareTemplate: values['seo.share_text_template'],
     shareChannels: [...values['seo.share_channels']],
     indexing: values['seo.indexing'],

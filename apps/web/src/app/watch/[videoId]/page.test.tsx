@@ -16,6 +16,21 @@ vi.mock('@/lib/data/playback.server', () => ({
         ? { status: 'ok', data: { video: { title: 'Rain' } } }
         : id === 'rain-on-the-roof' || id === '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b'
           ? { status: 'ok', data: { video: { id: '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b', title: 'Roof', slug: 'rain-on-the-roof' } } }
+          : id === 'lesson-four'
+            ? {
+                status: 'ok',
+                data: {
+                  video: {
+                    id: '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5d',
+                    title: 'Lesson four',
+                    description: 'About clouds.',
+                    slug: 'lesson-four',
+                    posterUrl: 'https://m.test/four.webp',
+                    durationSeconds: 90,
+                    series: { id: 's', title: 'Weather', episodeLabel: 'S1 E4', lastEpisode: false, href: '/series/weather' },
+                  },
+                },
+              }
           : id === 'no-address'
             ? { status: 'ok', data: { video: { id: '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c', title: 'Bare' } } }
             : { status: 'not-found' },
@@ -27,7 +42,18 @@ vi.mock('@/server/player/player-settings', () => ({
   playerCountdownSeconds: async () => 5,
   airplayEnabled: async () => false,
 }));
-vi.mock('@/server/seo/page-seo', () => ({ getShareSettings: async () => null }));
+const seo = vi.hoisted(() => ({ indexable: true, preview: null as unknown }));
+vi.mock('@/server/seo/page-seo', () => ({
+  getShareSettings: async () => null,
+  titleIndexable: async () => seo.indexable,
+}));
+vi.mock('@/lib/data', () => ({
+  getCatalog: () => ({ publicPreview: async () => seo.preview }),
+  getSite: vi.fn(),
+}));
+vi.mock('@/server/seo/site-meta', async () =>
+  (await import('../../../server/seo/site-meta-mock')).siteMetaMock(),
+);
 vi.mock('@/features/player/WatchClient', () => ({ WatchClient: () => null }));
 vi.mock('@/features/player/WatchDetails', () => ({ WatchDetails: () => null }));
 vi.mock('@/features/player/UpNextList', () => ({ UpNextList: () => null }));
@@ -62,5 +88,61 @@ describe('watch page metadata (M40-S17 AC3)', () => {
       '/watch/0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c',
     );
     expect((await generateMetadata(props('missing'))).alternates).toBeUndefined();
+  });
+});
+
+describe('watch page share preview', () => {
+  const standalone = {
+    type: 'video',
+    share: { title: 'Roof, for sharing', description: null },
+    item: {
+      title: 'Roof',
+      slug: 'rain-on-the-roof',
+      description: 'Rain falls.',
+      durationSeconds: 60,
+      publishedAt: '2026-11-01T00:00:00.000Z',
+      categoryName: 'Weather',
+      thumbnail: { src: 'https://m.test/roof.webp' },
+    },
+  };
+
+  it('shows the picture, share words and link of the video, not the site card', async () => {
+    seo.indexable = true;
+    seo.preview = standalone;
+    const meta = await generateMetadata(props('rain-on-the-roof'));
+    expect(meta.openGraph).toMatchObject({
+      title: 'Roof, for sharing',
+      description: 'Rain falls.',
+      url: '/watch/rain-on-the-roof',
+      siteName: 'Test TV',
+    });
+    expect(meta.openGraph?.images).toMatchObject([
+      { url: expect.stringMatching(/^\/og\/title\/rain-on-the-roof\?v=/), width: 1200, height: 630 },
+    ]);
+    expect(meta.twitter).toMatchObject({ card: 'summary_large_image' });
+    expect(meta.robots).toEqual({ index: false, follow: false });
+  });
+
+  it('shows the picture of the episode itself', async () => {
+    seo.indexable = true;
+    seo.preview = { type: 'redirect', to: '/series/weather' };
+    const meta = await generateMetadata(props('lesson-four'));
+    expect(meta.openGraph).toMatchObject({ title: 'Lesson four', url: '/watch/lesson-four' });
+    expect(meta.openGraph?.images).toMatchObject([
+      { url: expect.stringMatching(/^\/og\/title\/lesson-four\?v=/) },
+    ]);
+  });
+
+  it('shows only the platform card for a kids only video and for a video the public may not see', async () => {
+    seo.indexable = false;
+    seo.preview = standalone;
+    const kids = await generateMetadata(props('rain-on-the-roof'));
+    seo.indexable = true;
+    seo.preview = null;
+    const hidden = await generateMetadata(props('rain-on-the-roof'));
+    for (const meta of [kids, hidden]) {
+      expect(meta.openGraph?.title).toBe('Test TV');
+      expect(meta.openGraph?.images).toMatchObject([{ url: '/brand-icons/placeholder-og.png' }]);
+    }
   });
 });

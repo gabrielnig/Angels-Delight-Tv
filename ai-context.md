@@ -29,6 +29,7 @@ State (main, 2026-11-24, end of the v2 programme): phases 0 to 4 are done (docs,
 - M12 Email code second step (L16, D-397 to D-399): staff sign in with password then an emailed one time code by default (site setting `security.staff_second_step`, Security tab of Site settings), authenticator and recovery codes kept for anyone enrolled, Remember this device (`trusted_devices`, cookie `__Host-ad_td`), staff sessions 7 days idle and 30 absolute as settings, emailed code accepted for sensitive actions, shared `PasswordToggle` on every password field. Migration 0062. Lane note `docs/lanes/L16-email-2fa.md`, threat note `docs/SECURITY.md` section 4a.
 
 ## v2 conventions learned
+- Share cards: `/watch`, `/title` and `/series` all use `pageMetadata`; the default picture is `/og/site` (logo on white). Kids only means suitability `kids`, never a G rating (D-451).
 - Captions are off (D-452): `CAPTIONS_FEATURE` in `@ad/shared/features`. Do not add caption copy or caption checks. Tests of the parked code mock that module to true. Parked guides: `content/help/parked/captions`.
 - Publishing needs only a prepared file and a title (D-453, D-454). Do not add required fields or shortest lengths to upload, edit or publish.
 - Storage inventory: every new cookie or browser storage key needs a row in `STORAGE_INVENTORY` (`apps/web/src/lib/consent/inventory.ts`). `inventory.test.ts` scans the source for declared names and fails until the row exists. `pnpm vitest run apps/web/src/lib/consent`.

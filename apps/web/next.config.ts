@@ -1,10 +1,13 @@
 import { resolve } from 'node:path';
 import type { NextConfig } from 'next';
+import { HTML_LIMITED_BOT_UA_RE } from 'next/dist/shared/lib/router/utils/html-bots';
 
 const config: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   reactStrictMode: true,
+  // These read tags from the head only, so they never get streamed metadata. Setting this replaces the Next list.
+  htmlLimitedBots: new RegExp(`${HTML_LIMITED_BOT_UA_RE.source}|TelegramBot|Viber|Mastodon|Pinterest`, 'i'),
   // Lets a page call forbidden() so the response is a real 403 (admin pages for the wrong role).
   experimental: { authInterrupts: true },
   // Workspace packages ship TypeScript source, so Next compiles them.

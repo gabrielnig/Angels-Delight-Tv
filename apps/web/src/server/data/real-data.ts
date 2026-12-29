@@ -1,7 +1,5 @@
 import 'server-only';
-import { loadWebEnv } from '@ad/config';
 import { hmacSha256 } from '@ad/shared';
-import { LogoUploader } from '@ad/theme';
 import { viewerRuntime } from '../viewer/runtime';
 import { authRuntime } from '../auth/runtime';
 import { ExportJobs } from './export-jobs';
@@ -12,6 +10,7 @@ import { RealLibrary } from './real-library';
 import { RealProfiles } from './real-profiles';
 import { HEADER_LOGO_WIDTH, RealSite } from './real-site';
 import { themeRuntime } from '../../lib/data/admin/theme-runtime';
+import { publishedLogoUrl } from '../../lib/theme/logo';
 
 export const createRealCatalog = () => new RealCatalog(viewerRuntime().ctx);
 export const createRealLibrary = () => new RealLibrary(viewerRuntime().ctx);
@@ -22,15 +21,7 @@ export const createRealSite = () =>
   new RealSite({
     getAll: async () => (await themeRuntime()).settings.getAll(),
     getPublishedPage: async (slug) => (await themeRuntime()).settings.getPublishedPage(slug),
-    logoUrl: async () => {
-      const rt = await themeRuntime();
-      const published = await rt.theme.getPublished();
-      if (!published.logoAssetId) return undefined;
-      const asset = await rt.logos.get(published.logoAssetId);
-      if (!asset || asset.variants.length === 0) return undefined;
-      const origin = loadWebEnv().MEDIA_ORIGIN.replace(/\/$/, '');
-      return `${origin}/${LogoUploader.variantKey(asset, HEADER_LOGO_WIDTH)}`;
-    },
+    logoUrl: () => publishedLogoUrl(HEADER_LOGO_WIDTH),
   });
 
 const LABEL = new TextEncoder().encode('ad:account-export-key:v1');

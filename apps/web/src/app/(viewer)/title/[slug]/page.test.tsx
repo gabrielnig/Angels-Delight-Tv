@@ -89,16 +89,16 @@ describe('title page for a guest', () => {
         </ToastProvider>,
       );
     const good = await render1('83');
-    expect(screen.getAllByRole('link', { name: 'Play from 1:23' })[0]).toHaveAttribute('href', '/watch/v1?t=83');
+    expect(screen.getAllByRole('link', { name: 'Play from 1:23' })[0]).toHaveAttribute('href', '/watch/rain?t=83');
     good.unmount();
     await render1('abc');
-    expect(screen.getAllByRole('link', { name: 'Play' })[0]).toHaveAttribute('href', '/watch/v1');
+    expect(screen.getAllByRole('link', { name: 'Play' })[0]).toHaveAttribute('href', '/watch/rain');
   });
 
   it('shows Play and a My List button that opens the dialog, without reading a list', async () => {
     await page();
     for (const link of screen.getAllByRole('link', { name: 'Play' }))
-      expect(link).toHaveAttribute('href', '/watch/v1');
+      expect(link).toHaveAttribute('href', '/watch/rain');
     expect(screen.getByRole('button', { name: /My List/ })).toHaveAttribute(
       'aria-haspopup',
       'dialog',
